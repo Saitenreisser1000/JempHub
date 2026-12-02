@@ -170,7 +170,35 @@ async function capturePreview(kind: 'png' | 'jpeg') {
     style: { boxShadow: 'none', margin: '0' },
     filter: (node: HTMLElement) => !node.classList?.contains('safe-zone'),
   }
-  return kind === 'png' ? toPng(element, options) : toJpeg(element, { ...options, quality: 0.94 })
+  return withExactFontSizes(() => kind === 'png' ? toPng(element, options) : toJpeg(element, { ...options, quality: 0.94 }))
+}
+
+// html-to-image rundet Schriftgrößen beim Kopieren der Stile ab (abgerundet − 0,1 px).
+// Text bricht im Export dann anders um als in der Vorschau, die Höhen der Elemente
+// bleiben aber – es entstehen Lücken (z. B. zwischen Stichpunkten). In calc() verpackt
+// übernimmt die Bibliothek die Größe unverändert.
+async function withExactFontSizes<T>(render: () => Promise<T>): Promise<T> {
+  const original = window.getComputedStyle
+  window.getComputedStyle = function (element: Element, pseudo?: string | null) {
+    const style = original.call(window, element, pseudo)
+    return new Proxy(style, {
+      get(target, property) {
+        if (property === 'getPropertyValue') {
+          return (name: string) => {
+            const value = target.getPropertyValue(name)
+            return name === 'font-size' && value.endsWith('px') ? `calc(${value})` : value
+          }
+        }
+        const value = Reflect.get(target, property, target)
+        return typeof value === 'function' ? value.bind(target) : value
+      },
+    })
+  } as typeof window.getComputedStyle
+  try {
+    return await render()
+  } finally {
+    window.getComputedStyle = original
+  }
 }
 
 async function renderImage(kind: 'png' | 'jpeg', targetPage: number = page.value) {
