@@ -287,7 +287,7 @@ function loadImage(src: string) {
 async function exportBackgroundAsset(withFooter: boolean, withLogo: boolean, dimensions = { width: 1080, height: 1350 }) {
   busy.value = true
   try {
-    const [background, logo] = await Promise.all([loadImage('/background.jpg'), loadImage('/logo-absolventen.png')])
+    const [background, logo] = await Promise.all([loadImage('/background.jpg'), loadImage('/logo-absolventinnen.png')])
     const canvas = document.createElement('canvas')
     canvas.width = dimensions.width
     canvas.height = dimensions.height
@@ -489,7 +489,7 @@ onMounted(() => {
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <img src="/logo-absolventen.png" alt="Sternstein Gymnasium – Absolventen" />
+        <img src="/logo-absolventinnen.png" alt="Sternstein Gymnasium – Absolvent:innen" />
         <span class="brand-divider"></span>
         <div><strong>Alumni-Editor</strong><small>Social Media Studio</small></div>
       </div>

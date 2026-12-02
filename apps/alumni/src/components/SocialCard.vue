@@ -313,7 +313,7 @@ defineExpose({ element: previewElement })
     <div class="card-bg"></div>
     <div class="card-grid"></div>
     <div class="card-head">
-      <img class="school-logo" src="/logo-absolventen.png" alt="" />
+      <img class="school-logo" src="/logo-absolventinnen.png" alt="" />
     </div>
     <div class="portrait-wrap">
       <img v-if="record.image" :src="record.image" :style="imageStyle" alt="Porträt" />
@@ -348,7 +348,7 @@ defineExpose({ element: previewElement })
     <div class="card-bg"></div>
     <div class="card-grid"></div>
     <div class="card-head">
-      <img class="school-logo" src="/logo-absolventen.png" alt="" />
+      <img class="school-logo" src="/logo-absolventinnen.png" alt="" />
     </div>
     <section class="second-page-content">
       <div v-if="pageBlocks.length" class="content-blocks">
