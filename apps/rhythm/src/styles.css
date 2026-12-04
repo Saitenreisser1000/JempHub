@@ -115,7 +115,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .opthead { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 4px; }
 .opthead h3 { margin: 0; font: 700 18px var(--font-display); }
 .opthead .tbtn { color: var(--brass); }
-.vrow { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 0; flex-wrap: wrap; }
+.vrow { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 10px 0; flex-wrap: wrap; }
 .vrow + .vrow { border-top: 1px solid var(--line); }
 .vrow > span, .vrow > label { color: var(--muted); font-size: 14px; font-weight: 600; }
 .vrow small { color: var(--faint); font-size: 12px; font-weight: 500; }
@@ -159,6 +159,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .pbtn, .sbtn { height: 46px; }
   .feedback { margin: 6px 0; }
   .dock { gap: 6px; }
+  .optnote { display: none; }
 }
 @media (pointer: coarse) { .abtn .k, .hintline { display: none; } }
 @media (prefers-reduced-motion: reduce) {
