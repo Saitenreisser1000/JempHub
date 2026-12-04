@@ -1,0 +1,10 @@
+{
+  "name": "RhythmJemp – Rhythmusdiktat",
+  "short_name": "RhythmJemp",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4efe4",
+  "theme_color": "#f4efe4",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

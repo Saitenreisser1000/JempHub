@@ -2,7 +2,7 @@
 
 Jeder Merge nach `main` veröffentlicht die geänderten Apps von selbst auf dem
 VPS (Workflow `.github/workflows/deploy.yml`). Betroffen sind Hub, GuitarJemp,
-NoteJemp, EarJemp, ConductJemp und der Alumni Editor (alumni.jemphub.com). Der StemPlayer bleibt vorerst manuell.
+NoteJemp, EarJemp, ConductJemp, RhythmJemp und der Alumni Editor (alumni.jemphub.com). Der StemPlayer bleibt vorerst manuell.
 
 Supersam (supersam.jemphub.com, Labor unter /labor/) und Maxis Bierkiste (maxi.jemphub.com)
 liegen seit 24.11.2026 in eigenen Repositories (Saitenreisser1000/Supersam, Saitenreisser1000/Maxi)
