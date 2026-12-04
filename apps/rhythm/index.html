@@ -14,68 +14,70 @@
 <script src="vendor/theme/theme.js?v=1"></script>
 <link rel="stylesheet" href="vendor/theme/theme.css?v=2">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
-<link rel="stylesheet" href="src/styles.css?v=1">
+<link rel="stylesheet" href="src/styles.css?v=3">
 </head>
 <body>
+<div class="app">
 <header class="top">
   <a class="hub-link" href="https://jemphub.com/" title="Zur JempHub-Übersicht / Back to JempHub" aria-label="Zur JempHub-Übersicht / Back to JempHub"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.6"/><rect x="9" y="1" width="6" height="6" rx="1.6"/><rect x="1" y="9" width="6" height="6" rx="1.6"/><rect x="9" y="9" width="6" height="6" rx="1.6"/></svg><span>JempHub</span></a>
-  <a class="brand" href="#" aria-label="RhythmJemp">
+  <a class="brand" href="#" aria-label="RhythmJemp – Rhythmusdiktat">
     <svg width="34" height="22" viewBox="0 0 34 22" aria-hidden="true"><g fill="#5fd6cf"><ellipse cx="5" cy="17" rx="3.6" ry="2.7" transform="rotate(-20 5 17)"/><ellipse cx="15" cy="17" rx="3.6" ry="2.7" transform="rotate(-20 15 17)"/><rect x="7.3" y="3" width="1.8" height="14"/><rect x="17.3" y="3" width="1.8" height="14"/><rect x="7.3" y="2.5" width="11.8" height="3.4" rx="1"/></g><circle cx="27" cy="16" r="3.4" fill="#f2c46d"/><path d="M27 12.6V4" stroke="#7cc4f2" stroke-width="1.8" stroke-linecap="round"/></svg>
     <span>RhythmJemp</span>
   </a>
   <div class="top-r">
+    <button class="chip" id="optBtn" aria-haspopup="dialog" aria-expanded="false" title="Taktart, Stufe, Takte, Tempo"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="chipTxt"></span></button>
     <button type="button" class="theme-btn" data-theme-toggle title="Hell / Dunkel · Light / dark" aria-label="Hell / Dunkel · Light / dark"><svg class="i-moon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><svg class="i-sun" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button>
     <button class="gbtn" id="helpBtn" aria-expanded="false" aria-label="Hilfe"><span style="font:600 14px var(--font-mono)">?</span></button>
   </div>
 </header>
 
 <main class="view">
-  <div class="qhead">
-    <div><h2>Rhythmusdiktat</h2><span class="qsub" id="qsub"></span></div>
-    <div class="qstats" id="qstats"></div>
-    <button class="gbtn" id="optBtn" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Optionen</button>
-  </div>
-
-  <div class="panel" id="opts" hidden>
-    <div class="vrow"><span>Taktart</span><div class="seg" id="tsSeg" role="group" aria-label="Taktart"></div></div>
-    <div class="vrow"><span>Schwierigkeit<small id="lvDesc"></small></span><div class="seg" id="lvSeg" role="group" aria-label="Schwierigkeit"></div></div>
-    <div class="vrow"><span>Takte</span><div class="seg" id="nbSeg" role="group" aria-label="Takte"></div></div>
-    <div class="vrow"><label for="bpm">Tempo</label><div class="tempo"><input type="range" id="bpm" min="40" max="140" step="2"><b id="bpmv"></b></div></div>
-    <div class="vrow"><span>Metronom mitspielen</span><button class="switch" id="metro" aria-label="Metronom"></button></div>
-  </div>
-
-  <section class="stagebox">
-    <div class="pcol">
+  <section class="stagebox" aria-label="Diktat">
+    <div class="stagehead">
       <button class="playbtn" id="play" aria-label="Diktat anhören"></button>
-      <span class="playlbl" id="plays"></span>
+      <div class="stagetxt"><b>Rhythmusdiktat</b><span id="plays"></span></div>
+      <button class="minibtn" id="playU" aria-label="Meine Version anhören"></button>
     </div>
     <div class="sheet">
-      <span class="lbl">Deine Notation</span>
+      <div class="lblrow"><span class="lbl" id="usLbl">Deine Notation</span><div class="seg mini" id="cmp" role="group" aria-label="Ansicht" hidden><button data-v="u">Deine</button><button data-v="s">Lösung</button></div><span class="stats" id="stats"></span></div>
       <div class="staff" id="us" aria-label="Deine Notation"></div>
-      <div class="solbox" id="solbox" hidden><span class="lbl">Lösung</span><div class="staff ro" id="sol" aria-label="Lösung"></div></div>
+      <div class="solbox" id="solbox" hidden><div class="lblrow"><span class="lbl">Lösung</span></div><div class="staff ro" id="sol" aria-label="Lösung"></div></div>
     </div>
   </section>
 
   <div class="feedback hint" id="fb" role="status"></div>
 
-  <div id="editor">
-    <div class="modes"><div class="seg" role="group" aria-label="Note oder Pause"><button id="mN" aria-pressed="true">Note</button><button id="mR" aria-pressed="false">Pause</button></div></div>
-    <div class="answers" id="pal"></div>
-    <div class="actions">
-      <button class="sbtn" id="del">⌫ Entfernen</button>
-      <button class="sbtn" id="clr">Leeren</button>
-      <button class="sbtn" id="playU">Meine Version</button>
-      <button class="pbtn" id="check">Prüfen</button>
+  <div class="dock" id="editor">
+    <div class="toolrow">
+      <div class="seg" role="group" aria-label="Note oder Pause"><button id="mN" aria-pressed="true">Note</button><button id="mR" aria-pressed="false">Pause</button></div>
+      <span class="grow"></span>
+      <button class="tbtn" id="clr">Leeren</button>
+      <button class="tbtn icon" id="del" aria-label="Letzten Wert entfernen" title="Entfernen (⌫)"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5l5 5M17 9.5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
+    <div class="answers" id="pal"></div>
+    <button class="pbtn" id="check">Prüfen</button>
     <p class="hintline">Tastatur: <span class="kbd">1–8</span> Notenwerte · <span class="kbd">P</span> Pause · <span class="kbd">⌫</span> entfernen · <span class="kbd">Leertaste</span> anhören · <span class="kbd">Enter</span> prüfen</p>
   </div>
 
-  <div class="actions dock" id="after" hidden>
-    <button class="sbtn" id="playS">Lösung anhören</button>
-    <button class="sbtn" id="playU2">Meine</button>
-    <button class="pbtn" id="next">Weiter</button>
+  <div class="dock" id="after" hidden>
+    <div class="row2">
+      <button class="sbtn" id="playS">Lösung anhören</button>
+      <button class="pbtn" id="next">Weiter</button>
+    </div>
   </div>
 </main>
+</div>
+
+<div class="backdrop" id="optBack" hidden></div>
+<section class="optsheet" id="opts" role="dialog" aria-modal="true" aria-labelledby="optTitle" hidden>
+  <div class="opthead"><h3 id="optTitle">Einstellungen</h3><button class="tbtn" id="optDone">Fertig</button></div>
+  <div class="vrow col"><span>Taktart</span><div class="seg wide" id="tsSeg" role="group" aria-label="Taktart"></div></div>
+  <div class="vrow col"><span>Schwierigkeit <small id="lvDesc"></small></span><div class="seg wide" id="lvSeg" role="group" aria-label="Schwierigkeit"></div></div>
+  <div class="vrow"><span>Takte</span><div class="seg" id="nbSeg" role="group" aria-label="Takte"></div></div>
+  <div class="vrow"><label for="bpm">Tempo</label><div class="tempo"><input type="range" id="bpm" min="40" max="140" step="2"><b id="bpmv"></b></div></div>
+  <div class="vrow"><span>Metronom mitspielen</span><button class="switch" id="metro" aria-label="Metronom"></button></div>
+  <p class="optnote">Eine neue Taktart, Stufe oder Taktzahl startet ein neues Diktat.</p>
+</section>
 
 <div class="pop" id="help" hidden>
   <h3>So geht’s</h3>
@@ -89,6 +91,6 @@
   </dl>
 </div>
 
-<script type="module" src="src/app.js?v=2"></script>
+<script type="module" src="src/app.js?v=4"></script>
 </body>
 </html>
