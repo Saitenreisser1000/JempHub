@@ -41,14 +41,13 @@ body.phrase .trail .dot { animation: none; opacity: .3; }
 .apps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .app.guitar { grid-column: span 4; grid-row: span 2; grid-template-rows: 1fr auto; }
 .app.note, .app.ear { grid-column: span 2; }
-.app.conduct { grid-column: span 3; }
-.app.stem { grid-column: span 3; }
+.app.conduct, .app.rhythm, .app.stem { grid-column: span 2; }
 .app.guitar .thumb { display: flex; align-items: center; }
 .app.guitar .thumb svg { max-height: none; width: 100%; }
 
 /* jede App ihre Farbe */
 .app.guitar { --accent: #8fd3a9; } .app.note { --accent: #7cc4f2; } .app.ear { --accent: #5fd6cf; }
-.app.conduct { --accent: #ef98c4; } .app.stem { --accent: #f2c46d; }
+.app.conduct { --accent: #ef98c4; } .app.rhythm { --accent: #f28b7c; } .app.stem { --accent: #f2c46d; }
 .app .thumb { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
 .app .tags span { color: color-mix(in srgb, var(--accent) 55%, var(--muted)); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .app {
@@ -66,9 +65,6 @@ a.app:active { transform: scale(0.995); }
 .badge.beta { color: var(--brass); border-color: color-mix(in srgb, var(--brass) 50%, transparent); background: color-mix(in srgb, var(--brass) 8%, transparent); }
 .app.soon { cursor: default; }
 /* untere Reihe: breite, flache Karten (Bild links, Name rechts) */
-.app.conduct, .app.stem { grid-template-columns: 48% 1fr; grid-template-rows: auto; align-items: center; }
-.app.conduct .thumb, .app.stem .thumb { margin: 10px; }
-.app.conduct .body, .app.stem .body { padding: 14px 18px 14px 8px; }
 .app.soon .thumb { opacity: 0.45; filter: saturate(0.5); }
 .app.soon h2 { color: var(--muted); }
 .thumb { display: block; background: var(--bg); margin: 10px 10px 0; border-radius: 12px; }
@@ -107,16 +103,14 @@ a.app:active { transform: scale(0.995); }
 .lightbox-panel p { color: var(--muted); margin: 10px 0 0; }
 
 @media (max-width: 960px) {
-  .app.conduct, .app.stem { grid-template-columns: none; grid-template-rows: auto 1fr; align-items: stretch; }
-  .app.conduct .thumb, .app.stem .thumb { margin: 10px 10px 0; }
-  .app.conduct .body, .app.stem .body { padding: 16px 18px 18px; }
   .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .app.guitar { grid-column: span 2; grid-row: auto; }
-  .app.note, .app.ear, .app.conduct, .app.stem { grid-column: span 1; }
+  .app.note, .app.ear, .app.conduct, .app.rhythm { grid-column: span 1; }
+  .app.stem { grid-column: span 2; }
 }
 @media (max-width: 720px) {
   .apps { grid-template-columns: minmax(0, 1fr); }
-  .app.guitar, .app.note, .app.ear, .app.conduct, .app.stem { grid-column: auto; }
+  .app.guitar, .app.note, .app.ear, .app.conduct, .app.rhythm, .app.stem { grid-column: auto; }
   .hero { padding: 28px 0 22px; }
   .stage { gap: 10px; margin-top: 18px; }
   .hero-play { width: 46px; height: 46px; }

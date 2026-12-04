@@ -12,8 +12,8 @@ Rhythmusdiktat: Ein Rhythmus wird vorgespielt (mit Einzähler), man notiert ihn 
 ## Technik
 
 - `src/rhythm.js`: Diktate erzeugen, Eingabe prüfen, auswerten (ohne DOM, mit Tests in `src/rhythm.test.js`).
-- `src/notation.js`: Rhythmus-System als SVG. `src/audio.js`: Web Audio (Einzähler, Ton, Metronom). `src/app.js`: Oberfläche.
-- Farben und Schriften aus `packages/theme` und `packages/fonts` (beim Bauen nach `vendor/` kopiert).
+- `src/notation.js`: Rhythmus-System als SVG. `src/audio.js`: Wiedergabe mit dem gemeinsamen Klavierklang aus `packages/sounds` (Einzähler, Metronom). `src/app.js`: Oberfläche.
+- Farben, Schriften und Klavierklang aus `packages/theme`, `packages/fonts`, `packages/sounds` (beim Bauen nach `vendor/` kopiert).
 
 ## Entwicklung und Veröffentlichung
 
