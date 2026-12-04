@@ -4,7 +4,7 @@ import { renderStaff, icon } from './notation.js';
 import * as audio from './audio.js';
 
 const KEY = 'rhythmjemp-v1';
-const S = { ts: '4/4', lvl: 1, bars: 2, bpm: 72, metro: true };
+const S = { ts: '4/4', lvl: 1, bars: 2, bpm: 72, metro: true, rests: false };
 let ST = { done: 0, perfect: 0, streak: 0 };
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -23,7 +23,8 @@ const IC_STOP = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="tr
 
 function newDictation() {
   stopPlay();
-  target = generateDictation(S.ts, S.lvl, S.bars);
+  target = generateDictation(S.ts, S.lvl, S.bars, Math.random, { rests: S.rests });
+  if (!S.rests) restMode = false;
   user = []; sel = -1; checked = false; plays = 0; res = null; cmpView = 'u';
   say('Hör dir das Diktat an und notiere den Rhythmus.');
   renderAll();
@@ -122,7 +123,7 @@ function seg(id, items, cur) {
   $(id).innerHTML = items.map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('');
 }
 function renderPalette() {
-  $('pal').innerHTML = paletteValues(S.ts, S.lvl).map((d, k) =>
+  $('pal').innerHTML = paletteValues(S.ts, S.lvl, S.rests).map((d, k) =>
     `<button class="abtn" data-d="${d}" title="${NAME[d]}${restMode ? '-Pause' : ''}" aria-label="${NAME[d]}${restMode ? ' Pause' : ''}"><span class="k">${k + 1}</span>${icon(d, restMode)}</button>`).join('');
   $('mN').setAttribute('aria-pressed', String(!restMode));
   $('mR').setAttribute('aria-pressed', String(restMode));
@@ -172,6 +173,8 @@ function renderAll() {
   $('bpm').value = S.bpm;
   $('bpmv').textContent = `${beat} = ${S.bpm}`;
   $('metro').setAttribute('aria-pressed', String(S.metro));
+  $('rests').setAttribute('aria-pressed', String(S.rests));
+  $('modeSeg').hidden = !S.rests;
   $('chipTxt').textContent = `${S.ts} · Stufe ${S.lvl} · ${S.bars} ${S.bars > 1 ? 'Takte' : 'Takt'}`;
   $('stats').innerHTML = ST.done ? `Serie <b>${ST.streak}</b> · fehlerfrei <b>${ST.perfect}/${ST.done}</b>` : '';
   const pb = $('play');
@@ -206,6 +209,7 @@ segPick('lvSeg', v => { S.lvl = +v; });
 segPick('nbSeg', v => { S.bars = +v; });
 $('bpm').oninput = e => { S.bpm = +e.target.value; save(); renderAll(); };
 $('metro').onclick = () => { S.metro = !S.metro; save(); renderAll(); };
+$('rests').onclick = () => { S.rests = !S.rests; save(); newDictation(); };
 $('optBtn').onclick = () => openOpts($('opts').hidden);
 $('optDone').onclick = $('optBack').onclick = () => openOpts(false);
 $('helpBtn').onclick = e => { e.stopPropagation(); const h = $('help'); h.hidden = !h.hidden; $('helpBtn').setAttribute('aria-expanded', String(!h.hidden)); };
@@ -234,9 +238,9 @@ $('us').onclick = e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('opts').hidden) { openOpts(false); return; }
   if (!$('opts').hidden || e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return;
-  const v = paletteValues(S.ts, S.lvl);
+  const v = paletteValues(S.ts, S.lvl, S.rests);
   if (/^[1-9]$/.test(e.key) && v[+e.key - 1]) { addValue(v[+e.key - 1]); e.preventDefault(); }
-  else if (e.key === 'p' || e.key === 'P') setMode(!restMode);
+  else if ((e.key === 'p' || e.key === 'P') && S.rests) setMode(!restMode);
   else if (e.key === 'Backspace' || e.key === 'Delete') { remove(); e.preventDefault(); }
   else if (e.key === ' ' && !e.target.closest('button')) { play(checked ? 'sol' : 'target'); e.preventDefault(); }
   else if (e.key === 'Enter' && !e.target.closest('button')) { if (checked) newDictation(); else check(); }

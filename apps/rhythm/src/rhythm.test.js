@@ -70,3 +70,15 @@ test('unvollständige Eingabe ist nie perfekt', () => {
   assert.equal(r.complete, false);
   assert.equal(r.perfect, false);
 });
+
+test('ohne Pausen: kein Diktat enthält eine Pause, alle Werte sind wählbar', () => {
+  const rnd = seeded(11);
+  for (const ts of Object.keys(METERS)) {
+    for (let level = 1; level <= 5; level++) {
+      const d = generateDictation(ts, level, 4, rnd, { rests: false });
+      assert.equal(total(d), 4 * barLength(ts));
+      assert.ok(d.every(e => !e.rest), `${ts} L${level}`);
+      for (const e of d) assert.ok(paletteValues(ts, level, false).includes(e.d), `${ts} L${level}: ${e.d}`);
+    }
+  }
+});

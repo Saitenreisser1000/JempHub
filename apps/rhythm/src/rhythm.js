@@ -34,25 +34,26 @@ export const isCompound = ts => METERS[ts][1] === 6;
 const len = p => p.reduce((a, v) => a + Math.abs(v), 0);
 export const total = list => list.reduce((a, e) => a + e.d, 0);
 
-export function cells(ts, level) {
-  return (isCompound(ts) ? COMPOUND : SIMPLE).filter(c => c[0] <= level);
+/** Bausteine bis zu dieser Stufe; mit rests = false nur Bausteine ohne Pausen. */
+export function cells(ts, level, rests = true) {
+  return (isCompound(ts) ? COMPOUND : SIMPLE).filter(c => c[0] <= level && (rests || c[1].every(v => v > 0)));
 }
 
 /** Notenwerte, die auf dieser Stufe in dieser Taktart vorkommen (absteigend). */
-export function paletteValues(ts, level) {
+export function paletteValues(ts, level, rests = true) {
   const s = new Set();
-  cells(ts, level).forEach(([, p]) => p.forEach(v => s.add(Math.abs(v))));
+  cells(ts, level, rests).forEach(([, p]) => p.forEach(v => s.add(Math.abs(v))));
   return [...s].filter(v => v <= barLength(ts)).sort((a, b) => b - a);
 }
 
 /** Ein Takt aus Bausteinen; mindestens eine Note, der erste Takt beginnt nicht mit einer Pause. */
-export function generateBar(ts, level, first = false, rnd = Math.random) {
+export function generateBar(ts, level, first = false, rnd = Math.random, { rests = true } = {}) {
   const cap = barLength(ts);
   for (let k = 0; k < 80; k++) {
     let pos = 0;
     const out = [];
     while (pos < cap) {
-      const cand = cells(ts, level)
+      const cand = cells(ts, level, rests)
         .filter(([, p]) => len(p) <= cap - pos && !(len(p) === 16 && pos !== 0))
         .map(([l, p]) => {
           let w = 1;
@@ -74,9 +75,9 @@ export function generateBar(ts, level, first = false, rnd = Math.random) {
   return Array.from({ length: cap / b }, () => ({ d: b, rest: false }));
 }
 
-export function generateDictation(ts, level, bars, rnd = Math.random) {
+export function generateDictation(ts, level, bars, rnd = Math.random, opts = {}) {
   const out = [];
-  for (let b = 0; b < bars; b++) out.push(...generateBar(ts, level, b === 0, rnd));
+  for (let b = 0; b < bars; b++) out.push(...generateBar(ts, level, b === 0, rnd, opts));
   return out;
 }
 
