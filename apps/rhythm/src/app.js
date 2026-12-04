@@ -14,15 +14,17 @@ try {
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ S, ST })); } catch { /* egal */ } };
 
 let target = [], user = [], sel = -1, restMode = false, checked = false, plays = 0, res = null;
+let cmpView = 'u';
 let playing = null, hl = { w: null, i: -1 }, fb = { text: '', kind: 'hint' };
 const $ = id => document.getElementById(id);
 const IC_PLAY = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+const IC_EAR = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
 const IC_STOP = '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
 
 function newDictation() {
   stopPlay();
   target = generateDictation(S.ts, S.lvl, S.bars);
-  user = []; sel = -1; checked = false; plays = 0; res = null;
+  user = []; sel = -1; checked = false; plays = 0; res = null; cmpView = 'u';
   say('Hör dir das Diktat an und notiere den Rhythmus.');
   renderAll();
 }
@@ -48,6 +50,7 @@ function play(kind) {
   const evs = kind === 'user' ? user : target;
   if (!evs.length) { say('Es gibt noch nichts zum Abspielen.', 'bad'); return; }
   const w = kind === 'user' ? 'u' : kind === 'sol' ? 's' : null;
+  if (w) cmpView = w;
   const before = fb;
   const loading = !audio.pianoReady();
   playing = kind;
@@ -70,13 +73,21 @@ function addValue(d) {
   if (!v.ok) { say(v.text, 'bad'); return; }
   user = list;
   say(fillInfo());
+  tapFeedback(d);
   renderStaffs();
+  renderCheck();
+}
+function tapFeedback(d) {
+  try { navigator.vibrate?.(8); } catch { /* egal */ }
+  const b = $('pal').querySelector(`[data-d="${d}"]`);
+  if (b) { b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); }
 }
 function remove() {
   if (checked || !user.length) return;
   if (sel >= 0) { user.splice(sel, 1); if (sel >= user.length) sel = -1; } else user.pop();
   say(fillInfo());
   renderStaffs();
+  renderCheck();
 }
 function setMode(r) {
   restMode = r;
@@ -116,35 +127,74 @@ function renderPalette() {
   $('mN').setAttribute('aria-pressed', String(!restMode));
   $('mR').setAttribute('aria-pressed', String(restMode));
 }
+function sheetSpace() {
+  const sh = document.querySelector('.sheet');
+  return Math.max(60, sh.clientHeight - 30);
+}
 function renderStaffs() {
-  renderStaff($('us'), user, { ts: S.ts, bars: S.bars, marks: res?.userMarks, sel: checked ? -1 : sel, hl: hl.w === 'u' ? hl.i : -1, cursor: !checked && sel < 0, tap: !checked });
+  const avail = sheetSpace();
+  renderStaff($('us'), user, { maxH: checked ? (avail - 24) / 2 : avail, ts: S.ts, bars: S.bars, marks: res?.userMarks, sel: checked ? -1 : sel, hl: hl.w === 'u' ? hl.i : -1, cursor: !checked && sel < 0, tap: !checked });
   $('us').classList.toggle('ro', checked);
   $('solbox').hidden = !checked;
-  if (checked) renderStaff($('sol'), target, { ts: S.ts, bars: S.bars, marks: res.targetMarks, hl: hl.w === 's' ? hl.i : -1 });
+  $('us').hidden = false;
+  $('cmp').hidden = true;
+  $('usLbl').hidden = false;
+  $('solbox').querySelector('.lblrow').hidden = false;
+  if (!checked) return;
+  renderStaff($('sol'), target, { maxH: (avail - 24) / 2, ts: S.ts, bars: S.bars, marks: res.targetMarks, hl: hl.w === 's' ? hl.i : -1 });
+  // Passen Eingabe und Lösung nicht beide ins Feld: umschalten statt scrollen
+  const sh = document.querySelector('.sheet');
+  if (sh.scrollHeight > sh.clientHeight + 1) {
+    $('cmp').hidden = false;
+    $('usLbl').hidden = true;
+    $('solbox').querySelector('.lblrow').hidden = true;
+    $('us').hidden = cmpView !== 'u';
+    $('solbox').hidden = cmpView !== 's';
+    // im Umschalt-Modus darf eine Zeile die ganze Höhe nutzen
+    if (cmpView === 'u') renderStaff($('us'), user, { maxH: avail, ts: S.ts, bars: S.bars, marks: res.userMarks, hl: hl.w === 'u' ? hl.i : -1 });
+    else renderStaff($('sol'), target, { maxH: avail, ts: S.ts, bars: S.bars, marks: res.targetMarks, hl: hl.w === 's' ? hl.i : -1 });
+    $('cmp').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === cmpView)));
+  }
+}
+function renderCheck() {
+  const t = total(user), max = barLength(S.ts) * S.bars, b = $('check');
+  b.classList.toggle('wait', t < max);
+  b.innerHTML = t < max ? `Prüfen <small>${Math.floor(t / barLength(S.ts))}/${S.bars} ${S.bars > 1 ? 'Takte' : 'Takt'}</small>` : 'Prüfen';
+  $('del').disabled = !user.length;
+  $('clr').disabled = !user.length;
 }
 function renderAll() {
   const beat = isCompound(S.ts) ? '♩.' : '♩';
   seg('tsSeg', Object.keys(METERS).map(k => [k, k]), S.ts);
   seg('lvSeg', LEVELS.map((n, i) => [i + 1, n]), S.lvl);
   seg('nbSeg', [[1, '1'], [2, '2'], [4, '4']], S.bars);
-  $('lvDesc').textContent = LEVEL_INFO[S.lvl - 1];
+  $('lvDesc').textContent = '· ' + LEVEL_INFO[S.lvl - 1];
   $('bpm').value = S.bpm;
   $('bpmv').textContent = `${beat} = ${S.bpm}`;
   $('metro').setAttribute('aria-pressed', String(S.metro));
-  $('qsub').textContent = `${S.ts} · ${LEVELS[S.lvl - 1]} · ${S.bars} ${S.bars > 1 ? 'Takte' : 'Takt'} · ${beat} = ${S.bpm}`;
-  $('qstats').innerHTML = `<span>Diktate <b>${ST.done}</b></span><span>fehlerfrei <b>${ST.perfect}</b></span><span>Serie <b>${ST.streak}</b></span>`;
+  $('chipTxt').textContent = `${S.ts} · Stufe ${S.lvl} · ${S.bars} ${S.bars > 1 ? 'Takte' : 'Takt'}`;
+  $('stats').innerHTML = ST.done ? `Serie <b>${ST.streak}</b> · fehlerfrei <b>${ST.perfect}/${ST.done}</b>` : '';
   const pb = $('play');
   pb.innerHTML = playing === 'target' ? IC_STOP : IC_PLAY;
   pb.classList.toggle('playing', playing === 'target');
-  $('plays').textContent = plays ? `${plays}× gehört` : 'anhören';
-  $('playU').textContent = playing === 'user' ? '■ Stopp' : 'Meine Version';
-  $('playU2').textContent = playing === 'user' ? '■ Stopp' : 'Meine';
+  pb.setAttribute('aria-label', playing === 'target' ? 'Stopp' : 'Diktat anhören');
+  $('plays').textContent = playing === 'target' ? 'spielt …' : `${beat} = ${S.bpm}` + (plays ? ` · ${plays}× gehört` : '');
+  $('playU').innerHTML = playing === 'user' ? '■ Stopp' : `${IC_EAR}Meine`;
+  $('playU').disabled = !user.length;
   $('playS').textContent = playing === 'sol' ? '■ Stopp' : 'Lösung anhören';
   $('editor').hidden = checked;
   $('after').hidden = !checked;
   renderPalette();
   renderStaffs();
   renderFb();
+  renderCheck();
+}
+
+function openOpts(open) {
+  $('opts').hidden = !open;
+  $('optBack').hidden = !open;
+  $('optBtn').setAttribute('aria-expanded', String(open));
+  if (open) $('optDone').focus(); else $('optBtn').focus();
 }
 
 // ---------- Ereignisse
@@ -156,21 +206,23 @@ segPick('lvSeg', v => { S.lvl = +v; });
 segPick('nbSeg', v => { S.bars = +v; });
 $('bpm').oninput = e => { S.bpm = +e.target.value; save(); renderAll(); };
 $('metro').onclick = () => { S.metro = !S.metro; save(); renderAll(); };
-$('optBtn').onclick = () => { const o = $('opts'); o.hidden = !o.hidden; $('optBtn').setAttribute('aria-expanded', String(!o.hidden)); };
+$('optBtn').onclick = () => openOpts($('opts').hidden);
+$('optDone').onclick = $('optBack').onclick = () => openOpts(false);
 $('helpBtn').onclick = e => { e.stopPropagation(); const h = $('help'); h.hidden = !h.hidden; $('helpBtn').setAttribute('aria-expanded', String(!h.hidden)); };
 document.addEventListener('click', e => {
   if (!$('help').hidden && !e.target.closest('#help,#helpBtn')) { $('help').hidden = true; $('helpBtn').setAttribute('aria-expanded', 'false'); }
 });
 $('play').onclick = () => play('target');
-$('playU').onclick = $('playU2').onclick = () => play('user');
+$('playU').onclick = () => play('user');
 $('playS').onclick = () => play('sol');
-$('next').onclick = () => { newDictation(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$('next').onclick = newDictation;
 $('mN').onclick = () => setMode(false);
 $('mR').onclick = () => setMode(true);
 $('pal').onclick = e => { const b = e.target.closest('[data-d]'); if (b) addValue(+b.dataset.d); };
 $('del').onclick = remove;
-$('clr').onclick = () => { if (checked) return; user = []; sel = -1; say(fillInfo()); renderStaffs(); };
+$('clr').onclick = () => { if (checked) return; user = []; sel = -1; say(fillInfo()); renderStaffs(); renderCheck(); };
 $('check').onclick = check;
+$('cmp').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { cmpView = b.dataset.v; renderStaffs(); } };
 $('us').onclick = e => {
   if (checked) return;
   const t = e.target.closest('[data-i]'), i = t ? +t.dataset.i : -1;
@@ -180,7 +232,8 @@ $('us').onclick = e => {
   renderStaffs();
 };
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape' && !$('opts').hidden) { openOpts(false); return; }
+  if (!$('opts').hidden || e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return;
   const v = paletteValues(S.ts, S.lvl);
   if (/^[1-9]$/.test(e.key) && v[+e.key - 1]) { addValue(v[+e.key - 1]); e.preventDefault(); }
   else if (e.key === 'p' || e.key === 'P') setMode(!restMode);

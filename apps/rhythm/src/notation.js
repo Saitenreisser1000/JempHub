@@ -47,9 +47,10 @@ export function icon(d, rest) {
  * o: { ts, bars, marks?: string[], sel?: number, hl?: number, cursor?: boolean, tap?: boolean }
  */
 export function renderStaff(el, evs, o) {
-  const cap = barLength(o.ts), nb = o.bars, W = Math.max(280, el.clientWidth || 320);
-  const H = 94, Y = 62, G = isCompound(o.ts) ? 6 : 4, ink = 'currentColor';
-  const ew = d => 20 + d * 5.5;
+  const cap = barLength(o.ts), nb = o.bars, W = Math.max(260, el.clientWidth || el.parentElement?.clientWidth || 320);
+  const H = 76, Y = 52, G = isCompound(o.ts) ? 6 : 4, ink = 'currentColor';
+  const MAX_SCALE = W > 600 ? 1.6 : 1.3;
+  const ew = d => 14 + d * 3.6;
   const bars = Array.from({ length: nb }, (_, bi) => ({ e: [], used: 0, bi }));
   let pos = 0;
   evs.forEach((e, i) => {
@@ -57,22 +58,33 @@ export function renderStaff(el, evs, o) {
     if (b < nb) { bars[b].e.push({ ...e, i, rel: pos - b * cap }); bars[b].used += e.d; }
     pos += e.d;
   });
-  bars.forEach(b => { b.w = Math.max(70, 24 + b.e.reduce((a, e) => a + ew(e.d), 0) + (cap - b.used) * 7.5 + (b.bi === 0 ? 30 : 0)); });
+  bars.forEach(b => { b.w = Math.max(64, 20 + b.e.reduce((a, e) => a + ew(e.d), 0) + (cap - b.used) * 6 + (b.bi === 0 ? 28 : 0)); });
 
-  const rows = [];
-  let cur = null;
-  bars.forEach(b => { if (!cur || cur.w + b.w > W - 4) { cur = { b: [], w: 0 }; rows.push(cur); } cur.b.push(b); cur.w += b.w; });
+  // Takte in Zeilen packen; alle Zeilen im selben Maßstab. Lieber etwas verkleinern als umbrechen;
+  // ist das Feld zu niedrig (o.maxH), kommen weitere Takte in eine Zeile.
+  const pack = minScale => {
+    const maxRow = W / minScale, rows = [];
+    let cur = null;
+    bars.forEach(b => { if (!cur || cur.w + b.w > maxRow) { cur = { b: [], w: 0 }; rows.push(cur); } cur.b.push(b); cur.w += b.w; });
+    const vw = Math.max(...rows.map(r => r.w + 4));
+    // Maßstab: durch Breite, Höchstmaß und, falls angegeben, durch Höhe begrenzt
+    const scale = Math.min(W / vw, MAX_SCALE, o.maxH ? o.maxH / (rows.length * H) : Infinity);
+    return { rows, vw, scale };
+  };
+  let layout = pack(0.74);
+  if (o.maxH) for (let m = 0.7; m >= 0.4; m -= 0.04) { const next = pack(m); if (next.scale > layout.scale + 0.01) layout = next; }
+  const { rows, vw, scale } = layout;
+  const pxW = Math.round(vw * scale);
 
   let out = '';
   for (const r of rows) {
-    const vw = Math.max(W, r.w + 4);
     let s = `<line x1="0" y1="${Y}" x2="${r.w}" y2="${Y}" stroke="${ink}" stroke-width="1.2" opacity=".8"/>`, bg = '', fg = '', taps = '', x = 0;
     for (const b of r.b) {
-      let ex = x + 14;
+      let ex = x + 12;
       if (b.bi === 0) {
         const [t1, t2] = o.ts.split('/');
         s += `<text x="16" y="${Y - 3}" class="ts">${t1}</text><text x="16" y="${Y + 21}" class="ts">${t2}</text>`;
-        ex += 30;
+        ex += 28;
       }
       // Balkengruppen: aufeinanderfolgende Achtel/Sechzehntel innerhalb eines Schlags
       const groups = [];
@@ -88,8 +100,8 @@ export function renderStaff(el, evs, o) {
       const stems = {};
       b.e.forEach((e, k) => {
         const w = ew(e.d), col = (o.marks && COLORS[o.marks[e.i]]) || ink;
-        if (o.sel === e.i) bg += `<rect x="${ex - 3}" y="8" width="${w}" height="${H - 12}" rx="9" fill="color-mix(in srgb,var(--brass) 12%,transparent)" stroke="var(--brass)" stroke-width="1.5"/>`;
-        if (o.hl === e.i) bg += `<rect x="${ex - 3}" y="8" width="${w}" height="${H - 12}" rx="9" fill="color-mix(in srgb,var(--brass) 22%,transparent)"/>`;
+        if (o.sel === e.i) bg += `<rect x="${ex - 3}" y="4" width="${w}" height="${H - 8}" rx="9" fill="color-mix(in srgb,var(--brass) 12%,transparent)" stroke="var(--brass)" stroke-width="1.5"/>`;
+        if (o.hl === e.i) bg += `<rect x="${ex - 3}" y="4" width="${w}" height="${H - 8}" rx="9" fill="color-mix(in srgb,var(--brass) 22%,transparent)"/>`;
         fg += drawEvent(ex, Y, e.d, e.rest, col, beamed.has(k));
         stems[k] = { x: ex + 13.4, col };
         if (o.tap) taps += `<rect x="${ex - 3}" y="0" width="${w}" height="${H}" fill="transparent" data-i="${e.i}"/>`;
@@ -119,7 +131,7 @@ export function renderStaff(el, evs, o) {
         ? `<line x1="${x - 7}" y1="${Y - 14}" x2="${x - 7}" y2="${Y + 14}" stroke="${ink}" stroke-width="1.3"/><rect x="${x - 4}" y="${Y - 14}" width="4" height="28" fill="${ink}"/>`
         : `<line x1="${x}" y1="${Y - 14}" x2="${x}" y2="${Y + 14}" stroke="${ink}" stroke-width="1.4"/>`;
     }
-    out += `<svg viewBox="0 0 ${vw} ${H}" role="img">${bg}${s}${fg}${taps}</svg>`;
+    out += `<svg viewBox="0 0 ${vw} ${H}" role="img" style="width:${pxW}px">${bg}${s}${fg}${taps}</svg>`;
   }
   el.innerHTML = out;
 }
