@@ -8,6 +8,7 @@ Lokale Zusammenführung der bestehenden Projekte. Originalordner unter `../` ble
 | `apps/guitar` | GuitarJemp | `npm run build:guitar` | GuitarJemp; URL noch zu bestätigen |
 | `apps/ear` | earjemp-master | `npm run build:ear` | earjemp.jemphub.com |
 | `apps/note` | NoteJemp | `npm run build:note` | notejemp.jemphub.com |
+| `apps/rhythm` | neu (Rhythmusdiktat) | `npm run build:rhythm` | rhythmjemp.jemphub.com |
 | `apps/stemplayer` | StemPlayer | `npm run build:stemplayer` | stemplayer.jemphub.com, Backend separat |
 | `packages/design-system` | jemp-design-system | `npm run build:design-system` | Quellpaket, kein eigener Dienst |
 
