@@ -48,17 +48,17 @@ function play(kind) {
   const evs = kind === 'user' ? user : target;
   if (!evs.length) { say('Es gibt noch nichts zum Abspielen.', 'bad'); return; }
   const w = kind === 'user' ? 'u' : kind === 'sol' ? 's' : null;
-  try {
-    audio.play(evs, { ts: S.ts, bars: S.bars, bpm: S.bpm, metronome: S.metro },
-      i => { if (w) { hl = { w, i }; renderStaffs(); } },
-      () => { playing = null; hl = { w: null, i: -1 }; renderAll(); });
-  } catch {
-    say('Audio wird von diesem Browser nicht unterstützt.', 'bad');
-    return;
-  }
+  const before = fb;
+  const loading = !audio.pianoReady();
   playing = kind;
   if (kind === 'target') plays++;
+  if (loading) say('Klavier wird geladen …');
   renderAll();
+  audio.play(evs, { ts: S.ts, bars: S.bars, bpm: S.bpm, metronome: S.metro },
+    i => { if (w) { hl = { w, i }; renderStaffs(); } },
+    () => { playing = null; hl = { w: null, i: -1 }; renderAll(); })
+    .then(() => { if (loading && fb.text === 'Klavier wird geladen …') { fb = before; renderFb(); } })
+    .catch(() => { playing = null; say('Audio wird von diesem Browser nicht unterstützt.', 'bad'); renderAll(); });
 }
 
 // ---------- Eingabe
