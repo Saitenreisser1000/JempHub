@@ -15,6 +15,7 @@ const demo: AlumniRecord = {
   name: 'Marlene Beispiel',
   doubleFirstName: false,
   nameFontSize: 50,
+  professionFontSize: 100,
   quoteFontSize: 100,
   educationFontSize: 100,
   contentFontSize: 100,
@@ -597,7 +598,10 @@ onMounted(() => {
               <span><strong>Doppelter Vorname</strong><small>Die ersten beiden Namen stehen gemeinsam in der ersten Zeile.</small></span>
             </label>
             <label class="field"><span>Abschluss</span><input v-model="record.graduation" placeholder="z. B. Matura 2018" /></label>
-            <label class="field"><span>Beruf</span><input v-model="record.profession" placeholder="z. B. Ärztin" /></label>
+            <div>
+              <label class="field"><span>Beruf</span><input v-model="record.profession" placeholder="z. B. Ärztin" /></label>
+              <label class="size-control"><span>Größe</span><input :value="record.professionFontSize ?? 100" type="range" min="60" max="200" step="5" @input="record.professionFontSize = Number(($event.target as HTMLInputElement).value)" /><output>{{ record.professionFontSize ?? 100 }} %</output></label>
+            </div>
           </div>
         </div>
 

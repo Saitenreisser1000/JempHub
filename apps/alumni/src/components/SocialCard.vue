@@ -16,6 +16,7 @@ export type AlumniRecord = {
   name: string
   doubleFirstName: boolean
   nameFontSize: number
+  professionFontSize?: number
   quoteFontSize?: number
   educationFontSize?: number
   contentFontSize?: number
@@ -261,7 +262,7 @@ function fitQuote() {
 }
 
 watch(
-  () => [props.format, props.page, firstQuote.value, props.record.quoteFontSize, props.record.name, props.record.nameFontSize, props.record.doubleFirstName, props.record.graduation, props.record.profession, layoutTick.value],
+  () => [props.format, props.page, firstQuote.value, props.record.quoteFontSize, props.record.name, props.record.nameFontSize, props.record.professionFontSize, props.record.doubleFirstName, props.record.graduation, props.record.profession, layoutTick.value],
   () => { void nextTick(fitQuote) },
   { flush: 'post' },
 )
@@ -327,7 +328,7 @@ defineExpose({ element: previewElement })
         <span class="name-line">{{ nameLines.last || '\u00A0' }}</span>
       </h2>
       <div class="yellow-rule"></div>
-      <h3>{{ record.profession || 'Beruf' }}</h3>
+      <h3 :style="{ fontSize: `${1.85 * ((record.professionFontSize ?? 100) / 100)}cqw` }">{{ record.profession || 'Beruf' }}</h3>
       <blockquote v-if="firstQuote && format === 'story'" class="main-quote" :style="quoteStyle">„{{ firstQuote }}“</blockquote>
     </div>
     <blockquote v-if="firstQuote && format !== 'story'" ref="quoteBox" class="main-quote" :style="quoteStyle">„{{ firstQuote }}“</blockquote>
