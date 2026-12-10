@@ -88,7 +88,7 @@ button:disabled { cursor: not-allowed; opacity: .5; }
 .field input:focus, .field textarea:focus, .batch-bar select:focus, .quote-field textarea:focus { border-color: #9a7b2d; box-shadow: 0 0 0 3px rgba(251,192,45,.16); }
 .field small { text-align: right; color: #89898f; font-size: 10px; }
 /* Regler direkt unter dem Feld, das sie verändern */
-.size-control { display: grid; grid-template-columns: 92px 1fr 46px; align-items: center; gap: 10px; margin-top: 8px; padding: 7px 11px; border-radius: 8px; background: #f0efe8; cursor: pointer; }
+.size-control { display: grid; grid-template-columns: minmax(60px, 92px) minmax(90px, 1fr) 46px; align-items: center; gap: 10px; margin-top: 8px; padding: 7px 11px; border-radius: 8px; background: #f0efe8; cursor: pointer; }
 .size-control > span { color: #5a5a67; font-weight: 700; font-size: 11px; }
 .size-control input[type="range"] { width: 100%; margin: 0; padding: 0; accent-color: var(--yellow); }
 .size-control output { color: var(--ink); font: 700 11px/1 Manrope, sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
