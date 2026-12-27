@@ -77,6 +77,15 @@ ${s.blog ? `<script type="application/json" id="blog-daten">${JSON.stringify({ s
   }
   return h
 }
+// Neues GuitarJemp (Testversion): in sich geschlossene Seite, ohne Claude-Eingabe.
+// Beim Bauen kommen nur Symbol und Rückweg zu JempHub dazu.
+const lab = await readFile(resolve(hier, 'src/apps/guitarjemp/index.html'), 'utf8')
+const stelle = '<div class="brand" id="brand"'
+if (lab.split(stelle).length !== 2 || lab.split('</title>').length !== 2) throw new Error('GuitarJemp: Kopfzeile nicht gefunden, Rückweg zu JempHub kann nicht eingesetzt werden')
+const zurueck = `<a href="${relativ ? '../index.html' : '/'}" title="Zu JempHub" aria-label="Zu JempHub" style="flex:none;display:grid;place-items:center;width:44px;height:44px;color:var(--muted)"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.500"/><rect x="9" y="1" width="6" height="6" rx="1.500"/><rect x="1" y="9" width="6" height="6" rx="1.500"/><rect x="9" y="9" width="6" height="6" rx="1.500"/></svg></a>\n    `
+await mkdir(resolve(dist, 'guitarjemp'), { recursive: true })
+await writeFile(resolve(dist, 'guitarjemp/index.html'), lab.replace(stelle, () => zurueck + stelle).replace('</title>', () => `</title>\n<link rel="icon" href="${relativ ? '../' : '/'}img/icon.svg" type="image/svg+xml">`))
+
 const alle = seiten({ projekte, beispiele, cms })
 for (const s of alle) {
   const datei = resolve(dist, `.${s.pfad.endsWith('/') ? `${s.pfad}index.html` : s.pfad}`)

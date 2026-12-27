@@ -4,7 +4,7 @@
       "id": "guitarjemp",
       "name": "GuitarJemp",
       "description": "Gitarre",
-      "status": "active",
+      "status": "beta",
       "image": {
         "name": "guitarjemp",
         "widths": [
@@ -17,8 +17,7 @@
         ],
         "alt": ""
       },
-      "url": "https://guitarjemp.jemphub.com/",
-      "localUrl": "http://127.0.0.1:5180/"
+      "url": "/guitarjemp/"
     },
     {
       "id": "notejemp",

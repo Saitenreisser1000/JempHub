@@ -12,12 +12,12 @@ after(() => rmSync(aus, { recursive: true, force: true }))
 const bauen = (name, args = [], env = {}) => { execFileSync('node', ['build.mjs', '--ziel', join(aus, name), ...args], { cwd: hub, env: { ...process.env, JEMPHUB_WP_BASE_URL: '', ...env }, stdio: 'pipe' }); return join(aus, name) }
 const prod = bauen('prod'), dev = bauen('dev', ['--beispiele']), rel = bauen('rel', ['--beispiele', '--relativ'])
 const lies = (d, f) => readFileSync(join(d, f), 'utf8')
-const seiten = (d) => readdirSync(d, { recursive: true }).filter((f) => f.endsWith('.html') && !f.startsWith('admin') && !f.startsWith('vendor'))
+const seiten = (d) => readdirSync(d, { recursive: true }).filter((f) => f.endsWith('.html') && !f.startsWith('admin') && !f.startsWith('vendor') && !f.startsWith('guitarjemp'))
 const projekte = JSON.parse(lies(hub, 'src/daten/projekte.json'))
 
 test('Datensatz: 6 Musik, 4 Maps, 4 Spiele mit richtigem Status', () => {
   const st = (a) => projekte[a].map((p) => p.status).sort().join()
-  assert.equal(st('musik'), 'active,active,active,beta,beta,soon')
+  assert.equal(st('musik'), 'active,active,beta,beta,beta,soon')
   assert.equal(st('maps'), 'active,active,soon,soon')
   assert.equal(st('spiele'), 'active,active,active,soon')
 })
@@ -63,4 +63,11 @@ test('Jede Seite: eine h1, Sprache, Titel, Fußzeile', () => {
 test('CMS-Adresse nur mit https und ohne Zugangsdaten', () => {
   assert.throws(() => bauen('x', [], { JEMPHUB_WP_BASE_URL: 'http://a.at' }))
   assert.throws(() => bauen('x', [], { JEMPHUB_WP_BASE_URL: 'https://u:p@a.at' }))
+})
+test('GuitarJemp: Testversion auf der Website, mit Rückweg, ohne fremde Server', () => {
+  assert.match(lies(prod, 'musik/index.html'), /href="\/guitarjemp\/"/)
+  const h = lies(prod, 'guitarjemp/index.html')
+  assert.equal(h.split('<a href="/" title="Zu JempHub"').length, 2)
+  assert.doesNotMatch(h, /claude|id="prompt"/i)
+  assert.doesNotMatch(h, /<(script|link|img|iframe)[^>]+(src|href)="https?:/)
 })
