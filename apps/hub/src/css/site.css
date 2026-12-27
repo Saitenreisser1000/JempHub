@@ -61,7 +61,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 .marke{background:var(--karte-unten);color:var(--text)}
 
 /* Startseite */
-.auftakt{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px}.auftakt .leise{font-size:clamp(1.0625rem,1.5vw,1.375rem)}.auftakt h1{font-size:clamp(1.75rem,3vw,2.9rem)}.auftakt>.leise{flex:none}.auftakt .ich{flex:none;width:clamp(104px,11vw,156px);margin-right:auto;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px #0003}.auftakt .ich img{display:block;width:100%;height:auto}.gruss{flex:0 1 auto;min-width:0}.gruss .name{font-family:var(--titel);font-weight:700;font-size:clamp(1.125rem,1.7vw,1.5rem);margin-top:4px}
+.auftakt{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px}.auftakt .leise{font-size:clamp(1.0625rem,1.5vw,1.375rem)}.auftakt h1{font-size:clamp(1.75rem,3vw,2.9rem)}.auftakt .ich{flex:none;width:clamp(104px,11vw,156px);margin-right:auto;border-radius:18px;overflow:hidden;box-shadow:0 4px 14px #0003}.auftakt .ich img{display:block;width:100%;height:auto}.gruss{flex:0 1 auto;min-width:0}.gruss .name{font-family:var(--titel);font-weight:700;font-size:clamp(1.125rem,1.7vw,1.5rem);margin-top:4px}
 .bereiche{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);padding-bottom:32px}
 .bereiche .karte{flex-direction:row;gap:16px;padding:10px;align-items:stretch}
 .bereiche .rahmen{flex:0 0 clamp(96px,11vw,150px);aspect-ratio:1}
@@ -137,7 +137,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
  .js .schema{margin:8px 0 0;border-radius:14px}.schema button{flex:1;width:auto;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px}.schema b{display:inline;font-weight:600}
 }
 @media(max-width:599px){
- main{padding-block:18px 32px}.auftakt{margin-bottom:18px}.auftakt>.leise{display:none}.auftakt{gap:14px}.auftakt .ich{margin-right:0}.gruss{flex:1}.auftakt h1{font-size:1.5rem}.gruss .leise{font-size:1rem}
+ main{padding-block:18px 32px}.auftakt{margin-bottom:18px}.auftakt{gap:14px}.auftakt .ich{margin-right:0}.gruss{flex:1}.auftakt h1{font-size:1.5rem}.gruss .leise{font-size:1rem}
  .raster,.raster.zwei,.bereiche{grid-template-columns:1fr}
  .bereiche .karte{flex-direction:row;gap:14px;align-items:center}.bereiche .rahmen{flex:0 0 clamp(96px,30vw,124px);aspect-ratio:1.25}.bereiche .rund{position:static;margin-right:6px}.bereiche .inhalt{padding:0}.bereiche .klein{margin-top:3px}
  .leit .rahmen{aspect-ratio:1.8}.gross .rahmen{aspect-ratio:1.5}.liebenau .rahmen{aspect-ratio:2}.zeiten{margin-inline:-6px}
