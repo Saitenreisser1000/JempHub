@@ -11,7 +11,7 @@ export function seiten({ projekte: P, beispiele, cms }) {
   const probe = beispiele.length ? '<span class="leise">Beispielbeiträge</span>' : ''
   return [
     { pfad: '/', id: 'start', area: 'graphit', titel: 'JempHub – Stefan Leutgeb', text: 'Musik-Apps, historische 3D-Welten und Spiele von Stefan Leutgeb, Musiker, Lehrer und Entwickler.', blog: 'start',
-      inhalt: `<div class="auftakt"><div><h1>Willkommen auf meiner Projektseite&nbsp;– <span class="ganz">Stefan Leutgeb</span></h1><p class="leise">Musiker, Lehrer und Entwickler</p></div><p class="leise">Persönliches Projektjournal</p></div>
+      inhalt: `<div class="auftakt"><a class="ich" href="/ueber-mich/" aria-label="Über mich"><img src="/img/stefan-leutgeb-kopf.webp" width="288" height="288" alt="Stefan Leutgeb" decoding="async"></a><div class="gruss"><h1>Willkommen auf meiner Projektseite</h1><p class="name">Stefan Leutgeb</p><p class="leise">Musiker, Lehrer und Entwickler</p></div><p class="leise">Persönliches Projektjournal</p></div>
 <ul class="bereiche">${Object.keys(BEREICHE).map((id) => bereichskarte(id, P[id])).join('')}</ul>
 <section class="studio linie" aria-labelledby="studio"><div class="zeile"><h2 id="studio">Aus dem Studio</h2>${probe || (cms ? '<a href="/blog/">Alle Beiträge</a>' : '')}</div><div id="beitraege">${vorab}</div></section>` },
     { pfad: '/musik/', id: 'musik', area: 'musik', titel: 'Musik – JempHub', text: 'Lern-Apps für Gitarre, Notenlesen, Gehörbildung, Dirigieren und Rhythmus.',
