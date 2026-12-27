@@ -1,0 +1,38 @@
+# JempHub-Website
+
+Persönliches Magazin von Stefan Leutgeb: Musik, Maps, Spiele und Blog unter https://jemphub.com.
+Statische Seiten, gebaut mit Node ohne zusätzliche Abhängigkeiten (HTML, CSS, ES-Module). Kein Login.
+
+| Befehl (in `apps/hub`) | Wirkung |
+| --- | --- |
+| `npm run dev` | Vorschau mit Beispielbeiträgen auf http://127.0.0.1:4173 |
+| `npm run build` | fertige Website nach `dist/`, danach Tests |
+| `node build.mjs --lokale-apps …` | Musik-Apps auf die lokalen Entwicklungsserver verlinken |
+
+| Datei | Inhalt |
+| --- | --- |
+| `src/daten/projekte.json` | alle Projekte, Status, geprüfte Adressen, Epochen |
+| `src/daten/tokens.json` | Farben der vier Farbwelten, hell und dunkel |
+| `src/seiten.mjs`, `src/komponenten.mjs` | Seiten und Bausteine |
+| `src/js/` | Farbschema, Menü, Zeitauswahl, Blog |
+| `src/css/site.css` | Gestaltung |
+| `admin/` | Benutzerverwaltung der Apps, unverändert |
+
+**Neues Projekt:** Eintrag in `projekte.json`, Bild als `src/img/<id>-<breite>.webp`. **Freischalten:** `status` auf `active` oder `beta` setzen und `url` eintragen.
+
+**Epochen:** Die Modelle Freistadt und Liebenau kennen noch keine Direktlinks auf eine Zeit. Deshalb ist `url` je Epoche `null`, der Knopf führt zum Modell und ein Hinweis sagt, dass die Zeit dort eingestellt wird. Gibt es Direktlinks, einfach eintragen.
+
+**Farbschema:** nutzt denselben Speicher wie `packages/theme`, die Wahl gilt also auch in den Musik-Apps.
+
+## Blog
+
+Beim Bauen `JEMPHUB_WP_BASE_URL=https://…` setzen (öffentliche WordPress-Adresse, keine Zugangsdaten). Ohne Adresse zeigt die Website „Noch keine Beiträge“. Beispielbeiträge erscheinen nur mit `--beispiele`. WordPress braucht die Kategorien `musik`, `maps`, `spiele` und muss für jemphub.com CORS samt Kopfzeile `X-WP-TotalPages` erlauben. HTML aus dem CMS wird mit DOMPurify gesäubert.
+
+## Vor der Veröffentlichung
+
+- Impressum und Datenschutz bestätigen: Übersetzung der bisherigen englischen Fassung. Neu sind Maps, Spiele und Blog im „Gegenstand“ und der Hinweis auf das Farbschema-Cookie. Mit CMS muss die Datenschutzerklärung ergänzt werden.
+- Profiltext auf „Über mich“ bestätigen.
+
+## Lizenzen
+
+Lora und Figtree: SIL Open Font License (`src/fonts/`, `packages/fonts/`). DOMPurify: `src/lib/LICENSE-DOMPurify.txt`.

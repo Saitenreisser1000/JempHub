@@ -1,0 +1,372 @@
+{
+  "musik": [
+    {
+      "id": "guitarjemp",
+      "name": "GuitarJemp",
+      "description": "Gitarre",
+      "status": "active",
+      "image": {
+        "name": "guitarjemp",
+        "widths": [
+          480,
+          960
+        ],
+        "ratio": [
+          320,
+          147
+        ],
+        "alt": ""
+      },
+      "url": "https://guitarjemp.jemphub.com/",
+      "localUrl": "http://127.0.0.1:5180/"
+    },
+    {
+      "id": "notejemp",
+      "name": "NoteJemp",
+      "description": "Noten lesen",
+      "status": "active",
+      "image": {
+        "name": "notejemp",
+        "widths": [
+          480,
+          960
+        ],
+        "ratio": [
+          320,
+          147
+        ],
+        "alt": ""
+      },
+      "url": "https://notejemp.jemphub.com/",
+      "localUrl": "http://127.0.0.1:5182/"
+    },
+    {
+      "id": "earjemp",
+      "name": "EarJemp",
+      "description": "Gehörbildung",
+      "status": "active",
+      "image": {
+        "name": "earjemp",
+        "widths": [
+          480,
+          960
+        ],
+        "ratio": [
+          320,
+          147
+        ],
+        "alt": ""
+      },
+      "url": "https://earjemp.jemphub.com/",
+      "localUrl": "http://127.0.0.1:5181/"
+    },
+    {
+      "id": "conductjemp",
+      "name": "ConductJemp",
+      "description": "Dirigieren",
+      "status": "beta",
+      "image": {
+        "name": "conductjemp",
+        "widths": [
+          480,
+          960
+        ],
+        "ratio": [
+          320,
+          147
+        ],
+        "alt": ""
+      },
+      "url": "https://conductjemp.jemphub.com/",
+      "localUrl": "http://127.0.0.1:5184/"
+    },
+    {
+      "id": "rhythmjemp",
+      "name": "RhythmJemp",
+      "description": "Rhythmus",
+      "status": "beta",
+      "image": {
+        "name": "rhythmjemp",
+        "widths": [
+          480,
+          960
+        ],
+        "ratio": [
+          320,
+          147
+        ],
+        "alt": ""
+      },
+      "url": "https://rhythmjemp.jemphub.com/",
+      "localUrl": "http://127.0.0.1:5185/"
+    },
+    {
+      "id": "stemplayer",
+      "name": "StemPlayer",
+      "description": "Mitspielen",
+      "status": "soon",
+      "image": {
+        "name": "stemplayer",
+        "widths": [
+          480,
+          960
+        ],
+        "ratio": [
+          320,
+          147
+        ],
+        "alt": ""
+      },
+      "url": null
+    }
+  ],
+  "maps": [
+    {
+      "id": "freistadt",
+      "name": "Freistadt",
+      "description": "um 1000 bis 1955",
+      "status": "active",
+      "url": "https://freistadt.jemphub.com/",
+      "defaultEra": "1649",
+      "eras": [
+        {
+          "id": "1000",
+          "label": "um 1000",
+          "image": {
+            "name": "freistadt-1000",
+            "widths": [
+              640,
+              960,
+              1440
+            ],
+            "ratio": [
+              8,
+              5
+            ],
+            "alt": "Freistadt um 1000: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1649",
+          "label": "1649",
+          "image": {
+            "name": "freistadt-1649",
+            "widths": [
+              640,
+              960,
+              1440
+            ],
+            "ratio": [
+              8,
+              5
+            ],
+            "alt": "Freistadt 1649: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1826",
+          "label": "1826",
+          "image": {
+            "name": "freistadt-1826",
+            "widths": [
+              640,
+              960,
+              1440
+            ],
+            "ratio": [
+              8,
+              5
+            ],
+            "alt": "Freistadt 1826: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1910",
+          "label": "1910",
+          "image": {
+            "name": "freistadt-1910",
+            "widths": [
+              640,
+              960,
+              1440
+            ],
+            "ratio": [
+              8,
+              5
+            ],
+            "alt": "Freistadt 1910: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1955",
+          "label": "1955",
+          "image": {
+            "name": "freistadt-1955",
+            "widths": [
+              640,
+              960,
+              1440
+            ],
+            "ratio": [
+              8,
+              5
+            ],
+            "alt": "Freistadt 1955: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        }
+      ]
+    },
+    {
+      "id": "liebenau",
+      "name": "Liebenau",
+      "description": "1827, 1958",
+      "status": "active",
+      "url": "https://liebenau.jemphub.com/",
+      "defaultEra": "1827",
+      "eras": [
+        {
+          "id": "1827",
+          "label": "1827",
+          "image": {
+            "name": "liebenau-1827",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Liebenau 1827: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1958",
+          "label": "1958",
+          "image": {
+            "name": "liebenau-1958",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Liebenau 1958: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        }
+      ]
+    },
+    {
+      "id": "linz",
+      "name": "Linz",
+      "description": "",
+      "status": "soon",
+      "url": null,
+      "eras": [
+        {
+          "id": "1626",
+          "label": "1626",
+          "image": {
+            "name": "linz-1626",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 1626: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        }
+      ]
+    },
+    {
+      "id": "wien-1857",
+      "name": "Wien 1857",
+      "description": "",
+      "status": "soon",
+      "url": null,
+      "eras": []
+    }
+  ],
+  "spiele": [
+    {
+      "id": "supersam",
+      "name": "Supersam",
+      "description": "Jump'n'Run",
+      "status": "active",
+      "image": {
+        "name": "supersam",
+        "widths": [
+          640,
+          960,
+          1440
+        ],
+        "ratio": [
+          2,
+          1
+        ],
+        "alt": "Supersam läuft über eine Blumenwiese"
+      },
+      "url": "https://supersam.jemphub.com/"
+    },
+    {
+      "id": "gottfrieds-19er-rufen",
+      "name": "Gottfrieds 19er-Rufen",
+      "description": "Tarock",
+      "status": "active",
+      "image": {
+        "name": "gottfrieds-19er-rufen",
+        "widths": [
+          640,
+          960,
+          1440
+        ],
+        "ratio": [
+          2,
+          1
+        ],
+        "alt": "Spielemblem mit drei Tarockkarten"
+      },
+      "url": "https://tarock.jemphub.com/"
+    },
+    {
+      "id": "maxis-bierkiste",
+      "name": "Maxis Bierkiste",
+      "description": "",
+      "status": "active",
+      "image": {
+        "name": "maxis-bierkiste",
+        "widths": [
+          480,
+          936
+        ],
+        "ratio": [
+          2,
+          1
+        ],
+        "alt": "Brauereihof der Freetown Brewery"
+      },
+      "url": "https://maxi.jemphub.com/"
+    },
+    {
+      "id": "tiefschnee",
+      "name": "Tiefschnee",
+      "description": "Snowboard",
+      "status": "soon",
+      "image": null,
+      "url": null
+    }
+  ]
+}

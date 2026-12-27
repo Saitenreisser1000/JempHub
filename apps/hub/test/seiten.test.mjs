@@ -1,0 +1,66 @@
+// Prüft den fertigen Build: Datensatz, Links, Bilder und Schutzregeln.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { after, test } from 'node:test'
+
+const hub = resolve(import.meta.dirname, '..')
+const aus = mkdtempSync(join(tmpdir(), 'hub-'))
+after(() => rmSync(aus, { recursive: true, force: true }))
+const bauen = (name, args = [], env = {}) => { execFileSync('node', ['build.mjs', '--ziel', join(aus, name), ...args], { cwd: hub, env: { ...process.env, JEMPHUB_WP_BASE_URL: '', ...env }, stdio: 'pipe' }); return join(aus, name) }
+const prod = bauen('prod'), dev = bauen('dev', ['--beispiele']), rel = bauen('rel', ['--beispiele', '--relativ'])
+const lies = (d, f) => readFileSync(join(d, f), 'utf8')
+const seiten = (d) => readdirSync(d, { recursive: true }).filter((f) => f.endsWith('.html') && !f.startsWith('admin') && !f.startsWith('vendor'))
+const projekte = JSON.parse(lies(hub, 'src/daten/projekte.json'))
+
+test('Datensatz: 6 Musik, 4 Maps, 4 Spiele mit richtigem Status', () => {
+  const st = (a) => projekte[a].map((p) => p.status).sort().join()
+  assert.equal(st('musik'), 'active,active,active,beta,beta,soon')
+  assert.equal(st('maps'), 'active,active,soon,soon')
+  assert.equal(st('spiele'), 'active,active,active,soon')
+})
+test('Jedes aktive Projekt hat genau einen Link, „Bald“ keinen', () => {
+  for (const [a, liste] of Object.entries(projekte)) {
+    const h = lies(prod, `${a}/index.html`)
+    for (const p of liste) {
+      assert.ok(h.includes(p.name.replace("'", '&#39;')), p.name)
+      if (p.url) assert.equal(h.split(`<a class="knopf flaeche" href="${p.url}"`).length + h.split(`<a class="knopf" href="${p.url}"`).length - 2, 1, p.name)
+    }
+    assert.equal((h.match(/data-status="soon"/g) ?? []).length, liste.filter((p) => p.status === 'soon').length)
+  }
+})
+test('Alle internen Verweise und Bilder existieren', () => {
+  for (const d of [prod, dev, rel]) for (const s of seiten(d)) {
+    const h = lies(d, s)
+    const urls = [...h.matchAll(/ (?:href|src|data-src)="([^"]+)"/g)].map((m) => m[1]).concat([...h.matchAll(/srcset="([^"]+)"/g)].flatMap((m) => m[1].split(', ').map((x) => x.split(' ')[0])))
+    for (const u of urls) {
+      if (/^(https:|data:|mailto:|#)/.test(u)) continue
+      const p = u.replace(/[?#].*/, '')
+      let f = p.startsWith('/') ? join(d, p) : resolve(d, s, '..', p)
+      if (p.endsWith('/')) f = join(f, 'index.html')
+      assert.ok(existsSync(f) || /\/blog\/[^/]+\/index\.html$/.test(f), `${s}: ${u}`)
+    }
+  }
+})
+test('Veröffentlichung enthält keine Beispielbeiträge', () => {
+  assert.ok(!existsSync(join(prod, 'daten')))
+  for (const s of seiten(prod)) assert.doesNotMatch(lies(prod, s), /Beispiel(beitr|art|text)|"beispiele":true|zeitreise/i, s)
+  assert.match(lies(prod, 'index.html'), /Noch keine Beiträge/)
+  assert.match(lies(dev, 'index.html'), /Beispielbeiträge/)
+})
+test('Alte Verweise der Apps führen zu den Rechtstexten', () => {
+  assert.match(lies(prod, 'index.html'), /'#imprint-modal':'\/impressum\/','#privacy-modal':'\/datenschutz\/'/)
+})
+test('Jede Seite: eine h1, Sprache, Titel, Fußzeile', () => {
+  for (const s of seiten(prod)) {
+    const h = lies(prod, s)
+    assert.ok((h.match(/<h1/g) ?? []).length === (s.includes('artikel') ? 0 : 1), s)
+    for (const t of ['lang="de-AT"', 'on praehortus studios', '/impressum/', '/datenschutz/', '<title>']) assert.ok(h.includes(t), `${s}: ${t}`)
+  }
+})
+test('CMS-Adresse nur mit https und ohne Zugangsdaten', () => {
+  assert.throws(() => bauen('x', [], { JEMPHUB_WP_BASE_URL: 'http://a.at' }))
+  assert.throws(() => bauen('x', [], { JEMPHUB_WP_BASE_URL: 'https://u:p@a.at' }))
+})
