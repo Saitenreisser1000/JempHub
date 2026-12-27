@@ -1,0 +1,41 @@
+[
+  {
+    "id": "example-1",
+    "slug": "freistadt-zeitreise",
+    "title": "Freistadt – eine Stadt auf Zeitreise",
+    "excerpt": "Virtuelle Stadtmodelle und ihre Geschichte",
+    "categorySlug": "maps",
+    "author": "Stefan Leutgeb",
+    "date": null,
+    "imageUrl": "/img/freistadt-1649-960.webp",
+    "imageAlt": "Freistadt – eine Stadt auf Zeitreise",
+    "bodyHtml": "<p>Beispieltext für die Designvorschau. Vor Veröffentlichung ersetzen.</p>",
+    "example": true
+  },
+  {
+    "id": "example-2",
+    "slug": "digitale-werkzeuge",
+    "title": "Digitale Werkzeuge im Musikunterricht",
+    "excerpt": "Ideen für das Lernen mit Musik-Apps",
+    "categorySlug": "musik",
+    "author": "Stefan Leutgeb",
+    "date": null,
+    "imageUrl": "/img/beispiel-musik.webp",
+    "imageAlt": "Digitale Werkzeuge im Musikunterricht",
+    "bodyHtml": "<p>Beispieltext für die Designvorschau. Vor Veröffentlichung ersetzen.</p>",
+    "example": true
+  },
+  {
+    "id": "example-3",
+    "slug": "supersam-entwicklung",
+    "title": "So entsteht Supersam",
+    "excerpt": "Einblicke in die Spieleentwicklung",
+    "categorySlug": "spiele",
+    "author": "Stefan Leutgeb",
+    "date": null,
+    "imageUrl": "/img/beispiel-spiele.webp",
+    "imageAlt": "So entsteht Supersam",
+    "bodyHtml": "<p>Beispieltext für die Designvorschau. Vor Veröffentlichung ersetzen.</p>",
+    "example": true
+  }
+]

@@ -1,9 +1,11 @@
 {
   "name": "@jemphub/hub",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
+  "type": "module",
   "scripts": {
-    "dev": "node ../../scripts/sync-shared.mjs hub sounds-core fonts theme && node ../../scripts/serve-static.mjs . --port 4173",
-    "build": "node ../../scripts/sync-shared.mjs hub sounds-core fonts theme && node ../../scripts/build-static.mjs hub"
+    "dev": "node ../../scripts/sync-shared.mjs hub fonts theme && node build.mjs --beispiele --ziel .vorschau && node vorschau.mjs .vorschau --port 4173",
+    "build": "node ../../scripts/sync-shared.mjs hub fonts theme && node build.mjs && npm test",
+    "test": "node --test test/*.test.mjs"
   }
 }

@@ -2,7 +2,7 @@
 
 **Aktualisieren:** `VPS_HOST=187.124.190.130 ./deploy/publish.sh` baut den Hub (inkl. Schriften aus `packages/fonts`) und lädt `dist/` nach `/var/www/jemphub`. Die Anleitung unten beschreibt die Ersteinrichtung.
 
-This project is a static landing page. Upload `index.html`, `styles.css`, `design-system/styles.css` and `vendor/` (fonts and the shared colour scheme) to your VPS and serve them with Nginx.
+Die Website besteht aus fertigen Seiten in `dist/` (Aufbau und Befehle: [README.md](README.md)). Immer den ganzen Ordner `dist/` hochladen, am einfachsten mit `deploy/publish.sh`.
 
 ## Target setup
 
@@ -21,27 +21,11 @@ Create these DNS records at your domain provider:
 - `earjemp` -> `A` -> `YOUR_VPS_IP`
 - `notejemp` -> `A` -> `YOUR_VPS_IP`
 
-## 2. Upload the hub page
-
-Copy the files to your VPS:
+## 2. Upload the website
 
 ```bash
-scp index.html styles.css user@YOUR_VPS_IP:/tmp/jemphub/
-scp design-system/styles.css user@YOUR_VPS_IP:/tmp/jemphub/design-system/
+VPS_HOST=YOUR_VPS_IP ./deploy/publish.sh
 ```
-
-Then on the VPS:
-
-```bash
-sudo mkdir -p /var/www/jemphub
-sudo mkdir -p /var/www/jemphub/design-system
-sudo cp /tmp/jemphub/index.html /var/www/jemphub/
-sudo cp /tmp/jemphub/styles.css /var/www/jemphub/
-sudo cp /tmp/jemphub/design-system/styles.css /var/www/jemphub/design-system/
-sudo chown -R www-data:www-data /var/www/jemphub
-```
-
-If your server does not use `www-data`, replace it with the correct web user.
 
 ## 3. Install Nginx
 
@@ -106,61 +90,11 @@ If your StemPlayer app runs on another port, change `proxy_pass` in the config.
 The supplied Nginx config serves NoteJemp's static build from `/var/www/notejemp`.
 After adding the `notejemp` DNS record, install or update the Nginx config and request its HTTPS certificate.
 
-## 7. Current project links in the hub
+## 7. Projektlinks
 
-The hub page currently links to:
+Alle Projekte und Adressen stehen in `src/daten/projekte.json`. Der Build bricht ab, wenn ein aktives Projekt keine Adresse hat.
 
-- GuitarJemp: `https://guitarjemp.jemphub.com/`
-- NoteJemp: `https://notejemp.jemphub.com/`
-- EarJemp: `https://earjemp.jemphub.com/`
-- StemPlayer: `https://stemplayer.jemphub.com/`
+## 8. Webserver-Regeln der Website
 
-The page uses the shared Jemp look: `vendor/theme/theme.css` (colours, fonts, copied from `packages/theme`) and
-`design-system/styles.css` (base controls), the same as GuitarJemp and NoteJemp.
-
-If you want a different URL later, edit `index.html` before uploading.
-
-## 8. Updating the page later
-
-Whenever you change the page locally:
-
-```bash
-scp index.html styles.css user@YOUR_VPS_IP:/tmp/jemphub/
-scp design-system/styles.css user@YOUR_VPS_IP:/tmp/jemphub/design-system/
-ssh user@YOUR_VPS_IP
-sudo cp /tmp/jemphub/index.html /var/www/jemphub/
-sudo cp /tmp/jemphub/styles.css /var/www/jemphub/
-sudo cp /tmp/jemphub/design-system/styles.css /var/www/jemphub/design-system/
-```
-
-No rebuild step is needed.
-
-## 9. One-command deploy script
-
-An executable deploy script is included at `deploy/publish.sh`.
-
-Run it from the project root:
-
-```bash
-VPS_HOST=YOUR_VPS_IP VPS_USER=root ./deploy/publish.sh
-```
-
-Optional overrides:
-
-- `REMOTE_ROOT=/var/www/jemphub` (default)
-- `WEB_USER=www-data` (default)
-
-Example with overrides:
-
-```bash
-VPS_HOST=YOUR_VPS_IP VPS_USER=root REMOTE_ROOT=/var/www/jemphub WEB_USER=www-data ./deploy/publish.sh
-```
-
-The script uploads:
-
-- `index.html`
-- `styles.css`
-- `design-system/styles.css`
-- `vendor/theme/theme.css`
-
-Then it publishes the files on the VPS, runs `nginx -t`, and reloads Nginx.
+`deploy/nginx/jemphub.conf` liefert für unbekannte Adressen ein echtes 404 und für `/blog/<slug>/` die Artikelseite.
+Der automatische Deploy ändert nginx **nicht**. Mit der bisherigen Regel (alles Unbekannte → Startseite) funktioniert die Website auch, dann leitet die Startseite selbst weiter. Beim Umstellen nur den Block für `jemphub.com` anpassen, die HTTPS-Zeilen von certbot behalten.
