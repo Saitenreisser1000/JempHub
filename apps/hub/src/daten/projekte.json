@@ -311,9 +311,9 @@
     {
       "id": "linz",
       "name": "Linz",
-      "description": "",
-      "status": "soon",
-      "url": null,
+      "description": "1626, 1835, 1910, 1950",
+      "status": "active",
+      "url": "https://linz.jemphub.com/",
       "eras": [
         {
           "id": "1626",
@@ -331,8 +331,60 @@
             "alt": "Linz 1626: Blick von oben auf das 3D-Modell"
           },
           "url": null
+        },
+        {
+          "id": "1835",
+          "label": "1835",
+          "image": {
+            "name": "linz-1835",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 1835: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1910",
+          "label": "1910",
+          "image": {
+            "name": "linz-1910",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 1910: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1950",
+          "label": "1950",
+          "image": {
+            "name": "linz-1950",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 1950: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
         }
-      ]
+      ],
+      "defaultEra": "1835"
     }
   ],
   "spiele": [
