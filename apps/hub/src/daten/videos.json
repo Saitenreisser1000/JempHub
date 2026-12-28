@@ -1,0 +1,9 @@
+[
+  {"id": "weg-des-salzes", "titel": "Der Weg des Salzes", "area": "maps", "dauer": "3:17", "fest": true},
+  {"id": "freistadt-zeitraffer", "titel": "Freistadt: tausend Jahre in 96 Sekunden", "area": "maps", "dauer": "1:36", "src": "https://freistadt.jemphub.com/vid/entstehung_quer.mp4"},
+  {"id": "freistadt-gruendung", "titel": "Um 1220: Eine Stadt entsteht", "area": "maps", "dauer": "0:11"},
+  {"id": "freistadt-brand", "titel": "1507: Freistadt brennt", "area": "maps", "dauer": "0:10"},
+  {"id": "freistadt-stadtmauer", "titel": "Ab 1363: Mauer, Tore und Schloss", "area": "maps", "dauer": "0:09"},
+  {"id": "freistadt-1649-1910", "titel": "Freistadt von 1649 bis 1910", "area": "maps", "dauer": "0:22"},
+  {"id": "freistadt-1955-heute", "titel": "Freistadt von 1955 bis heute", "area": "maps", "dauer": "0:26"}
+]

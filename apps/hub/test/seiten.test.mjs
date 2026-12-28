@@ -71,3 +71,17 @@ test('GuitarJemp: Testversion auf der Website, mit Rückweg, ohne fremde Server'
   assert.doesNotMatch(h, /claude|id="prompt"/i)
   assert.doesNotMatch(h, /<(script|link|img|iframe)[^>]+(src|href)="https?:/)
 })
+test('Videos: Startseite zeigt sie, Dateien vorhanden, nur eigene Server', () => {
+  const videos = JSON.parse(lies(hub, 'src/daten/videos.json')), h = lies(prod, 'index.html')
+  assert.equal(h.split('<video ').length - 1, videos.length)
+  for (const v of videos) {
+    assert.ok(existsSync(join(prod, 'vid', `${v.id}.webp`)), v.id)
+    if (v.src) assert.match(v.src, /^https:\/\/[a-z]+\.jemphub\.com\//)
+    else assert.ok(existsSync(join(prod, 'vid', `${v.id}.mp4`)), v.id)
+  }
+})
+test('Videos: Mischen behält jedes Video genau einmal', async () => {
+  const { mischen } = await import('../src/js/videos.js')
+  const l = [1, 2, 3, 4, 5, 6, 7]
+  for (let i = 0; i < 50; i++) assert.deepEqual(mischen(l).sort(), l)
+})

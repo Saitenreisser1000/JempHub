@@ -1,11 +1,11 @@
 // Alle Seiten der Website: Pfad, Titel, Farbwelt und Inhalt.
 import { BEREICHE, esc, leer, magazin } from './js/ansicht.js'
-import { bereichklein, bereichskarte, geplant, kopfzeile, krumen, ort, projektkarte } from './komponenten.mjs'
+import { bereichklein, bereichskarte, geplant, kopfzeile, krumen, ort, projektkarte, videokarte } from './komponenten.mjs'
 
 const START = ['Startseite', '/']
 const mail = '<a href="mailto:office@jemphub.com">office@jemphub.com</a>'
 
-export function seiten({ projekte: P, beispiele, cms }) {
+export function seiten({ projekte: P, videos, beispiele, cms }) {
   const laden = '<p class="leise" role="status">Beiträge werden geladen …</p>'
   const vorab = beispiele.length ? magazin(beispiele) : cms ? laden : leer('Noch keine Beiträge')
   const probe = beispiele.length ? '<span class="leise">Beispielbeiträge</span>' : ''
@@ -13,6 +13,7 @@ export function seiten({ projekte: P, beispiele, cms }) {
     { pfad: '/', id: 'start', area: 'graphit', titel: 'JempHub – Stefan Leutgeb', text: 'Musik-Apps, historische 3D-Welten und Spiele von Stefan Leutgeb, Musiker, Lehrer und Entwickler.', blog: 'start',
       inhalt: `<div class="auftakt"><div class="gruss"><h1>Willkommen auf meiner Projektseite</h1><p class="name">Stefan Leutgeb</p><p class="leise">Musiker, Lehrer und Entwickler</p></div><a class="ich" href="/ueber-mich/" aria-label="Über mich"><img src="/img/stefan-leutgeb-480.webp" width="480" height="480" alt="Stefan Leutgeb, Daumen hoch" decoding="async"></a></div>
 <ul class="bereiche">${Object.keys(BEREICHE).map((id) => bereichskarte(id, P[id])).join('')}</ul>
+${videos.length ? `<section class="studio linie" aria-labelledby="videos-titel"><div class="zeile"><h2 id="videos-titel">Videos</h2><button type="button" class="knopf" id="videos-neu" hidden>Andere zeigen</button></div><ul class="videos" id="videos">${videos.map(videokarte).join('')}</ul></section>` : ''}
 <section class="studio linie" aria-labelledby="studio"><div class="zeile"><h2 id="studio">Aus dem Studio</h2>${probe || (cms ? '<a href="/blog/">Alle Beiträge</a>' : '')}</div><div id="beitraege">${vorab}</div></section>` },
     { pfad: '/musik/', id: 'musik', area: 'musik', titel: 'Musik – JempHub', text: 'Lern-Apps für Gitarre, Notenlesen, Gehörbildung, Dirigieren und Rhythmus.',
       inhalt: krumen(START, ['Musik']) + kopfzeile('Musik', 'Lern-Apps für Musik und Unterricht') + `<ul class="raster">${P.musik.map((p) => projektkarte(p, 'musik', { knopf: 'App öffnen', form: 2.177 })).join('')}</ul>` },

@@ -78,6 +78,9 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 .neben .rahmen{aspect-ratio:1.25}.neben h3{font-size:clamp(1.2rem,1.7vw,1.65rem);margin:6px 0}
 .leer{border:1px dashed var(--border);border-radius:18px;padding:clamp(28px,5vw,56px) 20px;text-align:center}.leer .titel{font:700 1.4rem/1.3 var(--titel)}.leer .knopf{margin-top:16px}
 
+.videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);padding-bottom:32px}.videos li:nth-child(n+4){display:none}
+.videos .karte{padding:10px}.videos .rahmen{aspect-ratio:16/9;background:#17130f}.videos video{display:block;width:100%;height:100%;object-fit:contain}.videos h3{font:700 1.1875rem/1.3 var(--schrift);margin:12px 6px 2px}.videos .leise{margin:0 6px 6px}
+
 /* Bereichsseiten */
 .krumen{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;color:var(--muted);margin-top:-12px}.krumen a{display:inline-flex;align-items:center;min-width:44px;min-height:44px;text-decoration:none}.krumen a:hover{text-decoration:underline}
 .kopfzeile{margin-bottom:26px}.kopfzeile .leise{font-size:clamp(1.0625rem,1.4vw,1.25rem);margin-top:4px}
@@ -122,6 +125,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 @keyframes weg{0%,62%{opacity:1}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
 
 @media(max-width:1023px){
+ .videos{grid-template-columns:repeat(2,minmax(0,1fr))}.videos li:nth-child(n+3){display:none}
  .raster{grid-template-columns:repeat(2,minmax(0,1fr))}
  .bereiche .karte{flex-direction:column;gap:6px}.bereiche .rahmen{flex:none;aspect-ratio:1.9}.bereiche .inhalt{padding:4px 6px 6px}.bereiche .rund{position:absolute;right:14px;bottom:14px}
  .magazin{grid-template-columns:1fr}.neben{border-left:0;border-top:1px solid var(--border);padding:22px 0 0}.neben article{grid-template-columns:clamp(110px,24vw,190px) minmax(0,1fr)}.neben .rahmen{aspect-ratio:1.45}
@@ -137,6 +141,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
  .js .schema{margin:8px 0 0;border-radius:14px}.schema button{flex:1;width:auto;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:12px}.schema b{display:inline;font-weight:600}
 }
 @media(max-width:599px){
+ .videos{grid-template-columns:1fr}.videos li:nth-child(n+2){display:none}
  main{padding-block:18px 32px}.auftakt{margin-bottom:18px}.auftakt{gap:14px}.auftakt .ich{margin-right:0}.gruss{flex:1}.auftakt h1{font-size:1.5rem}.gruss .leise{font-size:1rem}
  .raster,.raster.zwei,.bereiche{grid-template-columns:1fr}
  .bereiche .karte{flex-direction:row;gap:14px;align-items:center}.bereiche .rahmen{flex:0 0 clamp(96px,30vw,124px);aspect-ratio:1.25}.bereiche .rund{position:static;margin-right:6px}.bereiche .inhalt{padding:0}.bereiche .klein{margin-top:3px}
