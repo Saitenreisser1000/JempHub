@@ -18,7 +18,7 @@ const projekte = JSON.parse(lies(hub, 'src/daten/projekte.json'))
 test('Datensatz: 6 Musik, 4 Maps, 4 Spiele mit richtigem Status', () => {
   const st = (a) => projekte[a].map((p) => p.status).sort().join()
   assert.equal(st('musik'), 'active,active,beta,beta,beta,soon')
-  assert.equal(st('maps'), 'active,active,active,soon')
+  assert.equal(st('maps'), 'active,active,active,active')
   assert.equal(st('spiele'), 'active,active,active,soon')
 })
 test('Jedes aktive Projekt hat genau einen Link, „Bald“ keinen', () => {
