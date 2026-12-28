@@ -22,6 +22,9 @@ if (cms && new URL(cms).username) throw new Error('JEMPHUB_WP_BASE_URL darf kein
 const json = async (f) => JSON.parse(await readFile(resolve(hier, 'src/daten', f), 'utf8'))
 
 const projekte = await json('projekte.json')
+const videos = await json('videos.json')
+const vid = await readdir(resolve(hier, 'src/vid'))
+for (const v of videos) for (const f of [`${v.id}.webp`, ...(v.src ? [] : [`${v.id}.mp4`])]) if (!vid.includes(f)) throw new Error(`Video ${v.id}: src/vid/${f} fehlt`)
 for (const [area, liste] of Object.entries(projekte)) for (const p of liste) {
   if (an('--lokale-apps') && p.localUrl && p.url) p.url = p.localUrl
   if (p.status !== 'soon' && !p.url) throw new Error(`${area}/${p.id}: aktives Projekt ohne geprüfte Adresse`)
@@ -37,7 +40,7 @@ const css = `${tokens}\n${await readFile(resolve(hier, 'src/css/site.css'), 'utf
 
 await rm(dist, { recursive: true, force: true })
 await mkdir(resolve(dist, 'css'), { recursive: true })
-for (const d of ['img', 'fonts', 'js', 'lib']) await cp(resolve(hier, 'src', d), resolve(dist, d), { recursive: true })
+for (const d of ['img', 'vid', 'fonts', 'js', 'lib']) await cp(resolve(hier, 'src', d), resolve(dist, d), { recursive: true })
 for (const d of ['admin', 'vendor']) await cp(resolve(hier, d), resolve(dist, d), { recursive: true })
 await writeFile(resolve(dist, 'css/site.css'), css)
 if (beispiele.length) { await mkdir(resolve(dist, 'daten')); await cp(resolve(hier, 'src/daten/blog-beispiele.json'), resolve(dist, 'daten/blog-beispiele.json')); await cp(resolve(hier, 'src/daten/beispielbilder'), resolve(dist, 'img'), { recursive: true }) }
@@ -68,12 +71,12 @@ ${thema}${start ? vorspann : ''}</script>
 ${kopf(s.id)}
 <main id="inhalt" class="mitte">${s.inhalt}</main>
 ${fuss()}
-${start ? `<button id="vorspann" type="button" tabindex="-1" aria-hidden="true" onclick="this.remove()"><img src="data:image/webp;base64,${vorspannBild}" width="480" height="480" alt=""></button>\n` : ''}<script type="module" src="/js/site.js?v=${v}"></script>
+${start ? `<button id="vorspann" type="button" tabindex="-1" aria-hidden="true" onclick="this.remove()"><img src="data:image/webp;base64,${vorspannBild}" width="480" height="480" alt=""></button>\n` : ''}<script type="module" src="/js/site.js?v=${v}"></script>${start && videos.length ? `<script type="module" src="/js/videos.js?v=${v}"></script>` : ''}
 ${s.blog ? `<script type="application/json" id="blog-daten">${JSON.stringify({ seite: s.blog, cms, beispiele: beispiele.length > 0, relativ, basis }).replace(/</g, '\\u003c')}</script>\n${cms || beispiele.length || s.blog === 'artikel' || s.blog === 'blog' ? `<script type="module" src="/js/blog.js?v=${v}"></script>\n` : ''}` : ''}</body></html>
 `
   if (relativ) {
     const um = (u) => { const [, p, rest] = u.match(/^\/([^?#]*)(.*)$/); return basis + (p === '' || p.endsWith('/') ? `${p}index.html` : p) + rest.replace(/^\?v=\w+/, '') }
-    h = h.replace(/ (href|src|data-src|data-ziel)="(\/[^/"][^"]*|\/)"/g, (_, a, u) => ` ${a}="${um(u)}"`).replace(/ (srcset|data-srcset)="([^"]+)"/g, (_, a, l) => ` ${a}="${l.replace(/(^|, )(\/\S+)/g, (_x, t, u) => t + um(u))}"`)
+    h = h.replace(/ (href|src|poster|data-src|data-ziel)="(\/[^/"][^"]*|\/)"/g, (_, a, u) => ` ${a}="${um(u)}"`).replace(/ (srcset|data-srcset)="([^"]+)"/g, (_, a, l) => ` ${a}="${l.replace(/(^|, )(\/\S+)/g, (_x, t, u) => t + um(u))}"`)
   }
   return h
 }
@@ -86,7 +89,7 @@ const zurueck = `<a href="${relativ ? '../index.html' : '/'}" title="Zu JempHub"
 await mkdir(resolve(dist, 'guitarjemp'), { recursive: true })
 await writeFile(resolve(dist, 'guitarjemp/index.html'), lab.replace(stelle, () => zurueck + stelle).replace('</title>', () => `</title>\n<link rel="icon" href="${relativ ? '../' : '/'}img/icon.svg" type="image/svg+xml">`))
 
-const alle = seiten({ projekte, beispiele, cms })
+const alle = seiten({ projekte, videos, beispiele, cms })
 for (const s of alle) {
   const datei = resolve(dist, `.${s.pfad.endsWith('/') ? `${s.pfad}index.html` : s.pfad}`)
   await mkdir(dirname(datei), { recursive: true })

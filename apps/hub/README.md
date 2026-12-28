@@ -20,6 +20,8 @@ Statische Seiten, gebaut mit Node ohne zusätzliche Abhängigkeiten (HTML, CSS, 
 
 **Neues Projekt:** Eintrag in `projekte.json`, Bild als `src/img/<id>-<breite>.webp`. **Freischalten:** `status` auf `active` oder `beta` setzen und `url` eintragen.
 
+**Videos:** Die Startseite zeigt zufällig ausgewählte Videos (PC 3, Tablet 2, Handy 1) mit „Andere zeigen“. Neues Video: `src/vid/<id>.mp4` (H.264, 16:9) und Vorschaubild `src/vid/<id>.webp` ablegen, Eintrag in `src/daten/videos.json`. `"fest": true` = beim Öffnen immer zu sehen. Mit `src` lässt sich eine Datei auf einer eigenen Subdomain nutzen.
+
 **GuitarJemp:** `/guitarjemp/` ist die neue Testversion („GuitarJemp Lab“). Quelle ist `src/apps/guitarjemp/index.html`, eine in sich geschlossene Seite. Gegenüber dem Lab fehlt absichtlich die Eingabeleiste mit Claude; bei einem neuen Stand wieder entfernen (ein Test prüft das). Die bisherige App (`apps/guitar`, guitarjemp.jemphub.com, mit Konten) läuft unverändert weiter, ist auf der Website aber nicht mehr verlinkt.
 
 **Epochen:** Die Modelle Freistadt und Liebenau kennen noch keine Direktlinks auf eine Zeit. Deshalb ist `url` je Epoche `null`, der Knopf führt zum Modell und ein Hinweis sagt, dass die Zeit dort eingestellt wird. Gibt es Direktlinks, einfach eintragen.
