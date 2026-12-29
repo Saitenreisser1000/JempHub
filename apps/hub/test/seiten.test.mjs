@@ -12,7 +12,7 @@ after(() => rmSync(aus, { recursive: true, force: true }))
 const bauen = (name, args = [], env = {}) => { execFileSync('node', ['build.mjs', '--ziel', join(aus, name), ...args], { cwd: hub, env: { ...process.env, JEMPHUB_WP_BASE_URL: '', ...env }, stdio: 'pipe' }); return join(aus, name) }
 const prod = bauen('prod'), dev = bauen('dev', ['--beispiele']), rel = bauen('rel', ['--beispiele', '--relativ'])
 const lies = (d, f) => readFileSync(join(d, f), 'utf8')
-const seiten = (d) => readdirSync(d, { recursive: true }).filter((f) => f.endsWith('.html') && !f.startsWith('admin') && !f.startsWith('vendor') && !f.startsWith('guitarjemp'))
+const seiten = (d) => readdirSync(d, { recursive: true }).filter((f) => f.endsWith('.html') && !f.startsWith('admin') && !f.startsWith('vendor') && !f.startsWith('guitarjemp') && !/^(informatik|minispiele)[\\/]./.test(f.replace(/^(informatik|minispiele)[\\/]index\.html$/, '')))
 const projekte = JSON.parse(lies(hub, 'src/daten/projekte.json'))
 
 test('Datensatz: 6 Musik, 4 Maps, 4 Spiele mit richtigem Status', () => {
@@ -70,6 +70,20 @@ test('GuitarJemp: Testversion auf der Website, mit Rückweg, ohne fremde Server'
   assert.equal(h.split('<a href="/" title="Zu JempHub"').length, 2)
   assert.doesNotMatch(h, /claude|id="prompt"/i)
   assert.doesNotMatch(h, /<(script|link|img|iframe)[^>]+(src|href)="https?:/)
+})
+test('Kleine Projekte: jeder Ordner hat Karte, Rückweg und keine fremden Server', () => {
+  for (const b of ['informatik', 'minispiele']) {
+    const ordner = readdirSync(join(hub, 'src/ablage', b)), h = lies(prod, `${b}/index.html`)
+    assert.ok(ordner.length)
+    for (const o of ordner) {
+      assert.equal(h.split(`<a class="knopf flaeche" href="/${b}/${o}/"`).length, 2, o)
+      const r = lies(prod, `${b}/${o}/index.html`), app = lies(prod, `${b}/${o}/app/index.html`)
+      assert.ok(r.includes(`<a href="/${b}/">`) && r.includes('<a href="/">JempHub</a>') && r.includes('src="app/index.html"'), o)
+      assert.doesNotMatch(app, /<(script|link|img|iframe)[^>]+(src|href)="https?:|claude:/, o)
+      for (const [, f] of app.matchAll(/url\(\.\.\/\.\.\/\.\.\/(fonts\/ablage\/[^)]+)\)/g)) assert.ok(existsSync(join(prod, f)), f)
+      assert.ok(!existsSync(join(prod, b, o, 'app/karte.json')))
+    }
+  }
 })
 test('Videos: Startseite zeigt sie, Dateien vorhanden, nur eigene Server', () => {
   const videos = JSON.parse(lies(hub, 'src/daten/videos.json')), h = lies(prod, 'index.html')

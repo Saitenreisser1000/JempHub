@@ -25,7 +25,7 @@ export function kopf(aktiv) {
 <button type="button" class="menue" aria-expanded="false" aria-controls="nav">Menü</button>
 <nav id="nav" aria-label="Hauptmenü">
 <div class="projekte"><button type="button" aria-expanded="false" aria-controls="projekte">Projekte${strich('<path d="M4 8l8 8 8-8" stroke-width="3"/>')}</button>
-<ul id="projekte">${Object.entries(BEREICHE).map(([id, n]) => `<li data-area="${id}"><a href="/${id}/"${hier(id)}>${n}</a></li>`).join('')}</ul></div>
+<ul id="projekte">${Object.entries(BEREICHE).map(([id, n]) => `<li data-area="${id}"><a href="/${id}/"${hier(id)}>${n}</a></li>`).join('').replace(/(?=<li data-area="informatik")/, `<li data-area="spiele"><a href="/minispiele/"${hier('minispiele')}>Minispiele</a></li>`)}</ul></div>
 <a href="/blog/"${hier('blog')}>Blog</a><a href="/ueber-mich/"${hier('ueber-mich')}>Über mich</a>
 <div class="schema" role="group" aria-label="Farbschema">${SCHEMA.map(([id, n, d]) => `<button type="button" data-thema="${id}" aria-pressed="false" aria-label="${n}" title="${n}">${strich(d)}<b>${n}</b></button>`).join('')}</div>
 </nav></div></header>`
@@ -37,7 +37,7 @@ export const kopfzeile = (titel, unter) => `<div class="kopfzeile"><h1>${titel}<
 // „2 Beta · 1 Bald“, gezählt aus dem Datensatz
 export const zaehlung = (liste) => ['beta', 'soon'].map((s) => [liste.filter((p) => p.status === s).length, STATUS[s]]).filter(([n]) => n).map(([n, t]) => `${n} ${t}`).join(' · ')
 
-const BEREICH = { musik: ['Musik lernen', 'musik-quadrat', 'guitarjemp', [480, 960], [320, 147]], maps: ['Geschichte begehen', 'maps-quadrat', 'freistadt-1649', [640, 960], [8, 5]], spiele: ['Handyspiele', 'spiele-quadrat', 'supersam', [640, 960], [2, 1]] }
+const BEREICH = { musik: ['Musik lernen', 'musik-quadrat', 'guitarjemp', [480, 960], [320, 147]], maps: ['Geschichte begehen', 'maps-quadrat', 'freistadt-1649', [640, 960], [8, 5]], spiele: ['Handyspiele', 'spiele-quadrat', 'supersam', [640, 960], [2, 1]], informatik: ['Technik zum Ausprobieren', 'informatik-quadrat', 'informatik', [640, 960], [2, 1]] }
 export const bereichskarte = (id, liste) => `<li><div class="karte" data-area="${id}"><div class="rahmen">${bild({ name: BEREICH[id][1], widths: [320, 480], ratio: [1, 1], alt: '' }, { sizes: '(max-width:599px) 124px, (max-width:1023px) 31vw, 150px', eilig: true })}</div><div class="inhalt"><h2><a href="/${id}/">${BEREICHE[id]}</a></h2><p class="leise">${BEREICH[id][0]}</p><p class="leise klein">${zaehlung(liste)}</p></div><span class="rund" aria-hidden="true">${PFEIL}</span></div></li>`
 export const bereichklein = (id) => `<li><div class="karte" data-area="${id}"><div class="rahmen">${bild({ name: BEREICH[id][2], widths: BEREICH[id][3], ratio: BEREICH[id][4], alt: '' }, { sizes: '(max-width:599px) 92vw, (max-width:1023px) 46vw, 440px' })}</div><div class="fuss"><h3><a class="flaeche" href="/${id}/">${BEREICHE[id]}</a></h3><span class="rund" aria-hidden="true">${PFEIL}</span></div></div></li>`
 
@@ -46,6 +46,9 @@ export function projektkarte(p, area, { knopf, form }) {
   const ziel = p.status !== 'soon' && p.url
   return `<li><article class="karte" data-area="${area}"><div class="rahmen" style="--form:${form}">${p.image ? bild(p.image, { sizes: area === 'musik' ? '(max-width:599px) 92vw, (max-width:1023px) 46vw, 450px' : '(max-width:599px) 92vw, 46vw' }) : platzhalter}</div><div class="inhalt"><h2>${esc(p.name)}</h2>${p.description ? `<p class="leise">${esc(p.description)}</p>` : ''}<div class="fuss">${status(p.status)}${ziel ? `<a class="knopf flaeche" href="${esc(p.url)}">${knopf}<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a>` : ''}</div></div></article></li>`
 }
+
+// Kleines Projekt aus src/ablage/<bereich>/<name>/ mit eigenem Bild.
+export const ablagekarte = (p, knopf) => `<li><article class="karte" data-area="${p.farbe}"><div class="rahmen" style="--form:1.6">${p.bild ? `<img src="${p.pfad}bild.webp" width="960" height="600" alt="" loading="lazy" decoding="async">` : platzhalter}</div><div class="inhalt"><h2>${esc(p.name)}</h2>${p.text ? `<p class="leise">${esc(p.text)}</p>` : ''}<div class="fuss"><a class="knopf flaeche" href="${p.pfad}">${knopf}<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></div></div></article></li>`
 
 // Ort mit Zeitauswahl. Hat eine Epoche kein eigenes geprüftes Ziel, führt der Knopf zum Modell
 // und der Hinweis sagt, dass die Zeit dort gewählt wird.

@@ -1,5 +1,5 @@
 // Darstellung der Beiträge. Läuft beim Bauen (Node) und im Browser.
-export const BEREICHE = { musik: 'Musik', maps: 'Maps', spiele: 'Spiele' }
+export const BEREICHE = { musik: 'Musik', maps: 'Maps', spiele: 'Spiele', informatik: 'Informatik' }
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
 export function datum(d) {
