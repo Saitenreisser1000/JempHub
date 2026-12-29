@@ -78,6 +78,8 @@ const vorspannBild = (await readFile(resolve(hier, 'src/img/praehortus-480.webp'
 const weiche = `(function(){var z={'#imprint-modal':'/impressum/','#privacy-modal':'/datenschutz/'}[location.hash];${relativ ? '' : `if(!z&&!/^\\/(index\\.html)?$/.test(location.pathname)){var m=location.pathname.match(/^\\/blog\\/([^/]+)\\/?$/);z=m?'/blog/artikel/?slug='+m[1]:'/404.html'}`}if(z)location.replace(z)})()`
 const vorspann = "try{if(!sessionStorage.getItem('jemp-vorspann')){sessionStorage.setItem('jemp-vorspann','1');if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.classList.add('vorspann')}}catch(e){}"
 
+// Vorschaubild beim Teilen eines Links (WhatsApp, Signal, Facebook …), braucht die volle Adresse
+const linkbild = '<meta property="og:image" content="https://jemphub.com/img/linkbild.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="JempHub"><meta name="twitter:card" content="summary_large_image">'
 function html(s) {
   const tiefe = s.pfad.split('/').length - 2
   const basis = relativ ? '../'.repeat(tiefe) || './' : '/'
@@ -85,7 +87,7 @@ function html(s) {
   let h = `<!doctype html>
 <html lang="de-AT" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(s.titel)}</title><meta name="description" content="${s.text}">${s.noindex ? '<meta name="robots" content="noindex">' : ''}
-<meta name="theme-color" content="${themes[s.area].dark.bgTop}"><meta property="og:type" content="website"><meta property="og:site_name" content="JempHub"><meta property="og:locale" content="de_AT"><meta property="og:title" content="${esc(s.titel)}"><meta property="og:description" content="${s.text}">
+<meta name="theme-color" content="${themes[s.area].dark.bgTop}"><meta property="og:type" content="website"><meta property="og:site_name" content="JempHub"><meta property="og:locale" content="de_AT"><meta property="og:title" content="${esc(s.titel)}"><meta property="og:description" content="${s.text}">${linkbild}
 <script>${start ? weiche.replace("location.replace(z)", relativ ? "location.replace('.'+z+'index.html')" : 'location.replace(z)') : ''}
 ${thema}${start ? vorspann : ''}</script>
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>
@@ -141,7 +143,7 @@ for (const p of Object.values(ablage).flat()) {
   const wurzel = relativ ? '../../' : '/', index = relativ ? 'index.html' : ''
   await writeFile(resolve(ziel, 'index.html'), `<!doctype html>
 <html lang="de-AT" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(p.name)} – JempHub</title><meta name="description" content="${esc(p.text)}"><meta name="theme-color" content="${themes[p.farbe].dark.bgTop}"><meta property="og:title" content="${esc(p.name)}"><meta property="og:description" content="${esc(p.text)}">
+<title>${esc(p.name)} – JempHub</title><meta name="description" content="${esc(p.text)}"><meta name="theme-color" content="${themes[p.farbe].dark.bgTop}"><meta property="og:title" content="${esc(p.name)}"><meta property="og:description" content="${esc(p.text)}">${linkbild}
 <script>${thema}</script>
 <link rel="icon" href="${wurzel}img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${wurzel}css/site.css${relativ ? '' : `?v=${v}`}"></head>
 <body class="projekt" data-area="${p.farbe}">
