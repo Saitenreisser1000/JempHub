@@ -1,20 +1,22 @@
 // Alle Seiten der Website: Pfad, Titel, Farbwelt und Inhalt.
 import { BEREICHE, esc, leer, magazin } from './js/ansicht.js'
-import { ablagekarte, bereichklein, bereichskarte, geplant, kopfzeile, krumen, ort, projektkarte, videokarte } from './komponenten.mjs'
+import { ablagekarte, aktuell, bereichklein, bereichskarte, geplant, kopfzeile, krumen, ort, projektkarte, videokarte } from './komponenten.mjs'
 
 const START = ['Startseite', '/']
 const mail = '<a href="mailto:office@jemphub.com">office@jemphub.com</a>'
 
-export function seiten({ projekte: P, ablage: A, videos, beispiele, cms }) {
+export function seiten({ projekte: P, ablage: A, neu, videos, beispiele, cms }) {
   const laden = '<p class="leise" role="status">Beiträge werden geladen …</p>'
-  const vorab = beispiele.length ? magazin(beispiele) : cms ? laden : leer('Noch keine Beiträge')
+  const vorab = beispiele.length ? magazin(beispiele) : laden
   const probe = beispiele.length ? '<span class="leise">Beispielbeiträge</span>' : ''
   return [
     { pfad: '/', id: 'start', area: 'graphit', titel: 'JempHub – Stefan Leutgeb', text: 'Musik-Apps, historische 3D-Welten, Spiele und Informatikprojekte von Stefan Leutgeb, Musiker, Lehrer und Entwickler.', blog: 'start',
-      inhalt: `<div class="auftakt"><h1>Willkommen bei JempHub</h1><div class="gruss"><p>Der gemeinsame Ort für meine Projekte</p><p class="unterschrift">Stefan Leutgeb</p><p class="leise">Musiker, Lehrer und Entwickler</p></div><a class="ich" href="/ueber-mich/" aria-label="Über mich"><img src="/img/stefan-leutgeb-480.webp" width="480" height="480" alt="Stefan Leutgeb, Daumen hoch" decoding="async"></a></div>
+      inhalt: `<div class="willkommen"><h1>Willkommen bei JempHub</h1><p>Der gemeinsame Ort für meine Projekte</p></div>
 <ul class="bereiche">${Object.keys(BEREICHE).map((id) => bereichskarte(id, P[id] ?? [])).join('')}</ul>
+${aktuell(neu)}
 ${videos.length ? `<section class="studio linie" aria-labelledby="videos-titel"><div class="zeile"><h2 id="videos-titel">Videos</h2><button type="button" class="knopf" id="videos-neu" hidden>Andere zeigen</button></div><ul class="videos" id="videos">${videos.map(videokarte).join('')}</ul></section>` : ''}
-<section class="studio linie" aria-labelledby="studio"><div class="zeile"><h2 id="studio">Aus dem Studio</h2>${probe || (cms ? '<a href="/blog/">Alle Beiträge</a>' : '')}</div><div id="beitraege">${vorab}</div></section>` },
+${beispiele.length || cms ? `<section class="studio linie" aria-labelledby="blog"><div class="zeile"><h2 id="blog">Blog</h2>${probe || '<a href="/blog/">Alle Beiträge</a>'}</div><div id="beitraege">${vorab}</div></section>` : ''}
+<section class="person" aria-label="Über mich"><div><p class="unterschrift">Stefan Leutgeb</p><p class="leise">Musiker, Lehrer und Entwickler</p><a class="knopf" href="/ueber-mich/">Über mich</a></div><img src="/img/stefan-neon-480.webp" srcset="/img/stefan-neon-480.webp 480w, /img/stefan-neon-960.webp 960w" sizes="(max-width:599px) 44vw, 340px" width="480" height="525" alt="Stefan Leutgeb als Neonzeichnung, Daumen hoch" loading="lazy" decoding="async"></section>` },
     { pfad: '/musik/', id: 'musik', area: 'musik', titel: 'Musik – JempHub', text: 'Lern-Apps für Gitarre, Notenlesen, Gehörbildung, Dirigieren und Rhythmus.',
       inhalt: krumen(START, ['Musik']) + kopfzeile('Musik', 'Lern-Apps für Musik und Unterricht') + `<ul class="raster">${P.musik.map((p) => projektkarte(p, 'musik', { knopf: 'App öffnen', form: 2.177 })).join('')}</ul>` },
     { pfad: '/maps/', id: 'maps', area: 'maps', titel: 'Maps – JempHub', text: 'Freistadt, Liebenau und weitere Orte in früheren Zeiten als begehbare 3D-Welten.',

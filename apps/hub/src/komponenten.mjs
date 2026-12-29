@@ -47,6 +47,10 @@ export function projektkarte(p, area, { knopf, form }) {
   return `<li><article class="karte" data-area="${area}"><div class="rahmen" style="--form:${form}">${p.image ? bild(p.image, { sizes: area === 'musik' ? '(max-width:599px) 92vw, (max-width:1023px) 46vw, 450px' : '(max-width:599px) 92vw, 46vw' }) : platzhalter}</div><div class="inhalt"><h2>${esc(p.name)}</h2>${p.description ? `<p class="leise">${esc(p.description)}</p>` : ''}<div class="fuss">${status(p.status)}${ziel ? `<a class="knopf flaeche" href="${esc(p.url)}">${knopf}<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a>` : ''}</div></div></article></li>`
 }
 
+// „Aus dem Studio“: links groß das aktuelle Projekt, rechts zwei weitere, gesteuert über daten/aktuell.json.
+const neuigkeit = (p, gross) => `<article data-area="${p.farbe}"><div class="rahmen">${bild(p.bild, gross ? { sizes: '(max-width:1023px) 94vw, 860px', eilig: true } : { sizes: '(max-width:599px) 32vw, 200px' })}</div><div><p class="marke">${gross ? 'Aktuelles Projekt' : BEREICHE[p.farbe]}</p><h3><a href="${esc(p.url)}">${esc(p.name)}</a></h3><p class="leise">${esc(p.text)}</p></div></article>`
+export const aktuell = ([erstes, ...rest]) => `<section class="studio linie" aria-labelledby="studio"><div class="zeile"><h2 id="studio">Aus dem Studio</h2></div><div class="magazin"><div class="leit">${neuigkeit(erstes, true)}</div>${rest.length ? `<div class="neben">${rest.map((p) => neuigkeit(p)).join('')}</div>` : ''}</div></section>`
+
 // Kleines Projekt aus src/ablage/<bereich>/<name>/ mit eigenem Bild.
 export const ablagekarte = (p, knopf) => `<li><article class="karte" data-area="${p.farbe}"><div class="rahmen" style="--form:1.6">${p.bild ? `<img src="${p.pfad}bild.webp" width="960" height="600" alt="" loading="lazy" decoding="async">` : platzhalter}</div><div class="inhalt"><h2>${esc(p.name)}</h2>${p.text ? `<p class="leise">${esc(p.text)}</p>` : ''}<div class="fuss"><a class="knopf flaeche" href="${p.pfad}">${knopf}<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></div></div></article></li>`
 

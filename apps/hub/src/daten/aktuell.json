@@ -1,0 +1,57 @@
+[
+  {
+    "bereich": "maps",
+    "id": "wien",
+    "name": "Wien bis zum Gürtel",
+    "text": "Begehbare Stadt, 1857 und 1910",
+    "bild": {
+      "name": "aktuell-wien",
+      "widths": [
+        640,
+        960,
+        1440
+      ],
+      "ratio": [
+        14.4,
+        7.9
+      ],
+      "alt": "Wien 1857: Blick über die Dächer zum Stephansdom"
+    }
+  },
+  {
+    "bereich": "musik",
+    "id": "guitarjemp",
+    "name": "Das neue GuitarJemp",
+    "text": "Testversion zum Ausprobieren",
+    "bild": {
+      "name": "aktuell-guitarjemp",
+      "widths": [
+        320,
+        480
+      ],
+      "ratio": [
+        5,
+        4
+      ],
+      "alt": ""
+    }
+  },
+  {
+    "bereich": "minispiele",
+    "id": "zellspiel",
+    "name": "Zellspiel",
+    "text": "Rätsel mit wachsenden Zellen",
+    "bild": {
+      "name": "aktuell-zellspiel",
+      "widths": [
+        320,
+        480
+      ],
+      "ratio": [
+        5,
+        4
+      ],
+      "alt": ""
+    }
+  }
+]
