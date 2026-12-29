@@ -64,8 +64,8 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 /* Startseite */
 .willkommen{margin-bottom:22px}.willkommen h1{font-family:var(--schrift);letter-spacing:-.015em;font-size:clamp(1.75rem,3vw,2.9rem)}.willkommen p{margin-top:6px;font-size:clamp(1.0625rem,1.4vw,1.25rem)}
 /* Persönlicher Teil: schwarzes Blatt über die ganze Breite, damit das Neonbild leuchtet (hell wie dunkel) */
-.person{--blatt:#050506;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:36px 0 -40px;padding-block:22px;color:#F5F1E8;background:var(--blatt);box-shadow:0 0 0 100vmax var(--blatt);clip-path:inset(0 -100vmax)}
-.person .leise{color:#C5C2C8}.person .knopf{margin-top:16px}.person img{width:clamp(150px,27vw,340px);height:auto;mix-blend-mode:screen;-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 3%,#000 96%,transparent)}.person :focus-visible{outline-color:#F5F1E8}
+.person{--blatt:#050506;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:36px 0 -40px;padding-block:26px 20px;color:#F5F1E8;background:var(--blatt);box-shadow:0 0 0 100vmax var(--blatt);clip-path:inset(0 -100vmax)}
+.person .leise{color:#C5C2C8}.person .knopf{margin-top:16px}.person img{width:clamp(96px,11vw,130px);height:auto;mix-blend-mode:screen;-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 3%,#000 96%,transparent)}.person :focus-visible{outline-color:#F5F1E8}
 .unterschrift{font:400 clamp(3rem,4.6vw,3.9rem)/1.15 Unterschrift,var(--titel);-webkit-text-stroke:.5px currentColor;width:max-content;transform:rotate(-3deg);transform-origin:0 100%;margin:0 0 6px 6px;white-space:nowrap}
 .bereiche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);padding-bottom:32px}
 .bereiche .karte{flex-direction:row;gap:14px;padding:10px;align-items:stretch}
@@ -127,7 +127,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 .text{max-width:70ch;font-size:1.125rem;line-height:1.65}.text>*+*{margin-top:1.1em}.text h2{font-size:1.6rem}.text h3{font-size:1.25rem}.text ul,.text ol{padding-left:1.3em;list-style:revert}.text img{height:auto;border-radius:12px}.text blockquote{margin-inline:0;padding-left:1.2em;border-left:3px solid var(--accent)}.text a,.recht a{overflow-wrap:anywhere;text-underline-offset:3px}.text pre,.breit-rollen{overflow-x:auto}.text th,.text td{padding:6px 12px 6px 0;text-align:left}
 
 /* Über mich, Recht, 404 */
-.profil{flex-direction:row;gap:clamp(20px,2.4vw,36px);padding:clamp(14px,1.8vw,26px);margin-bottom:36px;height:auto}.profil .rahmen{flex:0 0 clamp(180px,22vw,310px);aspect-ratio:1;border-color:transparent}.profil .inhalt{align-self:center;display:grid;gap:14px;font-size:clamp(1.0625rem,1.6vw,1.45rem);line-height:1.45}
+.profil{flex-direction:row;gap:clamp(20px,2.4vw,36px);padding:clamp(14px,1.8vw,26px);margin-bottom:36px;height:auto}.profil .inhalt{align-self:center;display:grid;gap:14px;font-size:clamp(1.0625rem,1.6vw,1.45rem);line-height:1.45}
 .meine{margin-top:18px}.meine .karte{padding:10px}.meine .rahmen{aspect-ratio:2.6}.meine .fuss{margin:0;padding:10px 6px 2px;flex-wrap:nowrap}.meine h3{font-size:1.5rem;line-height:1.2}.meine h3 a{text-decoration:none}
 .recht{max-width:70ch;font-size:1.0625rem}.recht h2{font-size:1.4rem;margin:1.6em 0 .4em}.recht p+p{margin-top:.8em}.recht h1+p{margin-top:1em}
 .verloren{padding-block:clamp(30px,8vw,90px);display:grid;gap:14px;justify-items:start}
@@ -161,7 +161,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
  .bereiche .karte{flex-direction:row;gap:14px;align-items:center}.bereiche .rahmen{flex:0 0 clamp(96px,30vw,124px);aspect-ratio:1.25}.bereiche .rund{position:static;width:40px;height:40px;margin-right:6px}.bereiche .inhalt{padding:0}.bereiche .klein{margin-top:3px}
  .leit .rahmen{aspect-ratio:1.8}.gross .rahmen{aspect-ratio:1.5}.liebenau .rahmen{aspect-ratio:2}.zeiten{margin-inline:-6px}
  .orte .geplant{flex-direction:column!important;align-items:flex-start;gap:8px}.geplant .rahmen{flex:none;width:100%;max-width:none}.geplant>div:last-child{padding:0 4px 4px}
- .profil{flex-direction:column}.profil .rahmen{flex:none;width:min(100%,220px)}
+ .profil{flex-direction:column}
  footer .mitte{gap:0 14px;font-size:.9375rem}.filter{gap:8px}.filter button{padding:0 16px}
  .raster .inhalt:not(:has(.marke)){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:center;min-height:76px;padding-top:10px}.raster .inhalt:not(:has(.marke)) .fuss{grid-column:2;grid-row:1/3;margin:0;padding:0;min-height:0;width:auto;align-self:center;justify-content:flex-end}
  .raster .inhalt:not(:has(.marke)) .status{position:absolute;top:20px;right:20px}.raster .status[data-status=soon]{background:var(--surface);border-color:var(--karte-rand)}
