@@ -436,6 +436,152 @@
         }
       ],
       "defaultEra": "1835"
+    },
+    {
+      "id": "leonfelden",
+      "name": "Leonfelden",
+      "description": "1000, 1292, 1626, 1828, 1892, 1910, 1958, 1976",
+      "status": "active",
+      "url": "https://leonfelden.jemphub.com/",
+      "defaultEra": "1828",
+      "eras": [
+        {
+          "id": "1000",
+          "label": "1000",
+          "image": {
+            "name": "leonfelden-1000",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Leonfelden 1000: Blick über den Wald vor der Besiedlung"
+          },
+          "url": null
+        },
+        {
+          "id": "1292",
+          "label": "1292",
+          "image": {
+            "name": "leonfelden-1292",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Leonfelden 1292: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1626",
+          "label": "1626",
+          "image": {
+            "name": "leonfelden-1626",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Leonfelden 1626: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1828",
+          "label": "1828",
+          "image": {
+            "name": "leonfelden-1828",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Leonfelden 1828: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1892",
+          "label": "1892",
+          "image": {
+            "name": "leonfelden-1892",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Leonfelden 1892: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1910",
+          "label": "1910",
+          "image": {
+            "name": "leonfelden-1910",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Leonfelden 1910: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1958",
+          "label": "1958",
+          "image": {
+            "name": "leonfelden-1958",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Leonfelden 1958: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1976",
+          "label": "1976",
+          "image": {
+            "name": "leonfelden-1976",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Leonfelden 1976: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        }
+      ]
     }
   ],
   "spiele": [
