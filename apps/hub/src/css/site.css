@@ -65,7 +65,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 .willkommen{margin-bottom:22px}.willkommen h1{font-family:var(--schrift);letter-spacing:-.015em;font-size:clamp(1.75rem,3vw,2.9rem)}.willkommen p{margin-top:6px;font-size:clamp(1.0625rem,1.4vw,1.25rem)}
 /* Persönlicher Teil: schwarzes Blatt über die ganze Breite, damit das Neonbild leuchtet (hell wie dunkel) */
 .person{--blatt:#050506;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:36px 0 -40px;padding-block:22px;color:#F5F1E8;background:var(--blatt);box-shadow:0 0 0 100vmax var(--blatt);clip-path:inset(0 -100vmax)}
-.person .leise{color:#C5C2C8}.person .knopf{margin-top:16px}.person img{width:clamp(150px,27vw,340px);height:auto;mix-blend-mode:screen;-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 3%,#000 96%,transparent)}.person :focus-visible{outline-color:#F5F1E8}
+.person .leise{color:#C5C2C8}.person .knopf{margin-top:16px}.person img{width:clamp(120px,16vw,200px);height:auto;mix-blend-mode:screen;-webkit-mask:linear-gradient(90deg,transparent,#000 3%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 3%,#000 96%,transparent)}.person :focus-visible{outline-color:#F5F1E8}
 .unterschrift{font:400 clamp(3rem,4.6vw,3.9rem)/1.15 Unterschrift,var(--titel);-webkit-text-stroke:.5px currentColor;width:max-content;transform:rotate(-3deg);transform-origin:0 100%;margin:0 0 6px 6px;white-space:nowrap}
 .bereiche{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);padding-bottom:32px}
 .bereiche .karte{flex-direction:row;gap:14px;padding:10px;align-items:stretch}
