@@ -134,7 +134,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 
 /* Vorspann: einmal je Sitzung, 0,7 s, Tippen überspringt */
 #vorspann{display:none}
-.vorspann #vorspann{position:fixed;inset:0;z-index:20;display:grid;place-items:center;border:0;background:#17130f;animation:weg .7s ease-in forwards}#vorspann img{width:min(62vw,300px);height:auto}
+.vorspann #vorspann{position:fixed;inset:0;z-index:20;display:grid;place-items:center;border:0;background:#17130f;animation:weg .7s ease-in forwards}#vorspann .pv{font-size:clamp(8px,min(2.8vw,3.3vh),14px)}
 @keyframes weg{0%,62%{opacity:1}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
 
 @media(max-width:1199px){.bereiche{grid-template-columns:repeat(2,minmax(0,1fr))}}

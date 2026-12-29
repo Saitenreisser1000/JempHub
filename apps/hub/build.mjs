@@ -72,7 +72,7 @@ for (const f of (await readdir(resolve(hier, 'src/js'))).sort()) hash.update(awa
 const v = hash.digest('hex').slice(0, 8)
 
 const thema = await readFile(resolve(hier, 'src/js/thema.js'), 'utf8')
-const vorspannBild = (await readFile(resolve(hier, 'src/img/praehortus-480.webp'))).toString('base64')
+const vorspannBild = (await readFile(resolve(hier, 'src/vorspann.html'), 'utf8')).replace(/<!--.*?-->\s*/s, '').trim()
 // Alte Verweise der Apps (jemphub.com/#imprint-modal) und unbekannte Pfade, die der bisherige
 // Webserver auf die Startseite leitet, an die richtige Stelle schicken.
 const weiche = `(function(){var z={'#imprint-modal':'/impressum/','#privacy-modal':'/datenschutz/'}[location.hash];${relativ ? '' : `if(!z&&!/^\\/(index\\.html)?$/.test(location.pathname)){var m=location.pathname.match(/^\\/blog\\/([^/]+)\\/?$/);z=m?'/blog/artikel/?slug='+m[1]:'/404.html'}`}if(z)location.replace(z)})()`
@@ -96,7 +96,7 @@ ${thema}${start ? vorspann : ''}</script>
 ${kopf(s.id)}
 <main id="inhalt" class="mitte">${s.inhalt}</main>
 ${fuss()}
-${start ? `<button id="vorspann" type="button" tabindex="-1" aria-hidden="true" onclick="this.remove()"><img src="data:image/webp;base64,${vorspannBild}" width="480" height="480" alt=""></button>\n` : ''}<script type="module" src="/js/site.js?v=${v}"></script>${start && videos.length ? `<script type="module" src="/js/videos.js?v=${v}"></script>` : ''}
+${start ? `<button id="vorspann" type="button" tabindex="-1" aria-hidden="true" onclick="this.remove()">${vorspannBild}</button>\n` : ''}<script type="module" src="/js/site.js?v=${v}"></script>${start && videos.length ? `<script type="module" src="/js/videos.js?v=${v}"></script>` : ''}
 ${s.blog ? `<script type="application/json" id="blog-daten">${JSON.stringify({ seite: s.blog, cms, beispiele: beispiele.length > 0, relativ, basis }).replace(/</g, '\\u003c')}</script>\n${cms || beispiele.length || s.blog === 'artikel' || s.blog === 'blog' ? `<script type="module" src="/js/blog.js?v=${v}"></script>\n` : ''}` : ''}</body></html>
 `
   if (relativ) {
