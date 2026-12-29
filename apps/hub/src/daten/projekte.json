@@ -267,11 +267,28 @@
     {
       "id": "wien",
       "name": "Wien",
-      "description": "1857, 1910",
+      "description": "1683, 1857, 1910",
       "status": "active",
       "url": "https://wien.jemphub.com/",
       "defaultEra": "1857",
       "eras": [
+        {
+          "id": "1683",
+          "label": "1683",
+          "image": {
+            "name": "wien-1683",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Wien 1683: Blick über das osmanische Zeltlager zur Stadt"
+          },
+          "url": null
+        },
         {
           "id": "1857",
           "label": "1857",
