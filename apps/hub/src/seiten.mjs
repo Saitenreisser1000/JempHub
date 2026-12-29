@@ -1,18 +1,18 @@
 // Alle Seiten der Website: Pfad, Titel, Farbwelt und Inhalt.
 import { BEREICHE, esc, leer, magazin } from './js/ansicht.js'
-import { bereichklein, bereichskarte, geplant, kopfzeile, krumen, ort, projektkarte, videokarte } from './komponenten.mjs'
+import { ablagekarte, bereichklein, bereichskarte, geplant, kopfzeile, krumen, ort, projektkarte, videokarte } from './komponenten.mjs'
 
 const START = ['Startseite', '/']
 const mail = '<a href="mailto:office@jemphub.com">office@jemphub.com</a>'
 
-export function seiten({ projekte: P, videos, beispiele, cms }) {
+export function seiten({ projekte: P, ablage: A, videos, beispiele, cms }) {
   const laden = '<p class="leise" role="status">Beiträge werden geladen …</p>'
   const vorab = beispiele.length ? magazin(beispiele) : cms ? laden : leer('Noch keine Beiträge')
   const probe = beispiele.length ? '<span class="leise">Beispielbeiträge</span>' : ''
   return [
-    { pfad: '/', id: 'start', area: 'graphit', titel: 'JempHub – Stefan Leutgeb', text: 'Musik-Apps, historische 3D-Welten und Spiele von Stefan Leutgeb, Musiker, Lehrer und Entwickler.', blog: 'start',
+    { pfad: '/', id: 'start', area: 'graphit', titel: 'JempHub – Stefan Leutgeb', text: 'Musik-Apps, historische 3D-Welten, Spiele und Informatikprojekte von Stefan Leutgeb, Musiker, Lehrer und Entwickler.', blog: 'start',
       inhalt: `<div class="auftakt"><h1>Willkommen bei JempHub</h1><div class="gruss"><p>Der gemeinsame Ort für meine Projekte</p><p class="unterschrift">Stefan Leutgeb</p><p class="leise">Musiker, Lehrer und Entwickler</p></div><a class="ich" href="/ueber-mich/" aria-label="Über mich"><img src="/img/stefan-leutgeb-480.webp" width="480" height="480" alt="Stefan Leutgeb, Daumen hoch" decoding="async"></a></div>
-<ul class="bereiche">${Object.keys(BEREICHE).map((id) => bereichskarte(id, P[id])).join('')}</ul>
+<ul class="bereiche">${Object.keys(BEREICHE).map((id) => bereichskarte(id, P[id] ?? [])).join('')}</ul>
 ${videos.length ? `<section class="studio linie" aria-labelledby="videos-titel"><div class="zeile"><h2 id="videos-titel">Videos</h2><button type="button" class="knopf" id="videos-neu" hidden>Andere zeigen</button></div><ul class="videos" id="videos">${videos.map(videokarte).join('')}</ul></section>` : ''}
 <section class="studio linie" aria-labelledby="studio"><div class="zeile"><h2 id="studio">Aus dem Studio</h2>${probe || (cms ? '<a href="/blog/">Alle Beiträge</a>' : '')}</div><div id="beitraege">${vorab}</div></section>` },
     { pfad: '/musik/', id: 'musik', area: 'musik', titel: 'Musik – JempHub', text: 'Lern-Apps für Gitarre, Notenlesen, Gehörbildung, Dirigieren und Rhythmus.',
@@ -21,7 +21,12 @@ ${videos.length ? `<section class="studio linie" aria-labelledby="videos-titel">
       inhalt: krumen(START, ['Maps']) + kopfzeile('Maps', 'Historische Orte als begehbare 3D-Welten')
         + `<div class="orte">${P.maps.map((p) => (p.status === 'soon' ? geplant(p) : ort(p, p.id === 'freistadt' ? { klasse: 'gross', sizes: '(max-width:1023px) 94vw, 850px', eilig: true } : { klasse: 'liebenau', sizes: '(max-width:1023px) 94vw, 560px' }))).join('')}</div>` },
     { pfad: '/spiele/', id: 'spiele', area: 'spiele', titel: 'Spiele – JempHub', text: 'Supersam, Gottfrieds 19er-Rufen, Maxis Bierkiste und Tiefschnee.',
-      inhalt: krumen(START, ['Spiele']) + kopfzeile('Spiele', 'Eigene Spiele entdecken') + `<ul class="raster zwei">${P.spiele.map((p) => projektkarte(p, 'spiele', { knopf: 'Öffnen', form: 2.5 })).join('')}</ul>` },
+      inhalt: krumen(START, ['Spiele']) + kopfzeile('Spiele', 'Eigene Spiele entdecken') + `<ul class="raster zwei">${P.spiele.map((p) => projektkarte(p, 'spiele', { knopf: 'Öffnen', form: 2.5 })).join('')}</ul>
+<section class="mehr linie" aria-labelledby="mini"><div class="zeile"><h2 id="mini">Minispiele</h2><a href="/minispiele/">Alle Minispiele</a></div><ul class="raster">${A.minispiele.slice(0, 3).map((p) => ablagekarte(p, 'Spielen')).join('')}</ul></section>` },
+    { pfad: '/minispiele/', id: 'minispiele', area: 'spiele', titel: 'Minispiele – JempHub', text: `Kleine Spiele für zwischendurch: ${A.minispiele.map((p) => p.name).join(', ')}.`,
+      inhalt: krumen(START, ['Spiele', '/spiele/'], ['Minispiele']) + kopfzeile('Minispiele', 'Kleine Spiele für zwischendurch') + `<ul class="raster">${A.minispiele.map((p) => ablagekarte(p, 'Spielen')).join('')}</ul>` },
+    { pfad: '/informatik/', id: 'informatik', area: 'informatik', titel: 'Informatik – JempHub', text: `Technik zum Ausprobieren: ${A.informatik.map((p) => p.name).join(', ')}.`,
+      inhalt: krumen(START, ['Informatik']) + kopfzeile('Informatik', 'Technik zum Ausprobieren') + `<ul class="raster">${A.informatik.map((p) => ablagekarte(p, 'Öffnen')).join('')}</ul>` },
     { pfad: '/blog/', id: 'blog', area: 'graphit', titel: 'Blog – JempHub', text: 'Neuigkeiten, Ideen und Einblicke aus dem Studio.', blog: 'blog',
       inhalt: krumen(START, ['Blog']) + kopfzeile('Blog', 'Neuigkeiten, Ideen und Einblicke aus dem Studio')
         + `<div class="filter" role="group" aria-label="Nach Bereich filtern">${[['', 'Alle'], ...Object.entries(BEREICHE)].map(([id, n]) => `<button type="button" data-filter="${id}" aria-pressed="${!id}">${n}</button>`).join('')}</div><div id="beitraege" aria-live="polite">${cms || beispiele.length ? laden : leer('Noch keine Beiträge')}</div>` },

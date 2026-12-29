@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOS 6502 Simulator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#062a2f);--ink:light-dark(#0b2c30,#e9f5f4);--soft:light-dark(#e6f0ef,#0d3c42);--line:light-dark(#b9d0ce,#2a6067);--board:light-dark(#0d5c63,#04383e);--hot:#ff5a3c;--hott:light-dark(#b52a10,#ff9a85);--gold:#e9c46a;--mono:"Spline Sans Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Saira Semi Condensed",system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.05;font-weight:700}h1{font-size:32px}h2{font-size:26px}
+.band{padding:24px max(4vw,16px)}.in{max-width:1240px;margin:auto}
+.two{display:grid;gap:28px}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+button,select,input{font:600 16px "Saira Semi Condensed",system-ui,sans-serif;color:inherit;min-height:44px;border-radius:6px;border:1.5px solid var(--line);background:transparent;padding:0 12px}
+select option{color:#0b2c30;background:#fff}button{cursor:pointer}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mono{font-family:var(--mono)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top{background:var(--board);color:#fff;--line:#5f9ba0;padding-block:12px 0}
+#top .in{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+#top button{padding:0 18px}#top button[aria-pressed=true]{background:#fff;color:#0b2c30;border-color:#fff}
+@media(max-width:480px){#top h1{font-size:26px}}[hidden]{display:none!important}
+body.nes{--board:light-dark(#3b2230,#24131c)}body.nes #top,body.nes #nb,body.nes .ctl{--line:#a07388}
+</style>
+<header id="top" class="band"><div class="in"><h1 id="ttl">MOS 6502</h1><div class="row"><button id="m1" aria-pressed="true">Prozessor</button><button id="m2" aria-pressed="false">NES</button></div></div></header>
+<div id="v6">
+<style>
+#board{background:var(--board);color:#fff;--line:#5f9ba0}
+#board .head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+#prog{max-width:100%;flex:1 1 200px}#board .pick{flex:1 1 280px;max-width:560px;display:flex;gap:8px}
+#chip{display:block;width:100%;max-width:560px;margin:auto}
+#chip text{font-family:var(--mono);fill:#16343a}#chip .l{font:500 13px "Saira Semi Condensed",sans-serif;fill:#4d6266}
+#chip .w text,#chip .w{fill:#fff}
+#now{min-height:112px}#now h2{font:600 24px/1.2 var(--mono);margin:2px 0 4px}#now p{margin:0}
+#cyc{list-style:none;margin:12px 0 0;padding:0;font-size:15px}
+#cyc li{display:grid;grid-template-columns:22px 62px 62px 34px minmax(0,1fr);gap:6px;padding:4px 8px;border-radius:4px;align-items:baseline}
+#cyc li.on{background:#fff;color:#0b2c30}#cyc li.todo{opacity:.55}#cyc .mono{font-size:14px}
+#extra{margin-top:16px}#speed{flex:1 1 160px;accent-color:var(--hot);padding:0;border:0}
+#msg{margin:12px 0 0;padding:10px 12px;border-radius:6px;background:#fff;color:#8e200a;font-weight:600}#msg:empty{display:none}
+</style>
+<section id="board" class="band"><div class="in">
+<div class="head"><div class="pick"><select id="prog" aria-label="Programm wählen"></select><button id="del" hidden>Löschen</button></div></div>
+<div class="two">
+<div><svg id="chip" viewBox="0 0 360 352" role="img" aria-label="Prozessor mit Registern, Bussen und Speicher"></svg></div>
+<div>
+<div id="now" aria-live="off"></div>
+<ol id="cyc"></ol>
+<div id="msg" role="status"></div>
+<div id="extra" class="row"><label for="speed">Tempo</label><input id="speed" type="range" min="0" max="6" step="1"><output id="spv" for="speed" class="mono"></output></div>
+<div class="row" style="margin-top:10px"><button id="reset">Reset</button><button id="irq">IRQ auslösen</button><button id="nmi">NMI auslösen</button></div>
+</div></div></div></section>
+
+<style>
+#list{height:420px;overflow:auto;border:1.5px solid var(--line);border-radius:6px;font:14px/1.3 var(--mono);margin-top:12px}
+#list button{display:grid;grid-template-columns:16px 44px 74px minmax(0,1fr);gap:6px;width:100%;min-height:34px;align-items:center;border:0;border-radius:0;text-align:left;padding:3px 8px;font:inherit}
+#list button:disabled{color:inherit;opacity:.75;cursor:default}#list i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--line)}
+#list button:disabled i{visibility:hidden}#list .bp i{background:var(--hot);border-color:var(--hot)}
+#list .pc{background:var(--hot);color:#240700}#list span:last-child{white-space:pre-wrap;overflow-wrap:anywhere}
+#src{display:block;width:100%;height:420px;margin-top:12px;border:1.5px solid var(--line);border-radius:6px;background:var(--soft);color:inherit;font:16px/1.45 var(--mono);padding:10px;resize:vertical;white-space:pre;overflow:auto;tab-size:4}
+#scr{display:block;width:100%;max-width:420px;aspect-ratio:1;image-rendering:pixelated;background:#000;border-radius:6px;margin:12px auto}
+#pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center}
+.hint{margin:8px 0 0;font-size:15px}
+</style>
+<section class="band"><div class="in two">
+<div>
+<div class="row"><h2 style="flex:1">Programm</h2><button id="tl" aria-pressed="true">Ablauf</button><button id="te" aria-pressed="false">Bearbeiten</button></div>
+<div id="list"></div>
+<div id="ed" hidden><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Assembler-Quelltext"></textarea>
+<button id="asm" style="margin-top:8px;background:var(--hot);border-color:var(--hot);color:#240700;width:100%">Assemblieren und laden</button></div>
+<p class="hint" id="lh">Tippe auf eine Zeile, um einen Haltepunkt zu setzen.</p>
+</div>
+<div><h2>Bildschirm</h2><canvas id="scr" width="32" height="32" aria-label="Bildschirm 32 mal 32 Pixel"></canvas>
+<div id="pad"><span></span><button data-k="w" aria-label="Hoch, Taste W">▲</button><span></span><button data-k="a" aria-label="Links, Taste A">◀</button><button data-k="s" aria-label="Runter, Taste S">▼</button><button data-k="d" aria-label="Rechts, Taste D">▶</button></div>
+<p class="hint">Jedes Byte von $0200 bis $05FF ist ein Pixel, die unteren 4 Bit wählen die Farbe. Die letzte Taste steht in $FF, in $FE liegt eine Zufallszahl.</p></div>
+</div></section>
+
+<style>
+#mem{background:var(--soft)}
+#grid{display:grid;grid-template-columns:46px repeat(8,minmax(0,1fr));font:14px var(--mono);margin-top:12px;gap:2px}
+#grid span{align-self:center;opacity:.8}#grid button{font:inherit;min-height:32px;padding:0;border:0;border-radius:3px;background:var(--bg)}
+#grid .z{color:light-dark(#6d8587,#8fb0b2)}#grid .r{box-shadow:inset 0 0 0 2px light-dark(#0d5c63,#7fd0d4)}#grid .p{box-shadow:inset 0 0 0 2px var(--hot)}#grid .wr{background:var(--hot);color:#240700}#grid .sel{outline:3px solid var(--ink)}
+#stk{display:flex;flex-direction:column;gap:3px;margin-top:12px;max-width:360px}
+#stk div{display:grid;grid-template-columns:64px 60px 1fr;background:var(--bg);padding:7px 12px;border-radius:3px;font-family:var(--mono);font-size:15px}
+#stk div.top{background:var(--gold);color:#2b2000}
+#mem input{width:80px;background:var(--bg);font-family:var(--mono)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:12px 0 0}dt{font:600 15px/1.6 var(--mono)}dd{margin:0}
+</style>
+<section id="mem" class="band"><div class="in two">
+<div><h2>Speicher</h2>
+<div class="row" id="jump" style="margin-top:12px"></div><div id="grid"></div>
+<div class="row" style="margin-top:10px"><button id="mp" aria-label="Vorige Seite">◀</button><button id="mn" aria-label="Nächste Seite">▶</button>
+<label for="ma">Adresse $</label><input id="ma" maxlength="4" autocapitalize="characters" autocomplete="off"><label for="mv">Wert $</label><input id="mv" maxlength="2" style="width:58px" autocomplete="off"><button id="ms">Setzen</button></div>
+<p class="hint">Gefüllt: gerade geschrieben. Umrandet: gerade gelesen oder Stelle des Programmzählers.</p></div>
+<div><h2>Stapel</h2><div id="stk"></div>
+<h2 style="margin-top:28px">Flaggen</h2>
+<dl><dt>N</dt><dd>Negativ: Bit 7 des Ergebnisses ist 1</dd><dt>V</dt><dd>Überlauf bei Rechnung mit Vorzeichen</dd><dt>B</dt><dd>Break: nur im Stapelabbild von BRK und PHP gesetzt</dd><dt>D</dt><dd>Dezimalmodus für ADC und SBC</dd><dt>I</dt><dd>IRQ gesperrt</dd><dt>Z</dt><dd>Ergebnis ist null</dd><dt>C</dt><dd>Übertrag aus Bit 7 oder herausgeschobenes Bit</dd></dl></div>
+</div></section>
+
+</div>
+
+<div id="vn" hidden>
+<style>
+#nb{background:var(--board);color:#fff}
+#nb .pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#nprog{flex:1 1 180px}
+#tv{position:relative;max-width:560px;margin:auto;background:#000;border-radius:6px;overflow:hidden}#nscr{display:block;width:100%;image-rendering:pixelated}
+#beam{position:absolute;left:0;right:0;height:2px;background:#ff5a3c}#beam i{position:absolute;top:-4px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid #ff5a3c}
+#con{display:grid;grid-template-columns:140px minmax(0,1fr) 130px;align-items:center;gap:8px;max-width:560px;margin:12px auto 0;background:#d9d3cf;border-radius:10px;padding:12px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;color:#2b2126}
+#dp{display:grid;grid-template:repeat(3,42px)/repeat(3,42px);margin:auto}#dp div{background:#2b2126;color:#d9d3cf;display:grid;place-items:center;font-size:16px}#dp .dn,#mid .dn{background:#ff5a3c}
+#mid{display:grid;gap:10px;justify-items:center;font-size:14px;font-weight:600}#mid div{background:#2b2126;color:#fff;border-radius:16px;min-height:34px;width:100%;max-width:92px;display:grid;place-items:center}
+#ab{position:relative;height:126px}#ab div{position:absolute;width:62px;height:62px;border-radius:50%;background:#b3202c;color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700}#ab .dn{background:#ff6a5a}#ab div:first-child{left:0;bottom:8px}#ab div:last-child{right:0;top:8px}
+#nnow{min-height:104px}#nnow h2{font:600 24px/1.2 var(--mono);margin:2px 0 4px;overflow-wrap:anywhere}#nnow p{margin:0}
+.regs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.regs div{background:#f3f4f1;color:#2b2126;border-radius:3px;padding:3px 9px;font-family:var(--mono)}.regs span{display:block;font-size:13px}.regs b{font-size:18px}.regs .ch{background:#ff5a3c;color:#240700}
+.cy{list-style:none;margin:10px 0 0;padding:0;font-size:15px}.cy li{display:grid;grid-template-columns:18px 60px 60px 30px minmax(0,1fr);gap:6px;padding:3px 0;align-items:baseline}.cy .mono{font-size:14px}
+#nmsg{margin:12px 0 0;padding:10px 12px;border-radius:6px;background:#fff;color:#8e200a;font-weight:600}#nmsg:empty{display:none}
+#tl2{position:relative;height:22px;background:#1c0f16;border-radius:4px;margin-top:16px;overflow:hidden}#tlv{height:100%;background:#8a5a72;font-size:14px;padding-left:8px;line-height:22px;white-space:nowrap}#tlm{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#ff5a3c}#tlt{margin:4px 0 0;font-size:15px;min-height:23px}
+#nb .row{margin-top:10px}#nb .row button[aria-pressed=true]{background:#fff;color:#2b2126;border-color:#fff}
+</style>
+<section id="nb" class="band"><div class="in">
+<div class="pick"><select id="nprog" aria-label="NES-Programm wählen"></select><button id="nopen">.nes öffnen</button><input id="nfile" type="file" hidden aria-label="NES-Datei"><button id="ndel" hidden>Löschen</button></div>
+<div class="two"><div>
+<div id="tv"><canvas id="nscr" width="256" height="240" role="img" aria-label="Fernsehbild des NES"></canvas><div id="beam" hidden><i></i></div></div>
+<div id="con" role="group" aria-label="Controller. Tastatur: Pfeiltasten, X für A, Y für B, Enter für Start, Leertaste für Select">
+<div id="dp"><span></span><div data-b="16">▲</div><span></span><div data-b="64">◀</div><div></div><div data-b="128">▶</div><span></span><div data-b="32">▼</div><span></span></div>
+<div id="mid"><div data-b="4">Select</div><div data-b="8">Start</div></div><div id="ab"><div data-b="2">B</div><div data-b="1">A</div></div></div>
+</div><div>
+<div id="nnow"></div><div id="nmsg" role="status"></div>
+<div id="tl2" role="img" aria-label="Zeitachse eines Fernsehbilds"><div id="tlv">Bildaufbau, 240 Zeilen</div><div id="tlm"></div></div><p id="tlt"></p>
+<div class="row"><button id="nsnd">Ton aus</button><button id="nrst">Reset</button><button id="nreg">NTSC, 60 Hz</button></div>
+<div class="row"><span>Zeigen</span><button id="lb">Hintergrund</button><button id="ls">Sprites</button></div>
+<div class="row" id="chs"><span>Tonkanäle</span><button data-i="0" aria-pressed="true">Puls 1</button><button data-i="1" aria-pressed="true">Puls 2</button><button data-i="2" aria-pressed="true">Dreieck</button><button data-i="3" aria-pressed="true">Rauschen</button><button data-i="4" aria-pressed="true">Samples</button></div>
+</div></div></div></section>
+
+<style>
+#ndis{border:1.5px solid var(--line);border-radius:6px;margin-top:12px;font:14px/1.3 var(--mono)}#ndis div{display:grid;grid-template-columns:42px 72px minmax(90px,auto) minmax(0,1fr);gap:8px;padding:6px 8px}#ndis span:last-child{font:14px "Saira Semi Condensed",sans-serif}#ndis .pc{background:var(--hot);color:#240700}
+#nsrc{display:block;width:100%;height:440px;margin-top:12px;border:1.5px solid var(--line);border-radius:6px;background:var(--soft);color:inherit;font:16px/1.45 var(--mono);padding:10px;resize:vertical;white-space:pre;overflow:auto}
+#vn canvas{max-width:100%}.px{image-rendering:pixelated;width:100%;display:block;border-radius:4px;margin-top:12px}
+#ctile{background:#000;cursor:pointer}#ted{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}#tgrid{width:100%;touch-action:none;cursor:crosshair;background:var(--line);display:block}
+#tcol{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 12px}#tcol button{color:#fff;text-shadow:0 0 3px #000,0 0 2px #000;padding:0}#tcol button[aria-pressed=true],#pals button[aria-pressed=true]{outline:3px solid var(--hot);outline-offset:1px}
+#pals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}#pals button{display:grid;grid-template-columns:repeat(4,1fr);padding:0;overflow:hidden;background:none}#pals i{height:41px}
+.pan h2{margin-top:0}.pan{margin-bottom:28px}
+</style>
+<section class="band"><div class="in two">
+<div class="pan"><div class="row"><h2 style="flex:1">Programm</h2><button id="nt1" aria-pressed="true">Ablauf</button><span id="nedbox"><button id="nt2" aria-pressed="false">Bearbeiten</button></span></div>
+<div id="ndis"></div><div id="ned" hidden><textarea id="nsrc" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="NES-Assembler-Quelltext"></textarea>
+<div class="row" style="margin-top:8px"><button id="nasm" style="flex:1 1 200px;background:var(--hot);border-color:var(--hot);color:#240700">Bauen und starten</button><button id="nexp" hidden>Als .nes speichern</button></div></div></div>
+<div class="pan"><h2>Kacheln</h2><canvas id="ctile" class="px" width="256" height="128" aria-label="Alle 512 Kacheln. Tippen wählt eine aus."></canvas>
+<div id="ted"><canvas id="tgrid" width="239" height="239" aria-label="Gewählte Kachel zum Bemalen"></canvas><div><strong id="tn"></strong><div id="tcol"></div><strong>Paletten</strong><div id="pals"></div></div></div>
+<p class="hint">Tippe oben eine Kachel an und male sie links um. Die Änderung erscheint sofort im Spiel. Die ersten vier Paletten gehören dem Hintergrund, die anderen den Sprites.</p></div>
+</div></section>
+<section class="band" style="background:var(--soft)"><div class="in two">
+<div class="pan"><h2>Bildspeicher</h2><canvas id="cnt" class="px" width="512" height="480" role="img" aria-label="Die vier Bildseiten mit dem sichtbaren Ausschnitt"></canvas><p class="hint">Vier Bildseiten, von denen das Modul oft zwei spiegelt. Der rote Rahmen ist der Ausschnitt auf dem Fernseher. Beim Scrollen wandert nur er.</p></div>
+<div><div class="pan"><h2>Sprites</h2><canvas id="cspr" class="px" width="128" height="64" role="img" aria-label="Alle 64 Sprites"></canvas><p class="hint"><span id="nsn"></span>. Pro Bildzeile schafft der Grafikchip nur 8, deshalb flackern manche Spiele.</p></div>
+<div class="pan"><h2>Arbeitsspeicher</h2><canvas id="cram" class="px" width="64" height="32" role="img" aria-label="2048 Byte Arbeitsspeicher als Pixel"></canvas><p class="hint">Jeder Punkt ist eines der 2048 Bytes, je heller, desto größer der Wert. Rot hat sich gerade geändert.</p></div></div>
+</div></section>
+</div>
+
+<style>#ref summary{font:700 26px/1.2 "Saira Semi Condensed",sans-serif;cursor:pointer;min-height:44px}#ref code{font-family:var(--mono);font-size:14px}#ops{columns:300px;column-gap:28px;margin-top:12px}#ops p{margin:0 0 5px;break-inside:avoid}#ops b{font-family:var(--mono);margin-right:8px}
+.ctl{position:sticky;bottom:0;z-index:5;background:var(--board);padding:8px max(4vw,16px) calc(8px + env(safe-area-inset-bottom,0px));color:#fff}
+.ctl .in{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px}.ctl button{padding:0;min-height:48px;border-color:#5f9ba0}.ctl .go{background:var(--hot);border-color:var(--hot);color:#240700}.ctl button:disabled{opacity:.45}</style>
+<section id="ref" class="band"><div class="in">
+<details><summary>Assembler-Schreibweise</summary><dl>
+<dt>$1F %101 'A' 31</dt><dd>Hex, binär, Zeichen, dezimal</dd><dt>#wert</dt><dd>unmittelbarer Wert, ohne # ist es eine Adresse</dd><dt>name:</dt><dd>Sprungmarke</dd><dt>name = $10</dt><dd>Konstante, auch <code>define name $10</code></dd><dt>#&lt;name #&gt;name</dt><dd>unteres und oberes Byte einer Adresse</dd><dt>*=$0600</dt><dd>Startadresse, auch <code>.org</code></dd><dt>.byte .word</dt><dd>Daten ablegen, <code>.byte</code> nimmt auch "Text"</dd><dt>;</dt><dd>Kommentar</dd></dl>
+<p>Ein BRK beendet das Programm, solange in $FFFE kein Interrupt-Vektor steht. Undokumentierte Opcodes halten den Prozessorteil an, der NES-Teil führt sie aus.</p></details>
+<details><summary>Alle 56 Befehle</summary><div id="ops"></div></details></div></section>
+<div id="ctl" class="ctl"><div class="in"><button id="back">Zurück</button><button id="takt">Takt</button><button id="step">Schritt</button><button id="run" class="go">Start</button></div></div>
+<div id="nctl" class="ctl" hidden><div class="in"><button id="n1">Befehl</button><button id="n2">Zeile</button><button id="n3">Bild</button><button id="nrun" class="go">Start</button></div></div>
+
+<script>
+/*CORE*/
+// Opcode-Tabelle: Befehl, dann Adressierungsart + Opcode
+const OPS=`ADC imm69 zp65 zpx75 abs6D abx7D aby79 izx61 izy71
+AND imm29 zp25 zpx35 abs2D abx3D aby39 izx21 izy31
+ASL acc0A zp06 zpx16 abs0E abx1E
+BCC rel90
+BCS relB0
+BEQ relF0
+BIT zp24 abs2C
+BMI rel30
+BNE relD0
+BPL rel10
+BRK imp00
+BVC rel50
+BVS rel70
+CLC imp18
+CLD impD8
+CLI imp58
+CLV impB8
+CMP immC9 zpC5 zpxD5 absCD abxDD abyD9 izxC1 izyD1
+CPX immE0 zpE4 absEC
+CPY immC0 zpC4 absCC
+DEC zpC6 zpxD6 absCE abxDE
+DEX impCA
+DEY imp88
+EOR imm49 zp45 zpx55 abs4D abx5D aby59 izx41 izy51
+INC zpE6 zpxF6 absEE abxFE
+INX impE8
+INY impC8
+JMP abs4C ind6C
+JSR abs20
+LDA immA9 zpA5 zpxB5 absAD abxBD abyB9 izxA1 izyB1
+LDX immA2 zpA6 zpyB6 absAE abyBE
+LDY immA0 zpA4 zpxB4 absAC abxBC
+LSR acc4A zp46 zpx56 abs4E abx5E
+NOP impEA
+ORA imm09 zp05 zpx15 abs0D abx1D aby19 izx01 izy11
+PHA imp48
+PHP imp08
+PLA imp68
+PLP imp28
+ROL acc2A zp26 zpx36 abs2E abx3E
+ROR acc6A zp66 zpx76 abs6E abx7E
+RTI imp40
+RTS imp60
+SBC immE9 zpE5 zpxF5 absED abxFD abyF9 izxE1 izyF1
+SEC imp38
+SED impF8
+SEI imp78
+STA zp85 zpx95 abs8D abx9D aby99 izx81 izy91
+STX zp86 zpy96 abs8E
+STY zp84 zpx94 abs8C
+TAX impAA
+TAY impA8
+TSX impBA
+TXA imp8A
+TXS imp9A
+TYA imp98`;
+const BY={},DEC=[];
+for(const l of OPS.split('\n')){const[n,...m]=l.split(' ');BY[n]={};for(const t of m){const o=parseInt(t.slice(-2),16),k=t.slice(0,-2);BY[n][k]=o;DEC[o]={n,m:k}}}
+// Undokumentierte Opcodes, nur für den NES-Teil
+const UNDS=`SLO zp07 zpx17 abs0F abx1F aby1B izx03 izy13
+RLA zp27 zpx37 abs2F abx3F aby3B izx23 izy33
+SRE zp47 zpx57 abs4F abx5F aby5B izx43 izy53
+RRA zp67 zpx77 abs6F abx7F aby7B izx63 izy73
+DCP zpC7 zpxD7 absCF abxDF abyDB izxC3 izyD3
+ISC zpE7 zpxF7 absEF abxFF abyFB izxE3 izyF3
+LAX zpA7 zpyB7 absAF abyBF izxA3 izyB3 immAB
+SAX zp87 zpy97 abs8F izx83
+ANC imm0B imm2B
+ALR imm4B
+ARR imm6B
+SBX immCB
+SBC immEB
+ANE imm8B
+SHA aby9F izy93
+SHX aby9E
+SHY abx9C
+TAS aby9B
+LAS abyBB
+NOP imp1A imp3A imp5A imp7A impDA impFA imm80 imm82 imm89 immC2 immE2 zp04 zp44 zp64 zpx14 zpx34 zpx54 zpx74 zpxD4 zpxF4 abs0C abx1C abx3C abx5C abx7C abxDC abxFC`,UND=[];
+for(const l of UNDS.split('\n')){const[n,...m]=l.split(' ');for(const t of m)UND[parseInt(t.slice(-2),16)]={n,m:t.slice(0,-2),u:1}}
+const LEN={imp:1,acc:1,imm:2,zp:2,zpx:2,zpy:2,izx:2,izy:2,rel:2,abs:3,abx:3,aby:3,ind:3};
+const h2=v=>(v&255).toString(16).toUpperCase().padStart(2,'0'),h4=v=>(v&65535).toString(16).toUpperCase().padStart(4,'0');
+const C=1,Z=2,I=4,D=8,B=16,U=32,V=64,N=128;
+class CPU{
+  constructor(){this.mem=new Uint8Array(65536);this.a=this.x=this.y=0;this.s=0xFD;this.p=U|I;this.pc=0;this.cyc=0;this.trace=false;this.log=[];this.alu=''}
+  regs(){return{a:this.a,x:this.x,y:this.y,s:this.s,p:this.p,pc:this.pc}}
+  rd(a,t){a&=65535;const v=this.mem[a];this.n++;if(this.trace)this.log.push({a,v,w:0,t,r:this.regs()});return v}
+  wr(a,v,t){a&=65535;v&=255;this.n++;if(this.trace)this.log.push({a,v,w:1,t,old:this.mem[a],r:this.regs()});this.mem[a]=v}
+  push(v,t){this.wr(256+this.s,v,t);this.s=this.s-1&255}
+  pull(t){this.s=this.s+1&255;return this.rd(256+this.s,t)}
+  nz(v){v&=255;this.p=this.p&~(N|Z)|v&N|(v?0:Z);return v}
+  f(b,on){this.p=on?this.p|b:this.p&~b}
+  op(s){if(this.trace)this.alu=s}
+  idx(lo,hi,i,force){const a=(hi<<8|lo)+i&65535,g=hi<<8|lo+i&255;if(force||g!==a)this.rd(g,g!==a?'Seitengrenze: Adresse wird korrigiert':'Leerzugriff');return a}
+  addr(m,store){let b,l,h;switch(m){
+    case'imm':return this.pc++&65535;
+    case'zp':return this.rd(this.next(),'Adresse holen');
+    case'zpx':case'zpy':b=this.rd(this.next(),'Adresse holen');this.rd(b,'Index addieren');return b+(m==='zpx'?this.x:this.y)&255;
+    case'abs':l=this.rd(this.next(),'Adresse, unteres Byte');h=this.rd(this.next(),'Adresse, oberes Byte');return h<<8|l;
+    case'abx':case'aby':l=this.rd(this.next(),'Adresse, unteres Byte');h=this.rd(this.next(),'Adresse, oberes Byte');return this.idx(l,h,m==='abx'?this.x:this.y,store);
+    case'izx':b=this.rd(this.next(),'Zeigeradresse holen');this.rd(b,'X addieren');l=this.rd(b+this.x&255,'Zeiger, unteres Byte');h=this.rd(b+this.x+1&255,'Zeiger, oberes Byte');return h<<8|l;
+    case'izy':b=this.rd(this.next(),'Zeigeradresse holen');l=this.rd(b,'Zeiger, unteres Byte');h=this.rd(b+1&255,'Zeiger, oberes Byte');return this.idx(l,h,this.y,store)}}
+  next(){const a=this.pc;this.pc=a+1&65535;return a}
+  adc(v){const c=this.p&C,a=this.a,bin=a+v+c;this.op(`${h2(a)} + ${h2(v)} + ${c}`);
+    if(this.p&D){let l=(a&15)+(v&15)+c;if(l>9)l=(l+6&15)+16;let t=(a&240)+(v&240)+l;this.f(Z,!(bin&255));this.f(N,t&128);this.f(V,~(a^v)&(a^t)&128);if(t>=160)t+=96;this.f(C,t>255);this.a=t&255}
+    else{this.f(C,bin>255);this.f(V,~(a^v)&(a^bin)&128);this.a=this.nz(bin)}}
+  sbc(v){const c=this.p&C,a=this.a,bin=a-v-1+c;this.op(`${h2(a)} − ${h2(v)} − ${1-c}`);let r=bin&255;
+    if(this.p&D){let l=(a&15)-(v&15)+c-1;if(l<0)l=(l-6&15)-16;let t=(a&240)-(v&240)+l;if(t<0)t-=96;r=t&255}
+    this.f(C,bin>=0);this.f(V,(a^v)&(a^bin)&128);this.nz(bin);this.a=r}
+  cmp(r,v){this.op(`${h2(r)} ? ${h2(v)}`);this.f(C,r>=v);this.nz(r-v)}
+  mod(n,v){let r;switch(n){case'ASL':this.f(C,v&128);r=v<<1;break;case'LSR':this.f(C,v&1);r=v>>1;break;
+    case'ROL':r=v<<1|this.p&C;this.f(C,v&128);break;case'ROR':r=v>>1|(this.p&C)<<7;this.f(C,v&1);break;case'INC':r=v+1;break;case'DEC':r=v-1}
+    this.op(`${h2(v)} → ${h2(r)}`);return this.nz(r)}
+  begin(){this.n=0;if(this.trace){this.log=[];this.alu=''}}
+  step(){this.begin();const oc=this.rd(this.next(),'Befehl holen'),o=DEC[oc]||this.und&&UND[oc];if(!o)return 0;if(o.u){this.undoc(o.n,o.m);this.pc&=65535;this.cyc+=this.n;return this.n}const{n,m}=o;let v,a,l;
+    if(m==='rel'){v=this.rd(this.next(),'Sprungweite holen');const bit={BPL:N,BMI:N,BVC:V,BVS:V,BCC:C,BCS:C,BNE:Z,BEQ:Z}[n],want=n==='BMI'||n==='BVS'||n==='BCS'||n==='BEQ';
+      if(!!(this.p&bit)===want){this.rd(this.pc,'Sprungziel berechnen');const t=this.pc+(v<<24>>24)&65535;if((t^this.pc)&0xFF00)this.rd(this.pc&0xFF00|t&255,'Seitengrenze: Adresse wird korrigiert');this.pc=t}}
+    else switch(n){
+      case'LDA':this.a=this.nz(this.rd(this.addr(m),'Wert lesen'));break;
+      case'LDX':this.x=this.nz(this.rd(this.addr(m),'Wert lesen'));break;
+      case'LDY':this.y=this.nz(this.rd(this.addr(m),'Wert lesen'));break;
+      case'STA':a=this.addr(m,1);this.wr(a,this.a,'A in den Speicher schreiben');break;
+      case'STX':a=this.addr(m,1);this.wr(a,this.x,'X in den Speicher schreiben');break;
+      case'STY':a=this.addr(m,1);this.wr(a,this.y,'Y in den Speicher schreiben');break;
+      case'ADC':this.adc(this.rd(this.addr(m),'Wert lesen, addieren'));break;
+      case'SBC':this.sbc(this.rd(this.addr(m),'Wert lesen, subtrahieren'));break;
+      case'AND':v=this.rd(this.addr(m),'Wert lesen, verknüpfen');this.op(`${h2(this.a)} und ${h2(v)}`);this.a=this.nz(this.a&v);break;
+      case'ORA':v=this.rd(this.addr(m),'Wert lesen, verknüpfen');this.op(`${h2(this.a)} oder ${h2(v)}`);this.a=this.nz(this.a|v);break;
+      case'EOR':v=this.rd(this.addr(m),'Wert lesen, verknüpfen');this.op(`${h2(this.a)} xor ${h2(v)}`);this.a=this.nz(this.a^v);break;
+      case'BIT':v=this.rd(this.addr(m),'Wert lesen, prüfen');this.f(Z,!(this.a&v));this.p=this.p&~(N|V)|v&(N|V);break;
+      case'CMP':this.cmp(this.a,this.rd(this.addr(m),'Wert lesen, vergleichen'));break;
+      case'CPX':this.cmp(this.x,this.rd(this.addr(m),'Wert lesen, vergleichen'));break;
+      case'CPY':this.cmp(this.y,this.rd(this.addr(m),'Wert lesen, vergleichen'));break;
+      case'ASL':case'LSR':case'ROL':case'ROR':case'INC':case'DEC':
+        if(m==='acc'){this.rd(this.pc,'Im Akku rechnen');this.a=this.mod(n,this.a)}
+        else{a=this.addr(m,1);v=this.rd(a,'Wert lesen');this.wr(a,v,'Alten Wert zurückschreiben, rechnen');this.wr(a,this.mod(n,v),'Ergebnis schreiben')}break;
+      case'JMP':a=this.addr('abs');if(m==='ind'){l=this.rd(a,'Ziel, unteres Byte');a=this.rd(a&0xFF00|a+1&255,'Ziel, oberes Byte')<<8|l}this.pc=a;break;
+      case'JSR':l=this.rd(this.next(),'Ziel, unteres Byte');this.rd(256+this.s,'Stapel vorbereiten');this.push(this.pc>>8,'Rücksprung, oberes Byte ablegen');this.push(this.pc,'Rücksprung, unteres Byte ablegen');this.pc=this.rd(this.pc,'Ziel, oberes Byte')<<8|l;break;
+      case'RTS':this.rd(this.pc,'Leerzugriff');this.rd(256+this.s,'Stapel vorbereiten');l=this.pull('Rücksprung, unteres Byte');this.pc=this.pull('Rücksprung, oberes Byte')<<8|l;this.rd(this.next(),'Adresse um 1 erhöhen');break;
+      case'RTI':this.rd(this.pc,'Leerzugriff');this.rd(256+this.s,'Stapel vorbereiten');this.p=this.pull('Flaggen zurückholen')&~B|U;l=this.pull('Rücksprung, unteres Byte');this.pc=this.pull('Rücksprung, oberes Byte')<<8|l;break;
+      case'BRK':this.rd(this.next(),'Füllbyte überlesen');this.vec(0xFFFE,B);break;
+      case'PHA':this.rd(this.pc,'Leerzugriff');this.push(this.a,'A auf den Stapel legen');break;
+      case'PHP':this.rd(this.pc,'Leerzugriff');this.push(this.p|B|U,'Flaggen auf den Stapel legen');break;
+      case'PLA':this.rd(this.pc,'Leerzugriff');this.rd(256+this.s,'Stapel vorbereiten');this.a=this.nz(this.pull('Wert vom Stapel holen'));break;
+      case'PLP':this.rd(this.pc,'Leerzugriff');this.rd(256+this.s,'Stapel vorbereiten');this.p=this.pull('Flaggen vom Stapel holen')&~B|U;break;
+      default:this.rd(this.pc,'Intern ausführen');switch(n){
+        case'TAX':this.x=this.nz(this.a);break;case'TAY':this.y=this.nz(this.a);break;case'TXA':this.a=this.nz(this.x);break;case'TYA':this.a=this.nz(this.y);break;case'TSX':this.x=this.nz(this.s);break;case'TXS':this.s=this.x;break;
+        case'INX':this.x=this.nz(this.x+1);break;case'INY':this.y=this.nz(this.y+1);break;case'DEX':this.x=this.nz(this.x-1);break;case'DEY':this.y=this.nz(this.y-1);break;
+        case'CLC':this.p&=~C;break;case'SEC':this.p|=C;break;case'CLI':this.p&=~I;break;case'SEI':this.p|=I;break;case'CLD':this.p&=~D;break;case'SED':this.p|=D;break;case'CLV':this.p&=~V}}
+    this.pc&=65535;this.cyc+=this.n;return this.n}
+  undoc(n,m){let a,v,r,h;const R={SLO:'ASL',RLA:'ROL',SRE:'LSR',RRA:'ROR',DCP:'DEC',ISC:'INC'}[n];
+    if(R){a=this.addr(m,1);v=this.rd(a,'Wert lesen');this.wr(a,v,'Alten Wert zurückschreiben, rechnen');r=this.mod(R,v);this.wr(a,r,'Ergebnis schreiben');
+      switch(n){case'SLO':this.a=this.nz(this.a|r);break;case'RLA':this.a=this.nz(this.a&r);break;case'SRE':this.a=this.nz(this.a^r);break;case'RRA':this.adc(r);break;case'DCP':this.cmp(this.a,r);break;default:this.sbc(r)}return}
+    if(n==='NOP'){if(m==='imp')this.rd(this.pc,'Intern ausführen');else this.rd(this.addr(m),'Leerzugriff');return}
+    if(n==='SAX'){this.wr(this.addr(m,1),this.a&this.x,'A und X speichern');return}
+    if(/^(SH|TAS)/.test(n)){let l,b,i=n==='SHY'?this.x:this.y;if(m==='izy'){b=this.rd(this.next(),'Zeigeradresse holen');l=this.rd(b,'Zeiger, unteres Byte');h=this.rd(b+1&255,'Zeiger, oberes Byte')}else{l=this.rd(this.next(),'Adresse, unteres Byte');h=this.rd(this.next(),'Adresse, oberes Byte')}
+      const x=l+i>255;this.rd(h<<8|l+i&255,'Leerzugriff');v=n==='SHX'?this.x:n==='SHY'?this.y:this.a&this.x;if(n==='TAS')this.s=v;v&=h+1;this.wr((x?v:h)<<8|l+i&255,v,'Wert speichern');return}
+    v=this.rd(this.addr(m),'Wert lesen');switch(n){
+      case'LAX':if(m==='imm'&&!this.N)v&=this.a|0xEE;this.a=this.x=this.nz(v);break;case'ANC':this.a=this.nz(this.a&v);this.f(C,this.a&128);break;case'ALR':this.a=this.mod('LSR',this.a&v);break;
+      case'SBX':r=(this.a&this.x)-v;this.f(C,r>=0);this.x=this.nz(r);break;case'SBC':this.sbc(v);break;case'ANE':this.a=this.nz((this.a|0xEE)&this.x&v);break;case'LAS':this.a=this.x=this.s=this.nz(v&this.s);break;
+      case'ARR':{const t=this.a&v;r=t>>1|(this.p&C)<<7;this.nz(r);this.f(V,(r>>6^r>>5)&1);if(this.p&D&&!this.N){this.f(V,(t^r)&64);if((t&15)+(t&1)>5)r=r&240|r+6&15;const k=(t&240)+(t&16)>0x50;if(k)r=r+0x60&255;this.f(C,k)}else this.f(C,r&64);this.a=r&255}}}
+  vec(v,b){this.push(this.pc>>8,'Rücksprung, oberes Byte ablegen');this.push(this.pc,'Rücksprung, unteres Byte ablegen');this.push(this.p&~B|U|b,'Flaggen ablegen');this.p|=I;const l=this.rd(v,'Vektor, unteres Byte');this.pc=this.rd(v+1,'Vektor, oberes Byte')<<8|l}
+  int(v){this.begin();this.rd(this.pc,'Unterbrechung erkannt');this.rd(this.pc,'Leerzugriff');this.vec(v,0);this.cyc+=this.n;return this.n}
+}
+// Zwei-Pass-Assembler
+function assemble(src){
+  const sym={},lines=src.split(/\r?\n/),modes=[];let rows,out,start;
+  const ev=(s,pc,pass)=>{let i=0,und=false;const sp=()=>{while(/\s/.test(s[i]||''))i++},
+    prim=()=>{sp();const r=s.slice(i);let m;if(r[0]==='('||r[0]==='['){i++;const v=sum();sp();if(s[i]!==')'&&s[i]!==']')throw'Klammer nicht geschlossen';i++;return v}
+      if(r[0]==='-'){i++;return-prim()}if(r[0]==='<'){i++;return sum()&255}if(r[0]==='>'){i++;return sum()>>8&255}
+      if(m=/^\$([0-9a-f]+)/i.exec(r)){i+=m[0].length;return parseInt(m[1],16)}if(m=/^%([01]+)/.exec(r)){i+=m[0].length;return parseInt(m[1],2)}
+      if(m=/^'(.)'?|^"(.)"/.exec(r)){i+=m[0].length;return(m[1]||m[2]).charCodeAt(0)}if(m=/^\d+/.exec(r)){i+=m[0].length;return+m[0]}
+      if(r[0]==='*'){i++;return pc}if(m=/^[a-z_äöüß.][\wäöüß.]*/i.exec(r)){i+=m[0].length;if(Object.hasOwn(sym,m[0]))return sym[m[0]];if(pass)throw`„${m[0]}“ ist nicht definiert`;und=true;return 0}
+      throw r?`„${r}“ verstehe ich nicht`:'Hier fehlt ein Wert'},
+    mul=()=>{let v=prim();for(;;){sp();if(s[i]==='*'){i++;v*=prim()}else if(s[i]==='/'){i++;v=Math.trunc(v/prim())}else return v}},
+    sum=()=>{let v=mul();for(;;){sp();if(s[i]==='+'){i++;v+=mul()}else if(s[i]==='-'){i++;v-=mul()}else return v}};
+    const v=sum();sp();if(i<s.length)throw`„${s.slice(i)}“ verstehe ich nicht`;return{v,und}};
+  const cut=l=>{let q='';for(let i=0;i<l.length;i++){const c=l[i];if(q){if(c===q)q=''}else if(c==='"')q=c;else if(c==="'"&&l[i+2]==="'")i+=2;else if(c===';')return l.slice(0,i)}return l};
+  const list=s=>{const r=[];let q='',b='';for(let i=0;i<s.length;i++){const c=s[i];if(!q&&c==="'"&&s[i+2]==="'"){b+=s.slice(i,i+3);i+=2}else if(c==='"'){q=q?'':c;b+=c}else if(c===','&&!q){r.push(b);b=''}else b+=c}r.push(b);return r.map(x=>x.trim())};
+  for(let pass=0;pass<2;pass++){let pc=0x600;rows=[];out=[];start=null;
+    for(let k=0;k<lines.length;k++){const row={line:k,addr:null,bytes:[],src:lines[k]};rows.push(row);
+      const def=(n,v)=>{if(BY[n.toUpperCase()])throw`„${n}“ ist ein Befehl und kein erlaubter Name`;if(!pass&&Object.hasOwn(sym,n))throw`„${n}“ ist doppelt vergeben`;sym[n]=v};
+      const val=(s,lo,hi)=>{const{v}=ev(s,pc,pass);if(pass&&(v<lo||v>hi))throw`Der Wert ${v} ist zu groß oder zu klein`;return v};
+      try{let s=cut(lines[k]).trim(),m;if(!s)continue;
+        const constant=(n,x)=>{const e=ev(x,pc,pass);if(!e.und){if(pass)sym[n]=e.v;else def(n,e.v)}};
+        if(m=/^define\s+(\S+)\s+(.+)/i.exec(s)){constant(m[1],m[2]);continue}
+        if(m=/^(?:\*\s*=|\.?org\s)\s*(.+)/i.exec(s)){const e=ev(m[1],pc,1);if(e.v<0||e.v>65535)throw'Adresse liegt außerhalb des Speichers';pc=e.v;continue}
+        if(m=/^([a-z_äöüß][\wäöüß]*)\s*=\s*(.+)/i.exec(s)){constant(m[1],m[2]);continue}
+        if(m=/^([a-z_äöüß][\wäöüß]*)\s*:\s*(.*)/i.exec(s)){row.addr=pc;def(m[1],pc);s=(m[2]||'').trim();if(!s)continue}
+        m=/^(\.?[a-z]+)\s*(.*)$/i.exec(s);if(!m)throw`„${s}“ verstehe ich nicht`;
+        const n=m[1].toUpperCase(),a=m[2].trim();let by=[];row.addr=pc;
+        if(/^(\.BYTE|\.DB|DCB|\.TEXT|\.ASC)$/.test(n)){for(const x of list(a)){if(/^".*"$/.test(x))by.push(...[...x.slice(1,-1)].map(c=>c.charCodeAt(0)&255));else by.push(val(x,-128,255)&255)}row.data=1}
+        else if(/^(\.WORD|\.DW)$/.test(n)){for(const x of list(a)){const v=val(x,0,65535);by.push(v&255,v>>8&255)}row.data=1}
+        else{const o=BY[n];if(!o)throw`Den Befehl „${m[1]}“ kennt der 6502 nicht${a?'':' (Sprungmarken brauchen einen Doppelpunkt)'}`;let md,ex='';
+          if(o.rel!=null){if(!a)throw'Hier fehlt das Sprungziel';const t=ev(a,pc,pass).v,d=t-pc-2;if(pass&&(d<-128||d>127))throw`Sprungziel ist ${d} Bytes entfernt, erlaubt sind −128 bis 127`;by=[o.rel,d&255]}
+          else{if(!a||o.acc!=null&&/^a$/i.test(a)){md=o.acc!=null?'acc':'imp';if(o[md]==null)throw`${n} braucht einen Operanden`}
+            else if(a[0]==='#'){md='imm';ex=a.slice(1)}
+            else if(m=/^\((.+),\s*x\s*\)$/i.exec(a)){md='izx';ex=m[1]}
+            else if(m=/^\((.+)\)\s*,\s*y$/i.exec(a)){md='izy';ex=m[1]}
+            else if(o.ind!=null&&(m=/^\((.+)\)$/.exec(a))){md='ind';ex=m[1]}
+            else if((m=/^(.+),\s*([xy])$/i.exec(a))&&!/^'.$/.test(a)){md='ab'+m[2].toLowerCase();ex=m[1]}
+            else{md='abs';ex=a}
+            if(md[0]==='a'&&md!=='acc'){const z={abs:'zp',abx:'zpx',aby:'zpy'}[md];if(!pass){const e=ev(ex,pc,0);modes[k]=o[z]!=null&&(o[md]==null||!e.und&&e.v>=0&&e.v<256&&!/^\$0[0-9a-f]{3}$/i.test(ex.trim()))?z:md}md=modes[k]}
+            if(o[md]==null)throw`${n} gibt es mit dieser Adressierung nicht`;
+            by=[o[md]];if(LEN[md]===2)by.push(val(ex,md==='imm'?-128:0,255)&255);if(LEN[md]===3){const v=val(ex,0,65535);by.push(v&255,v>>8&255)}}
+          if(start===null)start=pc}
+        if(pc+by.length>65536)throw'Programm reicht über das Speicherende hinaus';
+        row.bytes=by;for(const b of by)out.push([pc++,b])
+      }catch(e){if(typeof e!=='string')throw e;return{err:e,line:k}}}}
+  return{rows,out,start:start??0x600,sym}}
+/*END*/
+</script>
+<script>
+{
+/*SAMPLES*/
+const SAMPLES=[
+{n:'Addieren: 2 + 3',m:0,s:`; Zwei Zahlen addieren
+  LDA #2      ; 2 in den Akku laden
+  CLC         ; Übertrag löschen
+  ADC #3      ; 3 dazuzählen
+  STA $10     ; Ergebnis nach $10
+  BRK         ; Ende`},
+{n:'Schleife: Zählen bis 8',m:0x200,s:`; Acht farbige Pixel zeichnen
+  LDX #0
+schleife:
+  TXA         ; Zähler als Farbe
+  STA $0200,X ; Pixel Nummer X setzen
+  INX
+  CPX #8      ; schon bei 8?
+  BNE schleife
+  BRK`},
+{n:'Fibonacci',m:0,s:`; Fibonacci-Zahlen ab Adresse $10
+folge = $10
+  LDA #0
+  STA folge
+  LDA #1
+  STA folge+1
+  LDX #0
+weiter:
+  CLC
+  LDA folge,X
+  ADC folge+1,X
+  BCS ende      ; größer als 255
+  STA folge+2,X
+  INX
+  JMP weiter
+ende:
+  BRK`},
+{n:'Multiplizieren: 13 × 11',m:0,s:`; Der 6502 kann nicht multiplizieren.
+; Lösung: schieben und addieren.
+zahl1 = $10
+zahl2 = $11
+summe = $12
+  LDA #13
+  STA zahl1
+  LDA #11
+  STA zahl2
+  LDA #0
+  LDX #8        ; 8 Bits prüfen
+runde:
+  LSR zahl2     ; unterstes Bit in C
+  BCC null
+  CLC
+  ADC zahl1
+null:
+  ASL zahl1     ; verdoppeln
+  DEX
+  BNE runde
+  STA summe     ; 143 = $8F
+  BRK`},
+{n:'Unterprogramm und Stapel',m:0x180,s:`; JSR legt die Rücksprungadresse
+; auf den Stapel, RTS holt sie.
+  LDA #5
+  JSR verdoppeln
+  JSR verdoppeln
+  STA $10       ; 20 = $14
+  BRK
+
+verdoppeln:
+  PHA           ; Wert merken
+  STA $11
+  PLA
+  CLC
+  ADC $11
+  RTS`},
+{n:'Dezimalmodus: 58 + 46',m:0,s:`; BCD: jede Hexziffer ist eine
+; Dezimalziffer
+  SED
+  CLC
+  LDA #$58
+  ADC #$46
+  STA $10       ; $04
+  LDA #0
+  ADC #0        ; Übertrag: 1
+  STA $11       ; zusammen 1 04
+  CLD
+  BRK`},
+{n:'Primzahlen-Sieb',m:0x200,s:`; Pixel Nummer n bleibt weiß,
+; wenn n eine Primzahl ist
+feld = $0200
+prim = $10
+  LDX #2
+  LDA #1
+fuellen:
+  STA feld,X
+  INX
+  BNE fuellen
+  LDY #2
+naechste:
+  LDA feld,Y
+  BEQ weiter    ; schon gestrichen
+  STY prim
+  TYA
+streichen:
+  CLC
+  ADC prim      ; nächstes Vielfaches
+  BCS weiter
+  TAX
+  LDA #0
+  STA feld,X
+  TXA
+  JMP streichen
+weiter:
+  INY
+  CPY #16
+  BNE naechste
+  BRK`},
+{n:'Farbwellen',m:0x200,v:6,s:`; Diagonale Farbstreifen, Tempo hoch!
+zeit = $10
+zeile = $11
+bild:
+  LDX #0
+pixel:
+  TXA
+  LSR
+  LSR
+  LSR
+  LSR
+  LSR
+  STA zeile     ; Zeile = X / 32
+  TXA
+  CLC
+  ADC zeile
+  ADC zeit
+  STA $0200,X
+  STA $0300,X
+  STA $0400,X
+  STA $0500,X
+  INX
+  BNE pixel
+  INC zeit
+  JMP bild`},
+{n:'Zufallspixel',m:0x200,v:5,s:`; $FE liefert Zufallszahlen
+zufall = $FE
+ziel = $10
+  LDA #0
+  STA ziel
+nochmal:
+  LDA zufall
+  AND #3        ; 0 bis 3
+  CLC
+  ADC #2        ; Seite $02 bis $05
+  STA ziel+1
+  LDY zufall
+  LDA zufall
+  STA (ziel),Y
+  JMP nochmal`},
+{n:'Malen mit den Pfeiltasten',m:0x300,v:5,s:`; Steuern mit W A S D oder den Tasten
+; unter dem Bildschirm
+taste = $FF
+pos = $10
+weite = $12
+  LDA #$EF
+  STA pos
+  LDA #$03
+  STA pos+1
+  LDY #0
+zeichnen:
+  LDA #1        ; weiß
+  STA (pos),Y
+warten:
+  LDA taste
+  BEQ warten
+  LDX #0
+  STX taste
+  TAX
+  LDA #14       ; Spur in Blau
+  STA (pos),Y
+  LDA #1
+  STA weite
+  CPX #'a'
+  BEQ minus
+  CPX #'d'
+  BEQ plus
+  LDA #32       ; eine ganze Zeile
+  STA weite
+  CPX #'w'
+  BEQ minus
+  CPX #'s'
+  BEQ plus
+  JMP zeichnen
+minus:
+  SEC
+  LDA pos
+  SBC weite
+  STA pos
+  LDA pos+1
+  SBC #0
+  CMP #2
+  BCS fertig
+  LDA #5        ; unten wieder rein
+fertig:
+  STA pos+1
+  JMP zeichnen
+plus:
+  CLC
+  LDA pos
+  ADC weite
+  STA pos
+  LDA pos+1
+  ADC #0
+  CMP #6
+  BCC fertig
+  LDA #2        ; oben wieder rein
+  JMP fertig`},
+{n:'Interrupt (IRQ)',m:0x200,v:2,s:`; Hauptprogramm zählt. Tippe auf
+; "IRQ auslösen" und schau zu.
+  CLI           ; IRQ erlauben
+haupt:
+  INC $0200     ; Farbe oben links
+  JMP haupt
+
+behandlung:
+  PHA
+  INC $0202     ; zweites Pixel
+  PLA
+  RTI
+
+  .org $FFFA
+  .word behandlung  ; NMI
+  .word $0600       ; Reset
+  .word behandlung  ; IRQ`}];
+/*ENDS*/
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const SP=[2,6,20,100,2000,50000,1000000],SPT=['2 Takte/s','6 Takte/s','20 Takte/s','100 Takte/s','2 kHz','50 kHz','1 MHz'];
+const PAL=['000000','ffffff','880000','aaffee','cc44cc','00cc55','0000aa','eeee77','dd8855','664400','ff7777','333333','777777','aaff66','0088ff','bbbbbb'].map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)));
+const HELP={ADC:'Addiere {q} und den Übertrag zum Akku',AND:'Verknüpfe den Akku bitweise mit {q} (UND)',ASL:'Schiebe {q} ein Bit nach links, also mal 2',BCC:'Springe nach {q}, wenn kein Übertrag da ist (C = 0)',BCS:'Springe nach {q}, wenn ein Übertrag da ist (C = 1)',BEQ:'Springe nach {q}, wenn das Ergebnis null war (Z = 1)',BIT:'Prüfe Bits von {q} gegen den Akku',BMI:'Springe nach {q}, wenn negativ (N = 1)',BNE:'Springe nach {q}, wenn das Ergebnis nicht null war (Z = 0)',BPL:'Springe nach {q}, wenn nicht negativ (N = 0)',BRK:'Software-Unterbrechung, hier meist Programmende',BVC:'Springe nach {q}, wenn kein Überlauf war (V = 0)',BVS:'Springe nach {q}, wenn ein Überlauf war (V = 1)',CLC:'Lösche den Übertrag (C = 0)',CLD:'Dezimalmodus aus (D = 0)',CLI:'Erlaube IRQ (I = 0)',CLV:'Lösche den Überlauf (V = 0)',CMP:'Vergleiche den Akku mit {q}',CPX:'Vergleiche X mit {q}',CPY:'Vergleiche Y mit {q}',DEC:'Verringere {q} um 1',DEX:'Verringere X um 1',DEY:'Verringere Y um 1',EOR:'Verknüpfe den Akku bitweise mit {q} (exklusives ODER)',INC:'Erhöhe {q} um 1',INX:'Erhöhe X um 1',INY:'Erhöhe Y um 1',JMP:'Springe nach {q}',JSR:'Rufe das Unterprogramm bei {q} auf',LDA:'Lade {q} in den Akku',LDX:'Lade {q} in X',LDY:'Lade {q} in Y',LSR:'Schiebe {q} ein Bit nach rechts, also durch 2',NOP:'Tue nichts',ORA:'Verknüpfe den Akku bitweise mit {q} (ODER)',PHA:'Lege den Akku auf den Stapel',PHP:'Lege die Flaggen auf den Stapel',PLA:'Hole den Akku vom Stapel',PLP:'Hole die Flaggen vom Stapel',ROL:'Rotiere {q} nach links durch das C-Bit',ROR:'Rotiere {q} nach rechts durch das C-Bit',RTI:'Kehre aus der Unterbrechung zurück',RTS:'Kehre aus dem Unterprogramm zurück',SBC:'Ziehe {q} vom Akku ab',SEC:'Setze den Übertrag (C = 1)',SED:'Dezimalmodus ein (D = 1)',SEI:'Sperre IRQ (I = 1)',STA:'Speichere den Akku in {q}',STX:'Speichere X in {q}',STY:'Speichere Y in {q}',TAX:'Kopiere A nach X',TAY:'Kopiere A nach Y',TSX:'Kopiere den Stapelzeiger nach X',TXA:'Kopiere X nach A',TXS:'Kopiere X in den Stapelzeiger',TYA:'Kopiere Y nach A'};
+const cpu=new CPU();let nes=false,prog=null,cur=null,hist=[],bps=new Set(),running=false,halt='',view=0,sel=null,own=[],pick='s0',speed=1,tab='list',dirty=true,acc=0,last=0,skipBp=false,codeSet=new Map();
+const peek=a=>cpu.mem[a&65535];
+// Befehl an Adresse lesen und beschreiben (r = Register vor der Ausführung)
+function dis(pc,r,get=peek,nes=0){const o=DEC[get(pc)]||nes&&UND[get(pc)];if(!o)return{t:'$'+h2(get(pc)),d:'Undokumentierter Opcode'};
+  const b=get(pc+1),w=b|get(pc+2)<<8,{n,m}=o,z='$'+h2(b),a='$'+h4(w);let t='',q='';
+  switch(m){case'acc':t='A';q='den Akku';break;case'imm':t='#'+z;q=`den Wert ${b}`;break;case'zp':t=z;q=`Adresse ${z}`;break;
+    case'zpx':t=z+',X';q=`Adresse ${z} + X = $${h2(b+r.x)}`;break;case'zpy':t=z+',Y';q=`Adresse ${z} + Y = $${h2(b+r.y)}`;break;
+    case'abs':t=a;q=/^J/.test(n)?a:`Adresse ${a}`;break;case'abx':t=a+',X';q=`Adresse ${a} + X = $${h4(w+r.x)}`;break;case'aby':t=a+',Y';q=`Adresse ${a} + Y = $${h4(w+r.y)}`;break;
+    case'ind':t=`(${a})`;q=`der Adresse, die in ${a} steht`;break;
+    case'izx':{const p=b+r.x&255;t=`(${z},X)`;q=`Adresse $${h4(get(p)|get(p+1&255)<<8)}, Zeiger in $${h2(p)}`;break}
+    case'izy':t=`(${z}),Y`;q=`Adresse $${h4((get(b)|get(b+1&255)<<8)+r.y)}, Zeiger in ${z} plus Y`;break;
+    case'rel':t=q='$'+h4(pc+2+(b<<24>>24))}
+  let d=(HELP[n]||'Undokumentierter Befehl, nutzt {q}').replace('{q}',q);if(/^(LD|AD|SB|AN|OR|EO|CM|CP|BI)/.test(n)&&m!=='imm')d=d.replace('Adresse','den Inhalt von');return{t:n+(t?' '+t:''),d}}
+const mid=()=>cur&&cur.k<cur.log.length;
+function reason(){const o=peek(cpu.pc);if(!DEC[o])return`Undokumentierter Opcode $${h2(o)} bei $${h4(cpu.pc)}. Der Simulator hält hier an.`;if(o===0&&!peek(0xFFFE)&&!peek(0xFFFF))return'Programm zu Ende (BRK). Reset startet es neu.';return''}
+function exec(vec){const pre=cpu.regs(),info=vec?{t:vec===0xFFFA?'NMI':'IRQ',d:`Unterbrechung: springe über den Vektor $${h4(vec)}`}:dis(cpu.pc,pre);
+  cpu.mem[0xFE]=Math.random()*256;cpu.trace=true;vec?cpu.int(vec):cpu.step();cpu.trace=false;
+  cur={log:cpu.log,k:0,pre,info,alu:cpu.alu,ir:vec?null:cpu.log[0].v};hist.push(cur);if(hist.length>3000)hist.shift()}
+function takt(){if(!mid()){if(halt=reason()){stop();return false}exec()}cur.k++;dirty=true;return true}
+function schritt(){if(!mid()){if(halt=reason()){stop();return false}exec()}cur.k=cur.log.length;dirty=true;return true}
+function back(){const c=hist.pop();if(!c)return;for(let i=c.log.length;i--;)if(c.log[i].w)cpu.mem[c.log[i].a]=c.log[i].old;Object.assign(cpu,c.pre);cpu.cyc-=c.log.length;cur=hist[hist.length-1]||null;halt='';dirty=true}
+function stop(){running=false;dirty=true}
+function reset(all){stop();if(all&&prog){cpu.mem.fill(0);const top=prog.out.some(([a])=>a===0xFFFC);for(const[a,b]of prog.out)cpu.mem[a]=b;if(!top){cpu.mem[0xFFFC]=prog.start&255;cpu.mem[0xFFFD]=prog.start>>8}}
+  Object.assign(cpu,{a:0,x:0,y:0,s:0xFD,p:U|I,cyc:0,pc:peek(0xFFFC)|peek(0xFFFD)<<8});cur=null;hist=[];halt='';dirty=true}
+function intr(v){if(mid())cur.k=cur.log.length;if(v===0xFFFE&&cpu.p&I){halt='IRQ ist gesperrt (I = 1). Erst der Befehl CLI erlaubt ihn.';dirty=true;return}
+  if(!(peek(v)|peek(v+1))){halt=`Kein Vektor bei $${h4(v)} gesetzt. Das Beispiel „Interrupt (IRQ)“ zeigt, wie es geht.`;stop();return}halt='';exec(v);cur.k=running&&speed<4?1:cur.log.length;dirty=true}
+function frame(t){if(nes){last=t;requestAnimationFrame(frame);return}const dt=Math.min(100,t-last);last=t;
+  if(running){acc+=dt*SP[speed]/1000;
+    if(speed<4){while(acc>=1&&running){acc--;if(!mid()&&bps.has(cpu.pc)&&!skipBp){halt=`Haltepunkt bei $${h4(cpu.pc)}`;stop();break}skipBp=false;takt()}}
+    else{if(mid())cur.k=cur.log.length;cur=null;hist=[];const end=performance.now()+13;let i=0;
+      while(acc>0){if(bps.has(cpu.pc)&&!skipBp){halt=`Haltepunkt bei $${h4(cpu.pc)}`;stop();break}skipBp=false;const o=cpu.mem[cpu.pc];if(!o||!DEC[o]){if(halt=reason()){stop();break}}cpu.mem[0xFE]=Math.random()*256;acc-=cpu.step();if(!(++i&1023)&&performance.now()>end){acc=0;break}}dirty=true}}
+  if(dirty){dirty=false;render()}requestAnimationFrame(frame)}
+// Zeichnen
+const T=(x,y,s,sz,a='middle',c='')=>`<text x="${x}" y="${y}" font-size="${sz}" text-anchor="${a}" ${c}>${s}</text>`;
+function chip(r,e,get){let s='';const old=cur?cur.pre:r,G='#c79a35';
+  for(let i=0;i<20;i++)s+=`<rect x="${20+i*16.6}" y="4" width="6" height="14" fill="${G}"/><rect x="${20+i*16.6}" y="206" width="6" height="14" fill="${G}"/>`;
+  s+=`<rect x="10" y="17" width="340" height="193" rx="5" fill="#a9b8b7"/><rect x="10" y="14" width="340" height="193" rx="5" fill="#f3f4f1"/><path d="M10 100a9 9 0 0 1 0 18z" fill="#0d5c63"/>`;
+  const box=(x,y,w,h,l,v,ch,sz=21,sub='')=>{s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${ch?'#ff5a3c':'#dfe7e4'}"/><text class="l" x="${x+6}" y="${y+15}" ${ch?'style="fill:#240700"':''}>${l}</text>`+(sub?`<text class="l" x="${x+w-6}" y="${y+15}" text-anchor="end" ${ch?'style="fill:#240700"':''}>${sub}</text>`:'')+T(x+w/2,y+h-8,v,sz,'middle','font-weight="600"')};
+  const o=cur&&cur.ir!=null?DEC[cur.ir]:null;
+  box(24,22,120,48,'Programmzähler',h4(r.pc),r.pc!==old.pc&&!!cur);box(148,22,112,48,'Befehl',cur?(o?h2(cur.ir)+' '+o.n:'–'):'–',!!cur&&cur.k===1,19);box(264,22,76,48,'Takte',cpu.cyc-(cur?cur.log.length-cur.k:0),0,cpu.cyc>99999?12:17);
+  ['a','x','y','s'].forEach((k,i)=>box(24+i*80,74,76,48,['Akku A','X','Y','Stapel S'][i],h2(r[k]),r[k]!==old[k],22,i<3?r[k]:''));
+  box(24,126,196,38,'ALU',cur&&!mid()&&cur.alu||'',cur&&!mid()&&!!cur.alu,16);
+  s+=T(282,144,'MOS',16,'middle','font-weight="600"')+T(282,160,'6502',15);
+  'NV-BDIZC'.split('').forEach((f,i)=>{const b=128>>i,on=r.p&b&&f!=='B',ch=(r.p^old.p)&b;s+=`<rect x="${24+i*40}" y="170" width="36" height="30" rx="3" fill="${on?'#0d5c63':'#dfe7e4'}" stroke="${ch?'#ff5a3c':'none'}" stroke-width="3"/>`+T(42+i*40,190,f,16,'middle',`font-weight="600" style="fill:${on?'#fff':'#4d6266'}"`)});
+  const ad=e?e.a:r.pc,dv=e?e.v:get(r.pc);
+  for(let i=0;i<16;i++)s+=`<path d="M${24+i*11} 220V296" stroke="${ad>>15-i&1?'#ff7a5f':'#3f8288'}" stroke-width="4"/>`;
+  for(let i=0;i<8;i++)s+=`<path d="M${252+i*11.5} 220V296" stroke="${dv>>7-i&1?'#ffd98a':'#3f8288'}" stroke-width="4"/>`;
+  s+=`<g class="w"><rect x="18" y="243" width="177" height="28" rx="3" fill="#04383e"/>${T(106,262,'Adresse $'+h4(ad),15)}<rect x="246" y="243" width="93" height="28" rx="3" fill="#04383e"/>${T(292,262,'Daten '+h2(dv),15)}`;
+  s+=e?`<path d="${e.w?'M221 232v36m-9-10l9 11 9-11':'M221 272v-36m-9 10l9-11 9 11'}" fill="none" stroke="#fff" stroke-width="4"/><text x="221" y="289" style="font:600 13px 'Saira Semi Condensed',sans-serif" text-anchor="middle">${e.w?'schreibt':'liest'}</text>`:'';
+  s+='</g><rect x="10" y="296" width="340" height="52" rx="4" fill="#062a2f"/><g class="w">';
+  for(let i=-2;i<3;i++){const a=ad+i&65535,x=180+i*66;s+=`<rect x="${x-31}" y="300" width="62" height="44" rx="3" fill="${i?'#0d4a50':e&&e.w?'#ff5a3c':'#fff'}"/>`+T(x,316,'$'+h4(a),13,'middle',i?'':'style="fill:#16343a"')+T(x,337,h2(get(a)),18,'middle',`font-weight="600" ${i?'':'style="fill:#16343a"'}`)}
+  $('chip').innerHTML=s+'</g>'}
+const cells=[];
+function render(){const m=mid(),r=m?cur.log[cur.k].r:cpu.regs(),e=cur&&cur.k?cur.log[cur.k-1]:null,pend=new Map();
+  if(m)for(let i=cur.log.length-1;i>=cur.k;i--)if(cur.log[i].w)pend.set(cur.log[i].a,cur.log[i].old);
+  const get=a=>pend.has(a&=65535)?pend.get(a):cpu.mem[a];
+  chip(r,e,get);
+  const nx=dis(cpu.pc,cpu.regs());
+  if(cur){const fl=m?[]:[...'NVDIZC'].filter(f=>(cpu.p^cur.pre.p)&{N,V,D,I,Z,C}[f]).map(f=>f+' = '+(cpu.p&{N,V,D,I,Z,C}[f]?1:0));
+    $('now').innerHTML=`<p>${m?`Takt ${cur.k} von ${cur.log.length}`:'Ausgeführt'}</p><h2>${esc(cur.info.t)}</h2><p>${esc(cur.info.d)}.${fl.length?' Flaggen: '+fl.join(', ')+'.':''}</p>${m?'':`<p style="margin-top:6px">Danach: <span class="mono">${esc(nx.t)}</span></p>`}`;
+    $('cyc').innerHTML=cur.log.map((c,i)=>`<li class="${i===cur.k-1?'on':i>=cur.k?'todo':''}"><b>${i+1}</b><span>${c.w?'schreibt':'liest'}</span><span class="mono">$${h4(c.a)}</span><span class="mono">${i<cur.k?h2(c.v):'··'}</span><span>${c.t}</span></li>`).join('')}
+  else{$('now').innerHTML=`<p>${running?'Läuft':'Als Nächstes'}</p><h2>${esc(nx.t)}</h2><p>${esc(nx.d)}.</p>`;$('cyc').innerHTML=''}
+  $('msg').textContent=halt;$('run').textContent=running?'Pause':'Start';$('back').disabled=running||!hist.length;$('takt').disabled=$('step').disabled=running;
+  // Listing
+  const at=m?cur.pre.pc:cpu.pc,L=$('list');for(const q of L.querySelectorAll('.pc'))q.classList.remove('pc');const row=codeSet.get(at);if(row){row.classList.add('pc');if(tab==='list'){const y=row.offsetTop-L.offsetTop;if(y<L.scrollTop+20||y>L.scrollTop+L.clientHeight-60)L.scrollTop=y-L.clientHeight/3}}
+  // Bildschirm
+  const cx=$('scr').getContext('2d'),im=cx.createImageData(32,32);for(let i=0;i<1024;i++){const c=PAL[get(0x200+i)&15];im.data.set([c[0],c[1],c[2],255],i*4)}cx.putImageData(im,0,0);
+  // Speicher
+  for(let i=0;i<128;i++){const a=view+i&65535,b=cells[i],v=get(a);b.textContent=h2(v);b.className=(v?'':'z')+(e&&e.a===a?e.w?' wr':' r':'')+(a===r.pc?' p':'')+(sel===a?' sel':'')}
+  $('grid').querySelectorAll('span').forEach((x,i)=>x.textContent=h4(view+i*8));
+  let st='';for(let a=r.s+1;a<256&&a<r.s+9;a++)st+=`<div class="${a===r.s+1?'top':''}"><span>$${h4(256+a)}</span><b>${h2(get(256+a))}</b><span>${a===r.s+1?'oberstes Byte':''}</span></div>`;
+  $('stk').innerHTML=(st||'<p class="hint">Keine Bytes abgelegt.</p>')+(r.s<247?`<p class="hint">und ${247-r.s} weitere</p>`:'')}
+// Programme
+const src=()=>pick[0]==='s'?SAMPLES[+pick.slice(1)].s:own[+pick.slice(1)].s;
+const state=()=>({own,pick,speed});
+function save(){try{localStorage.setItem('sim6502',JSON.stringify(state()))}catch{}}
+function opts(){$('prog').innerHTML=`<optgroup label="Beispiele">${SAMPLES.map((s,i)=>`<option value="s${i}">${esc(s.n)}</option>`).join('')}</optgroup>`+(own.length?`<optgroup label="Eigene">${own.map((s,i)=>`<option value="o${i}">${esc(s.n)}</option>`).join('')}</optgroup>`:'');$('prog').value=pick;$('del').hidden=pick[0]==='s'}
+function listing(){const L=$('list');codeSet=new Map();L.innerHTML=prog.rows.map((r,i)=>`<button data-i="${i}" ${r.bytes.length&&!r.data?'':'disabled'}><i></i><span>${r.addr==null?'':h4(r.addr)}</span><span>${r.bytes.slice(0,3).map(h2).join(' ')}${r.bytes.length>3?'…':''}</span><span>${esc(r.src)||' '}</span></button>`).join('');
+  prog.rows.forEach((r,i)=>{if(r.bytes.length&&!r.data)codeSet.set(r.addr,L.children[i])})}
+function show(t){tab=t;$('list').hidden=t!=='list';$('list').style.display=t==='list'?'':'none';$('ed').hidden=t==='list';$('lh').hidden=t!=='list';$('tl').setAttribute('aria-pressed',t==='list');$('te').setAttribute('aria-pressed',t!=='list');dirty=true}
+function load(){const p=assemble(src());if(p.err){stop();halt=`Zeile ${p.line+1}: ${p.err}.`;show('edit');const ta=$('src'),ls=ta.value.split('\n'),a=ls.slice(0,p.line).join('\n').length+(p.line?1:0);ta.focus();ta.setSelectionRange(a,a+ls[p.line].length);$('msg').scrollIntoView({block:'center'});return false}
+  prog=p;bps.clear();listing();reset(true);return true}
+function choose(v){pick=v;$('src').value=src();opts();const s=v[0]==='s'?SAMPLES[+v.slice(1)]:null;if(s){view=s.m;setSpeed(s.v??1)}if(load())show('list');save()}
+function setSpeed(v){speed=v;$('speed').value=v;$('spv').textContent=SPT[v];acc=0;save()}
+const key=k=>{const m={ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d',Enter:'\r'};k=m[k]||k;if(k.length===1){cpu.mem[255]=k.charCodeAt(0);dirty=true;return true}};
+function start(d){try{if(!d||!d.own)d=JSON.parse(localStorage.getItem('sim6502'))||{}}catch{d={}}
+  own=Array.isArray(d.own)?d.own:[];pick=d.pick&&(d.pick[0]==='s'?SAMPLES[+d.pick.slice(1)]:own[+d.pick.slice(1)])?d.pick:'s0';
+  $('grid').innerHTML=Array.from({length:16},()=>'<span></span>'+'<button></button>'.repeat(8)).join('');cells.push(...$('grid').querySelectorAll('button'));cells.forEach((b,i)=>b.onclick=()=>{sel=view+i&65535;$('ma').value=h4(sel);$('mv').value=h2(cpu.mem[sel]);dirty=true});
+  const J=[['Zeropage',0],['Stapel',0x180],['Bildschirm',0x200],['Programm',-1],['Vektoren',0xFF80]];$('jump').innerHTML=J.map((j,i)=>`<button data-i="${i}">${j[0]}</button>`).join('');$('jump').onclick=e=>{const b=e.target.closest('button');if(b){const a=J[b.dataset.i][1];view=a<0?prog?prog.start&0xFF80:0x600:a;dirty=true}};
+  $('mp').onclick=()=>{view=view-128&65535;dirty=true};$('mn').onclick=()=>{view=view+128&65535;dirty=true};
+  $('ma').onchange=()=>{const a=parseInt($('ma').value,16);if(a>=0&&a<65536){sel=a;view=a&0xFF80;$('mv').value=h2(cpu.mem[a]);dirty=true}};
+  $('ms').onclick=()=>{const a=parseInt($('ma').value,16),v=parseInt($('mv').value,16);if(!(a>=0&&v>=0)){halt='Bitte Adresse und Wert als Hexzahl eingeben, zum Beispiel 0010 und FF.';dirty=true;return}if(mid())cur.k=cur.log.length;cpu.mem[a]=v;hist=[];sel=a;view=a&0xFF80;dirty=true};
+  $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=prog.rows[b.dataset.i].addr;bps.has(a)?bps.delete(a):bps.add(a);b.classList.toggle('bp',bps.has(a))};
+  $('prog').onchange=e=>choose(e.target.value);$('tl').onclick=()=>{if(load())show('list')};$('te').onclick=()=>show('edit');$('asm').onclick=()=>{if(load()){show('list');$('board').scrollIntoView()}};
+  $('src').oninput=()=>{const v=$('src').value;if(pick[0]==='s'){own.push({n:'Mein Programm '+(own.reduce((m,o)=>Math.max(m,+(/\d+$/.exec(o.n)||[0])[0]),0)+1),s:v});pick='o'+(own.length-1);opts()}else own[+pick.slice(1)].s=v;save()};
+  let arm=0;$('del').onclick=()=>{if(!arm){arm=1;$('del').textContent='Sicher?';setTimeout(()=>{arm=0;$('del').textContent='Löschen'},3000);return}arm=0;$('del').textContent='Löschen';own.splice(+pick.slice(1),1);choose('s0')};
+  $('speed').oninput=e=>setSpeed(+e.target.value);$('reset').onclick=()=>reset(true);$('irq').onclick=()=>intr(0xFFFE);$('nmi').onclick=()=>intr(0xFFFA);
+  $('takt').onclick=takt;$('step').onclick=schritt;$('back').onclick=back;$('run').onclick=()=>{if(running)return stop();if(!mid()&&(halt=reason())){if(peek(cpu.pc)===0)reset(true);else{dirty=true;return}}halt='';running=true;skipBp=true;acc=0;dirty=true};
+  $('pad').onclick=e=>{const b=e.target.closest('button');if(b)key(b.dataset.k)};
+  addEventListener('keydown',e=>{if(nes||e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||e.target.tagName==='BUTTON'&&/^( |Enter)$/.test(e.key))return;if(key(e.key)&&running&&/^Arrow| /.test(e.key))e.preventDefault()});
+  $('ops').innerHTML=Object.keys(HELP).map(n=>`<p><b>${n}</b>${HELP[n].replace('{q}',/^(B|J)/.test(n)&&n!=='BIT'?'einem Ziel':'einen Wert')}</p>`).join('');
+  $('src').value=src();opts();const s=pick[0]==='s'?SAMPLES[+pick.slice(1)]:null;view=s?s.m:0;setSpeed(Number.isInteger(d.speed)&&SP[d.speed]?d.speed:s&&s.v||1);
+  if(load()){schritt();show('list')}requestAnimationFrame(t=>{last=t;frame(t)})}
+window.SIM={dis,esc,state,start,
+  mode(v,push){nes=v;if(v)stop();document.body.classList.toggle('nes',v);$('v6').hidden=$('ctl').hidden=v;$('vn').hidden=$('nctl').hidden=!v;$('ttl').textContent=v?'NES':'MOS 6502';$('m1').setAttribute('aria-pressed',!v);$('m2').setAttribute('aria-pressed',v);window.SIM.nes.show(v);dirty=true;if(push){try{location.hash=v?'nes':'6502'}catch{}scrollTo(0,0)}}};
+$('m1').onclick=()=>window.SIM.mode(false,true);$('m2').onclick=()=>window.SIM.mode(true,true);
+}
+</script>
+<script src="nes.js"></script><script src="nes-beispiele.js"></script><script src="nes-ui.js"></script>
+<script>
+{const S=window.SIM,hot=window.claude?.hot,go=d=>{d=d||{};S.start(d.cpu);S.nesStart(d.nes);const m=()=>S.mode(d.m!=null&&!location.hash?d.m:location.hash==='#nes');m();addEventListener('hashchange',()=>S.mode(location.hash==='#nes'))};
+hot?.snapshot?.(()=>({cpu:S.state(),nes:S.nes.state(),m:document.body.classList.contains('nes')}));hot?.ready?hot.ready(go):go(hot?.data)}
+</script></body></html>

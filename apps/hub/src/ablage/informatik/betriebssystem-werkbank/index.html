@@ -1,0 +1,838 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Betriebssystem‑Werkbank</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: Miniaturfabrik – dunkler Leitstand (Kopfzeile, Seitenmenü), heller Fabrikboden als große Szene, Infokarte oben rechts (einklappbar), Ablauf-Leiste darunter.
+   Bewusst ein festes Erscheinungsbild (dunkler Rahmen + heller Boden), darum ohne helles/dunkles Umschalten. */
+:root{
+  color-scheme:dark;
+  --shell:#13223a; --shell-2:#1b2f4d; --shell-3:#243c60; --line:#33507a; --text:#eef4fb; --dim:#a8bdd6;
+  --floor:#dde6ec; --ink:#1d2d44; --ink-dim:#4f6178;
+  --amber:#ffb02e; --amber-ink:#2b1a00; --info:#3d8bff; --ok:#2fbf71; --bad:#ef5b4c;
+  --f:"Nunito",ui-rounded,system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{background:var(--shell)}
+body{color:var(--text);font-family:var(--f);font-size:16px;line-height:1.45}
+.app{max-width:1360px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--shell-2);border:1px solid var(--line);border-radius:18px;padding:10px 14px}
+.logo{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5aa0ff,#2563eb);display:grid;place-items:center;flex:none;box-shadow:0 0 0 4px rgba(61,139,255,.18)}
+.top h1{margin:0;font-size:clamp(1.25rem,2.6vw,1.9rem);font-weight:900;flex:1 1 320px;min-width:0;text-wrap:balance}
+.top h1 span{font-weight:700;color:var(--dim)}
+.pillbtn{appearance:none;border:1px solid var(--line);background:var(--shell-3);color:var(--text);font:inherit;font-weight:800;font-size:.92rem;padding:9px 14px;border-radius:999px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.pillbtn[aria-pressed="true"]{background:var(--info);border-color:transparent}
+.ibadge{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:inline-grid;place-items:center;font-size:.75rem;font-weight:900;font-family:Georgia,serif}
+.body{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:900px){.body{grid-template-columns:1fr}}
+.side{background:var(--shell-2);border:1px solid var(--line);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:4px;position:sticky;top:max(12px,env(safe-area-inset-top,0px))}
+@media (max-width:900px){.side{position:static;flex-direction:row;overflow-x:auto}}
+.nav{appearance:none;border:0;background:transparent;color:var(--dim);font:inherit;font-weight:800;font-size:1rem;padding:12px;border-radius:12px;cursor:pointer;display:flex;gap:12px;align-items:center;text-align:left;white-space:nowrap}
+.nav svg{flex:none}
+.nav:hover{background:var(--shell-3);color:var(--text)}
+.nav[aria-selected="true"]{background:linear-gradient(90deg,#2f6fe0,#3d8bff);color:#fff;box-shadow:inset 4px 0 0 #9cc3ff}
+.main{display:grid;gap:14px;min-width:0}
+.tabpanel{display:grid;gap:14px;min-width:0}
+.tabpanel[hidden]{display:none}
+.scene{position:relative;background:var(--floor);border-radius:20px;border:1px solid #9fb3c6;overflow:hidden;box-shadow:inset 0 0 0 6px rgba(255,255,255,.35)}
+.scene svg{display:block;width:100%;height:auto}
+.scene svg text{font-family:var(--f)}
+.info{position:absolute;top:12px;right:12px;width:auto;max-width:min(340px,46%);background:rgba(19,34,58,.94);border:1px solid #4d74a8;border-radius:14px;color:var(--text);box-shadow:0 8px 24px rgba(10,20,40,.35)}
+@media (max-width:760px){.info{position:static;width:auto;margin:10px}}
+.info[open]{width:min(340px,46%)}
+.info > summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;font-weight:900;font-size:1.02rem}
+.info > summary::-webkit-details-marker{display:none}
+.info > summary .ibadge{color:#7db2ff;flex:none}
+.info[open] > summary .ibadge{background:#3d8bff;color:#fff;border-color:#3d8bff}
+.info .tx{padding:0 12px 12px;color:#d7e4f3;font-size:.95rem;display:grid;gap:6px}
+.info .tx p{margin:0}
+.info .tx b{color:#fff}
+.flow{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.flow .lab{display:flex;gap:10px;align-items:center;background:var(--shell-2);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:900;white-space:nowrap}
+.flow .lab .play{width:30px;height:30px;border-radius:50%;background:var(--info);display:grid;place-items:center}
+.steps{flex:1 1 520px;min-width:0;display:flex;gap:6px;flex-wrap:wrap;background:#d8e3f0;border-radius:14px;padding:6px}
+.step{appearance:none;border:0;font:inherit;flex:1 1 150px;min-width:0;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:transparent;color:#41536b;font-weight:800;font-size:.9rem;text-align:left;cursor:pointer}
+.step .n{width:26px;height:26px;border-radius:50%;background:#9fb1c6;color:#fff;display:grid;place-items:center;flex:none;font-size:.85rem}
+.step.done .n{background:var(--ok)}
+.step.on{background:#fff;color:#14233a;box-shadow:0 0 0 2px var(--info)}
+.step.on .n{background:var(--info)}
+.step.off{opacity:.45}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--shell-2);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.btn{appearance:none;font:inherit;font-weight:800;font-size:.95rem;padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--shell-3);color:var(--text);cursor:pointer}
+.btn:hover{border-color:#6f95c8}
+.btn.go{background:var(--amber);color:var(--amber-ink);border-color:transparent}
+.btn[aria-pressed="true"]{background:var(--info);border-color:transparent;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--dim);font:inherit;font-weight:800;font-size:.92rem;padding:9px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--info);color:#fff}
+.mini{font-size:.85rem;color:var(--dim);font-weight:700}
+select,input[type=number],input[type=text]{font:inherit;font-weight:700;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:#0f1c30;color:var(--text)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.sep{width:1px;align-self:stretch;background:var(--line)}
+.card{background:var(--shell-2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:8px;min-width:0}
+.card h2{margin:0;font-size:1.05rem;font-weight:900}
+.card p{margin:0}
+details.more > summary{list-style:none;cursor:pointer;font-weight:900;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary::after{content:"anzeigen ▾";font-size:.78rem;color:#7db2ff;border:1px solid #4d74a8;border-radius:999px;padding:2px 9px;flex:none}
+details.more[open] > summary::after{content:"ausblenden ▴"}
+.loads{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.loads label{display:flex;gap:6px;align-items:center;font-weight:800;font-size:.92rem}
+.loads input{width:3.6em}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.gwrap{overflow-x:auto}
+.gantt{display:grid;gap:3px;font-size:.8rem;min-width:min-content}
+.gantt .gl{font-weight:800;padding-right:8px;white-space:nowrap;align-self:center}
+.gantt .gc{height:20px;border-radius:4px;background:#22395a;min-width:14px}
+.gantt .gc.now{outline:2px solid var(--amber);outline-offset:1px}
+.gantt .gt{font-family:var(--mono);color:var(--dim);text-align:center;font-size:.7rem}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.appc{background:var(--shell-2);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:10px;display:grid;gap:6px}
+.appc .t{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.appc .acts{display:flex;gap:6px;flex-wrap:wrap}
+.appc .btn{padding:6px 10px;font-size:.85rem}
+.lamp{display:flex;gap:10px;align-items:center;font-weight:800;padding:10px 14px;border-radius:14px}
+.lamp .l{width:16px;height:16px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 12px currentColor}
+.lamp.ok{background:#173a2b;color:#5fe39a}
+.lamp.slow{background:#43201c;color:#ff8a7a}
+.log{font-family:var(--mono);font-size:.82rem;display:grid;gap:3px;max-height:200px;overflow:auto;color:var(--dim)}
+.log div:first-child{color:var(--text)}
+.fs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:980px){.fs{grid-template-columns:1fr}}
+.archiv{background:var(--floor);color:var(--ink);border-radius:20px;border:1px solid #9fb3c6;padding:14px;overflow-x:auto}
+.archiv h2{margin:0 0 8px;font-size:1rem;font-weight:900;color:var(--ink-dim)}
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree ul{padding-left:22px;border-left:2px dotted #9fb1c6;margin-left:14px}
+.tree li{margin:3px 0}
+.node{appearance:none;border:2px solid transparent;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:.98rem;padding:3px 10px 3px 6px;border-radius:10px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;text-align:left}
+.node:hover{background:#fff;border-color:#b9c9da}
+.node.sel{background:var(--info);color:#fff;border-color:transparent}
+.node .sz{font-size:.75rem;color:var(--ink-dim);font-weight:700}
+.node.sel .sz{color:#e3eeff}
+.sign{background:#0f1c30;border:2px solid var(--amber);border-radius:14px;padding:12px 14px;font-family:var(--mono);font-size:1.02rem;word-break:break-all;color:#fff}
+.sign .s{color:var(--amber);font-weight:700;padding:0 2px}
+.crumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumbs button{appearance:none;border:1px solid var(--line);background:var(--shell-3);color:var(--text);border-radius:8px;padding:3px 9px;font-family:var(--mono);font-size:.85rem;cursor:pointer}
+.crumbs .ar{color:var(--amber);font-weight:900}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.95rem}
+.kv span{color:var(--dim)}
+.quiz{border:2px solid var(--amber)}
+.fb{font-weight:900;min-height:1.4em}
+.fb.ok{color:#5fe39a}
+.fb.no{color:#ff8a7a}
+table.t{width:100%;border-collapse:collapse;font-size:.92rem}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+table.t td:first-child{font-family:var(--mono);font-weight:700}
+.pick{display:grid;gap:10px}
+.pick .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pick .k{width:5.5em;font-weight:900;color:var(--dim)}
+.verdict{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;font-weight:900;font-size:1.05rem}
+.verdict.ok{background:#173a2b;color:#5fe39a}
+.verdict.no{background:#43201c;color:#ff8a7a}
+.verdict details{flex:1}
+.verdict summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.verdict summary::-webkit-details-marker{display:none}
+.verdict summary::after{content:"warum? ▾";font-size:.78rem;border:1px solid currentColor;border-radius:999px;padding:2px 9px;flex:none}
+.verdict details[open] summary::after{content:"ausblenden ▴"}
+.verdict p{margin:6px 0 0;color:var(--text);font-weight:600;font-size:.95rem}
+.mxw{overflow-x:auto}
+.mx{border-collapse:collapse;font-size:.92rem;min-width:520px;width:100%}
+.mx th,.mx td{border:1px solid var(--line);padding:7px 8px;text-align:center}
+.mx th:first-child,.mx td:first-child{text-align:left}
+.mx thead th{background:var(--shell-3)}
+.mx td.hl{outline:3px solid var(--amber);outline-offset:-3px;background:#3a3016}
+.mx .rw{color:#5fe39a;font-weight:900} .mx .r{color:var(--dim);font-weight:800} .mx .no{color:#ff8a7a;font-weight:900}
+.mv{transition:transform .7s cubic-bezier(.45,.05,.3,1),opacity .4s}
+.belt-run{animation:belt 1s linear infinite}
+@keyframes belt{to{stroke-dashoffset:-24}}
+.glow{animation:glow 1.1s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+.flowline{animation:fl .9s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-28}}
+@media (prefers-reduced-motion:reduce){.mv{transition:none}.belt-run,.glow,.flowline{animation:none}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M21.5 12h-3M5.5 12h-3M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1M18.7 18.7l-2.1-2.1M7.4 7.4L5.3 5.3"/></svg>
+    </div>
+    <h1>Betriebssystem‑Werkbank <span id="modTitle">– Grundmodell</span></h1>
+    <button class="pillbtn" id="expAll" aria-pressed="false"><span class="ibadge">i</span><span id="expTxt">Erklärungen zeigen</span></button>
+  </header>
+
+  <div class="body">
+    <nav class="side" role="tablist" aria-label="Modul wählen">
+      <button class="nav" role="tab" id="t-grundmodell" data-tab="grundmodell" data-title="Grundmodell" aria-controls="tab-grundmodell"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".6"/></svg>Grundmodell</button>
+      <button class="nav" role="tab" id="t-prozesse" data-tab="prozesse" data-title="Prozessverwaltung (Scheduler)" aria-controls="tab-prozesse"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>Prozesse</button>
+      <button class="nav" role="tab" id="t-speicher" data-tab="speicher" data-title="Speicherverwaltung" aria-controls="tab-speicher"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6.5c0 1.7 3.6 3 8 3s8-1.3 8-3V5.5"/><path d="M4 12v6.5c0 1.7 3.6 3 8 3s8-1.3 8-3V12"/></svg>Arbeitsspeicher</button>
+      <button class="nav" role="tab" id="t-dateien" data-tab="dateien" data-title="Dateisystem" aria-controls="tab-dateien"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>Dateisystem</button>
+      <button class="nav" role="tab" id="t-rechte" data-tab="rechte" data-title="Benutzer &amp; Rechte" aria-controls="tab-rechte"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Benutzerrechte</button>
+    </nav>
+
+    <main class="main">
+      <section id="tab-grundmodell" class="tabpanel" role="tabpanel" aria-labelledby="t-grundmodell">
+        <div class="ctrl" role="group" aria-label="Situation wählen" id="lyScen"></div>
+        <div class="scene">
+          <svg id="ly" viewBox="0 -44 1000 644" role="img" aria-label="Fabrik mit drei Stockwerken: Anwendungen, Betriebssystem, Hardware. Ein Paket wandert zwischen den Stationen."></svg>
+          <details class="info exp"><summary><span id="lyInfoT">Datei speichern</span><span class="ibadge">i</span></summary><div class="tx"><p id="lyInfo"></p></div></details>
+        </div>
+        <div class="flow">
+          <div class="lab"><span class="play" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5l7 4.5-7 4.5z" fill="#fff"/></svg></span>Aktueller Ablauf</div>
+          <div class="steps" id="lySteps"></div>
+        </div>
+        <div class="ctrl">
+          <button class="btn go" id="lyPlay">▶ Abspielen</button>
+          <button class="btn" id="lyBack">◀ Zurück</button>
+          <button class="btn" id="lyNext">Weiter ▶</button>
+          <span class="mini" id="lyCount"></span>
+        </div>
+        <details class="card more exp"><summary>Die vier Abteilungen des Betriebssystems</summary>
+          <p><b>Prozessverwaltung</b> verteilt die Rechenzeit der CPU. <b>Speicherverwaltung</b> teilt den Arbeitsspeicher auf. <b>Dateisystem</b> ordnet Dateien und merkt sich, wo sie auf der SSD liegen. <b>Gerätetreiber</b> übersetzen zwischen Betriebssystem und Geräten.</p>
+          <p><b>Merke:</b> Programme greifen nie direkt auf die Hardware zu. Sie schicken einen Auftrag (Systemaufruf) an das Betriebssystem. Das Betriebssystem vermittelt und verteilt die Hardware gerecht.</p>
+        </details>
+      </section>
+
+      <section id="tab-prozesse" class="tabpanel" role="tabpanel" aria-labelledby="t-prozesse" hidden>
+        <div class="scene">
+          <svg id="ps" viewBox="0 0 1000 540" role="img" aria-label="Förderband mit Prozess-Paketen, Scheduler-Tor, CPU-Maschine und Fertig-Lager"></svg>
+          <details class="info exp"><summary><span id="psInfoT">Round-Robin-Verfahren</span><span class="ibadge">i</span></summary><div class="tx" id="psInfo"></div></details>
+        </div>
+        <div class="flow">
+          <div class="lab"><span class="play" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.5l7 4.5-7 4.5z" fill="#fff"/></svg></span>Dieser Takt</div>
+          <div class="steps" id="psSteps"></div>
+        </div>
+        <div class="ctrl">
+          <div class="seg" role="group" aria-label="Verfahren">
+            <button id="psRr" aria-pressed="true">Reihum (Round Robin)</button>
+            <button id="psFcfs" aria-pressed="false">Der Reihe nach</button>
+          </div>
+          <label class="mini" for="psQ" id="psQLab">Zeitscheibe</label>
+          <select id="psQ"><option value="1">1 Takt</option><option value="2" selected>2 Takte</option><option value="3">3 Takte</option></select>
+          <span class="sep"></span>
+          <button class="btn go" id="psPlay">▶ Abspielen</button>
+          <button class="btn" id="psStep">1 Takt weiter</button>
+          <button class="btn" id="psReset">Von vorn</button>
+        </div>
+        <div class="card">
+          <div class="loads" id="psLoads"></div>
+          <div class="gwrap"><div class="gantt" id="psGantt"></div></div>
+        </div>
+      </section>
+
+      <section id="tab-speicher" class="tabpanel" role="tabpanel" aria-labelledby="t-speicher" hidden>
+        <div class="scene">
+          <svg id="rm" viewBox="0 0 1000 520" role="img" aria-label="Regal Arbeitsspeicher mit 16 Fächern und Außenlager auf der SSD mit 8 Fächern"></svg>
+          <details class="info exp"><summary><span>Speicherverwaltung</span><span class="ibadge">i</span></summary><div class="tx">
+            <p>Jedes Programm braucht Platz im <b>Arbeitsspeicher (RAM)</b>. Ein Fach im Regal ist 512 MB groß.</p>
+            <p>Wird es zu voll, lagert das Betriebssystem das Programm, das <b>am längsten nicht benutzt</b> wurde, auf die SSD aus. Holt man es zurück, dauert das spürbar länger: Die SSD ist viel langsamer als der RAM.</p>
+          </div></details>
+        </div>
+        <div class="lamp ok" id="rmLamp"><span class="l"></span><span id="rmLampT"></span></div>
+        <div class="apps" id="rmApps"></div>
+        <div class="ctrl"><button class="btn" id="rmReset">Alle Programme beenden</button><span class="mini" id="rmLast"></span></div>
+        <details class="card more"><summary>Was ist passiert? (Protokoll)</summary><div class="log" id="rmLog" aria-live="polite"></div></details>
+      </section>
+
+      <section id="tab-dateien" class="tabpanel" role="tabpanel" aria-labelledby="t-dateien" hidden>
+        <div class="fs">
+          <div class="archiv"><h2>Archiv – Laufwerk C:</h2><ul class="tree" id="fsTree"></ul></div>
+          <div style="display:grid;gap:12px;align-content:start;min-width:0">
+            <div class="card">
+              <h2>Wegweiser (Pfad)</h2>
+              <div class="sign" id="fsPath"></div>
+              <div class="crumbs" id="fsCrumbs"></div>
+              <div class="kv" id="fsInfo"></div>
+            </div>
+            <div class="card quiz">
+              <h2>Pfad‑Detektiv</h2>
+              <div id="fsQ" style="font-weight:800"></div>
+              <div class="fb" id="fsFb"></div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="fsSkip">Nächste Aufgabe</button><span class="mini" id="fsScore"></span></div>
+            </div>
+            <div class="card">
+              <h2>Neuer Ordner</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap"><input type="text" id="fsNew" placeholder="Name" maxlength="24" aria-label="Name des neuen Ordners"><button class="btn" id="fsNewBtn">Im gewählten Ordner anlegen</button></div>
+              <span class="mini" id="fsNewMsg"></span>
+            </div>
+          </div>
+        </div>
+        <details class="card more exp"><summary>Pfade und Dateiendungen</summary>
+          <p>Ein Pfad beschreibt den Weg vom Laufwerk bis zur Datei, wie ein Wegweiser im Archiv. Unter Windows trennt der Rückstrich \ die Ordner, unter macOS und Linux der Schrägstrich /.</p>
+          <table class="t"><tr><th>Endung</th><th>Art</th><th>Wird geöffnet mit</th></tr>
+            <tr><td>.docx</td><td>Textdokument</td><td>Textverarbeitung</td></tr>
+            <tr><td>.txt</td><td>reiner Text</td><td>Editor</td></tr>
+            <tr><td>.jpg / .png</td><td>Bild</td><td>Fotos‑App</td></tr>
+            <tr><td>.mp3</td><td>Musik</td><td>Musik‑Player</td></tr>
+            <tr><td>.exe</td><td>Programm (Windows)</td><td>wird selbst gestartet</td></tr></table>
+        </details>
+      </section>
+
+      <section id="tab-rechte" class="tabpanel" role="tabpanel" aria-labelledby="t-rechte" hidden>
+        <div class="ctrl pick">
+          <div class="row"><span class="k">Wer?</span><div class="seg" id="pmU"></div></div>
+          <div class="row"><span class="k">Worauf?</span><div class="seg" id="pmR"></div></div>
+          <div class="row"><span class="k">Was?</span><div class="seg" id="pmA"></div></div>
+        </div>
+        <div class="scene">
+          <svg id="pm" viewBox="0 0 1000 360" role="img" aria-label="Kontrollpunkt des Betriebssystems mit Schranke zwischen Person und Datei"></svg>
+          <details class="info exp"><summary><span>Rechteprüfung</span><span class="ibadge">i</span></summary><div class="tx">
+            <p>Jeder meldet sich mit eigenem <b>Benutzerkonto</b> an. Bei jedem Zugriff prüft das Betriebssystem in seiner Rechtetabelle, ob die Person die Datei <b>lesen</b> oder <b>ändern</b> darf.</p>
+            <p>Nur der <b>Administrator</b> darf alles. Darum arbeitet man im Alltag nicht als Admin: Ein Virus könnte sonst das ganze System verändern.</p>
+          </div></details>
+        </div>
+        <div class="verdict ok" id="pmV"></div>
+        <div class="card"><h2>Rechtetabelle des Betriebssystems</h2>
+          <span class="mini"><span style="color:#5fe39a">L+Ä</span> = lesen und ändern · L = nur lesen · <span style="color:#ff8a7a">–</span> = kein Zugriff</span>
+          <div class="mxw"><table class="mx" id="pmT"></table></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ================= Gemeinsames ================= */
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+function S(tag,a,p){const e=document.createElementNS(NS,tag); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e;}
+function TX(p,x,y,s,a={}){const t=S('text',Object.assign({x,y},a),p); t.textContent=s; return t;}
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const t=amt<0?0:255,p=Math.abs(amt);r=Math.round(r+(t-r)*p);g=Math.round(g+(t-g)*p);b=Math.round(b+(t-b)*p);return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);}
+function box3d(p,x,y,w,h,d,col,opt={}){
+  const g=S('g',{},p), dy=d*0.62;
+  S('polygon',{points:`${x},${y} ${x+d},${y-dy} ${x+w+d},${y-dy} ${x+w},${y}`,fill:shade(col,.28),stroke:shade(col,-.35),'stroke-width':1},g);
+  S('polygon',{points:`${x+w},${y} ${x+w+d},${y-dy} ${x+w+d},${y+h-dy} ${x+w},${y+h}`,fill:shade(col,-.22),stroke:shade(col,-.35),'stroke-width':1},g);
+  const f=S('rect',{x,y,width:w,height:h,fill:col,stroke:shade(col,-.35),'stroke-width':1,rx:opt.rx||3},g);
+  return {g,front:f};
+}
+function cube(p,w,col){
+  const g=S('g',{},p), hw=w/2, q=w/4, h=w*.62;
+  S('polygon',{points:`0,${-h-2*q} ${hw},${-h-q} 0,${-h} ${-hw},${-h-q}`,fill:shade(col,.32)},g);
+  S('polygon',{points:`${-hw},${-h-q} 0,${-h} 0,0 ${-hw},${-q}`,fill:col},g);
+  S('polygon',{points:`0,${-h} ${hw},${-h-q} ${hw},${-q} 0,0`,fill:shade(col,-.25)},g);
+  S('path',{d:`M0 ${-h-2*q} L${hw} ${-h-q} L${hw} ${-q} L0 0 L${-hw} ${-q} L${-hw} ${-h-q} Z M0 ${-h} L0 0 M0 ${-h} L${hw} ${-h-q} M0 ${-h} L${-hw} ${-h-q}`,fill:'none',stroke:shade(col,-.45),'stroke-width':1.2,'stroke-linejoin':'round'},g);
+  return g;
+}
+function signboard(p,x,y,w,h,title,sub){
+  const g=S('g',{},p);
+  S('rect',{x,y,width:w,height:h,rx:10,fill:'#1b2f4d',stroke:'#4d74a8','stroke-width':2},g);
+  TX(g,x+w/2,y+(sub?h/2-2:h/2+6),title,{'text-anchor':'middle','font-size':17,'font-weight':900,fill:'#fff'});
+  if(sub) TX(g,x+w/2,y+h/2+16,sub,{'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:'#a8bdd6'});
+  return g;
+}
+function floorPattern(svg){
+  const defs=S('defs',{},svg);
+  const pat=S('pattern',{id:svg.id+'-grid',width:48,height:28,patternUnits:'userSpaceOnUse'},defs);
+  S('path',{d:'M0 14 L24 0 L48 14 L24 28 Z',fill:'none',stroke:'#c7d3dc','stroke-width':1},pat);
+  const m=S('marker',{id:svg.id+'-arr',viewBox:'0 0 10 10',refX:7,refY:5,markerWidth:14,markerHeight:14,markerUnits:'userSpaceOnUse',orient:'auto'},defs);
+  S('path',{d:'M0 0L10 5L0 10z',fill:'#ffb02e'},m);
+  S('rect',{x:0,y:0,width:2000,height:2000,fill:`url(#${svg.id}-grid)`},svg);
+  return defs;
+}
+function setPos(el,x,y){ el.style.transform=`translate(${x}px,${y}px)`; }
+function jumpTo(el,x,y){ el.style.transition='none'; setPos(el,x,y); el.getBoundingClientRect(); el.style.transition=''; }
+
+/* ================= Navigation + Erklärungen ================= */
+(function(){
+  const names=['grundmodell','prozesse','speicher','dateien','rechte'];
+  const tabs=[...document.querySelectorAll('.nav')];
+  function show(n){
+    if(!names.includes(n)) n='grundmodell';
+    tabs.forEach(t=>{const on=t.dataset.tab===n; t.setAttribute('aria-selected',on?'true':'false'); $('tab-'+t.dataset.tab).hidden=!on; if(on) $('modTitle').textContent='– '+t.dataset.title;});
+  }
+  tabs.forEach(t=>t.addEventListener('click',()=>{show(t.dataset.tab); try{history.replaceState(null,'','#'+t.dataset.tab);}catch(e){location.hash=t.dataset.tab;}}));
+  addEventListener('hashchange',()=>show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+  const btn=$('expAll');
+  function setExp(on){
+    document.querySelectorAll('details.exp').forEach(d=>d.open=on);
+    btn.setAttribute('aria-pressed',on?'true':'false'); $('expTxt').textContent=on?'Erklärungen ausblenden':'Erklärungen zeigen';
+    try{localStorage.setItem('osfExp',on?'1':'0');}catch(e){}
+  }
+  btn.addEventListener('click',()=>setExp(btn.getAttribute('aria-pressed')!=='true'));
+  let on=false; try{on=localStorage.getItem('osfExp')==='1';}catch(e){}
+  setExp(on);
+})();
+</script>
+
+<script>
+/* ================= Grundmodell ================= */
+(function(){
+  const svg=$('ly'); floorPattern(svg);
+  [[30,160],[212,170],[418,166]].forEach(([y,h])=>{
+    S('polygon',{points:`24,${y+h} 42,${y+h-14} 982,${y+h-14} 964,${y+h}`,fill:'#b8c7d3'},svg);
+    S('rect',{x:24,y:y+h,width:940,height:10,fill:'#9fb1c1'},svg);
+  });
+  const wires=S('g',{},svg);
+  S('line',{x1:30,y1:198,x2:970,y2:198,stroke:'#5b7390','stroke-width':2,'stroke-dasharray':'8 6'},svg);
+  TX(svg,966,192,'Schnittstelle: Systemaufrufe',{'text-anchor':'end','font-size':13,'font-weight':800,fill:'#4f6178'});
+  const R={}, B={};
+  function station(id,x,y,w,h,col,name,sub,dark){
+    const b=box3d(svg,x,y,w,h,16,col); R[id]={x,y,w,h}; B[id]={el:b.front,col};
+    const c=dark?'#2b1a00':'#ffffff';
+    TX(b.g,x+w/2,y+(sub?h/2-2:h/2+6),name,{'text-anchor':'middle','font-size':17,'font-weight':900,fill:c});
+    if(sub) TX(b.g,x+w/2,y+h/2+17,sub,{'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:c,opacity:.9});
+  }
+  signboard(svg,36,46,140,40,'Anwendungen');
+  signboard(svg,36,228,140,40,'Betriebssystem');
+  signboard(svg,36,434,140,40,'Hardware');
+  station('user',44,104,120,50,'#5b6f8a','Du','am Computer');
+  station('txt',210,70,220,78,'#22a35a','Textverarbeitung','schreibt Texte');
+  station('mus',460,70,220,78,'#f2a516','Musik‑Player','spielt Musik',true);
+  station('web',710,70,220,78,'#3478f6','Browser','zeigt Webseiten');
+  const MX=[210,400,590,780], MW=172;
+  station('proc',MX[0],270,MW,84,'#4c6a92','Prozess‑','verwaltung');
+  station('mem',MX[1],270,MW,84,'#4c6a92','Speicher‑','verwaltung');
+  station('fs',MX[2],270,MW,84,'#4c6a92','Datei‑','system');
+  station('drv',MX[3],270,MW,84,'#4c6a92','Geräte‑','treiber');
+  station('cpu',MX[0],476,MW,84,'#f59e0b','CPU','rechnet',true);
+  station('ram',MX[1],476,MW,84,'#14a39a','RAM','Arbeitsspeicher');
+  station('ssd',MX[2],476,MW,84,'#64748b','SSD','speichert dauerhaft');
+  station('dev',MX[3],476,MW,84,'#8b5cf6','Geräte','Tastatur, Bildschirm …');
+  ['proc','mem','fs','drv'].forEach((id,j)=>{const a=R[id],b=R[['cpu','ram','ssd','dev'][j]];
+    S('line',{x1:a.x+a.w/2,y1:a.y+a.h,x2:b.x+b.w/2,y2:b.y-10,stroke:'#93a6b8','stroke-width':4,'stroke-linecap':'round'},wires);});
+  const link=S('path',{d:'',fill:'none',stroke:'#ffb02e','stroke-width':7,'stroke-linejoin':'round','stroke-linecap':'round','marker-end':'url(#ly-arr)'},svg);
+  const flow=S('path',{d:'',fill:'none',stroke:'#fff','stroke-width':2.5,'stroke-dasharray':'4 10','stroke-linecap':'round',class:'flowline'},svg);
+  const pkg=S('g',{class:'mv'},svg); cube(pkg,40,'#ffb02e');
+  S('rect',{x:-46,y:-74,width:92,height:22,rx:11,fill:'#13223a'},pkg);
+  const pkgTx=TX(pkg,0,-58,'',{'text-anchor':'middle','font-size':12.5,'font-weight':900,fill:'#ffb02e'});
+  function route(a,b){
+    const A=R[a],Bb=R[b],ax=A.x+A.w/2,bx=Bb.x+Bb.w/2;
+    if(Bb.y>=A.y+A.h){const y1=A.y+A.h,y2=Bb.y-14,ym=(y1+y2)/2;return `M${ax} ${y1} V${ym} H${bx} V${y2}`;}
+    if(Bb.y+Bb.h<=A.y){const y1=A.y-12,y2=Bb.y+Bb.h+6,ym=(y1+y2)/2;return `M${ax} ${y1} V${ym} H${bx} V${y2}`;}
+    const yb=A.y+A.h,yd=yb+16;return `M${ax} ${yb} V${yd} H${bx} V${Bb.y+Bb.h+6}`;
+  }
+  const SC={
+    save:{n:'Datei speichern',pk:'brief.docx',steps:[
+      {hot:['user','txt'],l:['user','txt'],t:'Speichern klicken',x:'Du klickst in der Textverarbeitung auf „Speichern“.'},
+      {hot:['txt','fs'],l:['txt','fs'],t:'Systemaufruf',x:'Die Textverarbeitung darf nicht selbst auf die SSD schreiben. Sie schickt einen Auftrag an das Betriebssystem: „Speichere brief.docx im Ordner Dokumente.“'},
+      {hot:['fs'],t:'Platz suchen',x:'Das Dateisystem sucht freien Platz auf der SSD und merkt sich Name, Ordner und Speicherort.'},
+      {hot:['fs','drv'],l:['fs','drv'],t:'An den Treiber',x:'Das Dateisystem gibt den Auftrag an den Treiber der SSD weiter.'},
+      {hot:['drv','ssd'],l:['drv','ssd'],t:'SSD speichert',x:'Der Treiber übersetzt den Auftrag in Befehle, die genau diese SSD versteht. Die SSD speichert die Daten dauerhaft.'},
+      {hot:['fs','txt'],l:['ssd','txt'],t:'Rückmeldung',x:'Das Betriebssystem meldet der Textverarbeitung: „Gespeichert.“',pk:'gespeichert'},
+      {hot:['txt','user'],l:['txt','user'],t:'Fertig',x:'Du siehst, dass die Datei gespeichert ist. Das alles dauert nur Sekundenbruchteile.',pk:'gespeichert'}]},
+    music:{n:'Musik abspielen',pk:'lied.mp3',steps:[
+      {hot:['user','mus'],l:['user','mus'],t:'Play drücken',x:'Du drückst im Musik‑Player auf Play.'},
+      {hot:['mus','fs'],l:['mus','fs'],t:'Systemaufruf',x:'Der Player bittet das Betriebssystem: „Öffne lied.mp3.“'},
+      {hot:['fs','ssd'],l:['fs','ssd'],t:'Datei lesen',x:'Das Dateisystem weiß, wo lied.mp3 auf der SSD liegt, und lässt sie lesen.'},
+      {hot:['mem','ram'],l:['ssd','ram'],t:'In den RAM',x:'Die Speicherverwaltung gibt dem Player Platz im RAM. Die Musikdaten kommen dorthin.'},
+      {hot:['proc','cpu'],l:['ram','cpu'],t:'Rechnen',x:'Die Prozessverwaltung gibt dem Player immer wieder kurz die CPU. Die CPU rechnet die MP3‑Daten in Töne um.',pk:'Töne'},
+      {hot:['drv','dev'],l:['cpu','dev'],t:'Ton ausgeben',x:'Der Audio‑Treiber schickt die Töne an den Lautsprecher. Du hörst Musik.',pk:'Töne'}]},
+    start:{n:'Browser starten',pk:'browser.exe',steps:[
+      {hot:['user','web'],l:['user','web'],t:'Doppelklick',x:'Du doppelklickst auf das Browser‑Symbol.'},
+      {hot:['fs','ssd'],l:['web','ssd'],t:'Programm laden',x:'Das Dateisystem findet die Programmdatei browser.exe und liest sie von der SSD.'},
+      {hot:['mem','ram'],l:['ssd','ram'],t:'In den RAM',x:'Die Speicherverwaltung reserviert Platz im RAM und lädt das Programm dorthin.'},
+      {hot:['proc','cpu'],l:['ram','cpu'],t:'Prozess starten',x:'Die Prozessverwaltung macht aus dem Programm einen Prozess und gibt ihm Rechenzeit auf der CPU.'},
+      {hot:['drv','dev'],l:['cpu','dev'],t:'Fenster zeigen',x:'Der Grafiktreiber bringt das Browserfenster auf den Bildschirm.',pk:'Fenster'},
+      {hot:['web','user'],l:['dev','user'],t:'Fertig',x:'Du siehst das Browserfenster und kannst lossurfen.',pk:'Fenster'}]},
+    key:{n:'Taste drücken',pk:'Taste A',steps:[
+      {hot:['user','dev'],l:['user','dev'],t:'Taste A',x:'Du drückst auf der Tastatur die Taste A.'},
+      {hot:['dev','drv'],l:['dev','drv'],t:'Unterbrechung',x:'Die Tastatur meldet sich sofort beim Betriebssystem (Unterbrechung, englisch Interrupt). Der Treiber übersetzt den Tastencode in das Zeichen „A“.',pk:'„A“'},
+      {hot:['drv','proc'],l:['drv','proc'],t:'Wer ist vorne?',x:'Die Prozessverwaltung weiß, welches Programm gerade im Vordergrund ist: die Textverarbeitung.',pk:'„A“'},
+      {hot:['proc','txt'],l:['proc','txt'],t:'Weitergeben',x:'Das Betriebssystem gibt das Zeichen an die Textverarbeitung weiter.',pk:'„A“'},
+      {hot:['txt','user'],l:['txt','user'],t:'Buchstabe da',x:'Die Textverarbeitung zeigt den Buchstaben an. Das dauert nur Millisekunden.',pk:'„A“'}]},
+  };
+  let sc='save', i=0, timer=null;
+  for(const [k,s] of Object.entries(SC)){
+    const b=document.createElement('button'); b.className='btn'; b.dataset.k=k; b.textContent=s.n;
+    b.addEventListener('click',()=>{stop(); sc=k; i=0; draw(true);});
+    $('lyScen').appendChild(b);
+  }
+  function center(id){const r=R[id]; return [r.x+r.w/2+8, r.y-6];}
+  function draw(jump){
+    const s=SC[sc], st=s.steps[i];
+    for(const id in B){ const on=st.hot.includes(id); B[id].el.setAttribute('stroke',on?'#ffb02e':shade(B[id].col,-.35)); B[id].el.setAttribute('stroke-width',on?5:1); }
+    const d=st.l?route(st.l[0],st.l[1]):''; link.setAttribute('d',d); flow.setAttribute('d',d); link.style.display=flow.style.display=d?'':'none';
+    const [x,y]=center(st.l?st.l[1]:st.hot[0]);
+    if(jump) jumpTo(pkg,x,y); else setPos(pkg,x,y);
+    pkgTx.textContent=st.pk||s.pk;
+    $('lyInfoT').textContent=`${i+1} · ${st.t}`; $('lyInfo').textContent=st.x;
+    $('lyCount').textContent=`Schritt ${i+1} von ${s.steps.length}`;
+    $('lyBack').disabled=i===0; $('lyNext').disabled=i===s.steps.length-1;
+    document.querySelectorAll('#lyScen .btn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===sc?'true':'false'));
+    const box=$('lySteps'); box.innerHTML='';
+    s.steps.forEach((x2,k)=>{const b=document.createElement('button'); b.className='step'+(k===i?' on':k<i?' done':'');
+      b.innerHTML=`<span class="n">${k<i?'✓':k+1}</span><span>${x2.t}</span>`; b.addEventListener('click',()=>{stop(); i=k; draw();}); box.appendChild(b);});
+  }
+  function stop(){ if(timer){clearInterval(timer); timer=null;} $('lyPlay').textContent='▶ Abspielen'; }
+  $('lyNext').addEventListener('click',()=>{stop(); if(i<SC[sc].steps.length-1){i++; draw();}});
+  $('lyBack').addEventListener('click',()=>{stop(); if(i>0){i--; draw();}});
+  $('lyPlay').addEventListener('click',()=>{
+    if(timer){stop(); return;}
+    const n=SC[sc].steps.length; if(i>=n-1){i=0; draw(true);}
+    $('lyPlay').textContent='❚❚ Anhalten';
+    timer=setInterval(()=>{ if(i>=n-1){stop(); return;} i++; draw(); if(i>=n-1) stop(); },2200);
+  });
+  draw(true);
+})();
+</script>
+
+<script>
+/* ================= Prozesse (Scheduler) ================= */
+(function(){
+  const svg=$('ps'); floorPattern(svg);
+  const P=[{n:'Browser',c:'#3478f6',d:5},{n:'Musik',c:'#f2a516',d:2},{n:'Spiel',c:'#8b5cf6',d:6},{n:'Virenscan',c:'#22a35a',d:3}];
+  let rr=true, q=2, timer=null, left, queue, cpu, slice, hist, done, ev;
+  // Fertig-Lager
+  signboard(svg,70,22,200,40,'Fertig‑Lager');
+  S('polygon',{points:'60,150 80,136 520,136 500,150',fill:'#9fb1c1'},svg);
+  S('rect',{x:60,y:150,width:440,height:14,fill:'#7f93a6'},svg);
+  // Rückband
+  const back='M835 420 V478 Q835 498 815 498 H110 Q90 498 90 478 V376';
+  S('path',{d:back,fill:'none',stroke:'#3c4b5e','stroke-width':30,'stroke-linejoin':'round'},svg);
+  S('path',{d:back,fill:'none',stroke:'#5b6c80','stroke-width':30,'stroke-dasharray':'3 21',class:'belt-run'},svg);
+  // Band Warteschlange
+  S('rect',{x:70,y:344,width:600,height:28,rx:14,fill:'#3c4b5e'},svg);
+  S('line',{x1:84,y1:358,x2:656,y2:358,stroke:'#5b6c80','stroke-width':28,'stroke-dasharray':'3 21',class:'belt-run'},svg);
+  [150,300,450,600].forEach(x=>S('path',{d:`M${x} 352 l8 6 l-8 6`,fill:'none',stroke:'#ffb02e','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round'},svg));
+  signboard(svg,170,196,260,48,'Warteschlange','bereit, wartet auf die CPU');
+  // Scheduler-Tor
+  box3d(svg,560,246,22,122,10,'#8a9bb0');
+  box3d(svg,652,246,22,122,10,'#8a9bb0');
+  box3d(svg,548,214,138,40,14,'#2c4468');
+  TX(svg,617,240,'Scheduler',{'text-anchor':'middle','font-size':17,'font-weight':900,fill:'#fff'});
+  TX(svg,690,204,'wählt den nächsten Prozess',{'text-anchor':'end','font-size':12,'font-weight':800,fill:'#4f6178'});
+  // CPU-Maschine
+  box3d(svg,708,176,250,232,28,'#f59e0b');
+  TX(svg,833,210,'CPU',{'text-anchor':'middle','font-size':28,'font-weight':900,fill:'#2b1a00'});
+  TX(svg,833,232,'führt den Prozess aus',{'text-anchor':'middle','font-size':12.5,'font-weight':800,fill:'#2b1a00'});
+  S('rect',{x:732,y:244,width:202,height:112,rx:12,fill:'#16263d',stroke:'#7a4b05','stroke-width':3},svg);
+  const lamp=S('circle',{cx:950,cy:150,r:9,fill:'#2fbf71',class:'glow'},svg);
+  S('rect',{x:946,y:158,width:8,height:16,fill:'#6b7280'},svg);
+  const sliceG=S('g',{},svg);
+  const sliceLab=TX(svg,833,398,'',{'text-anchor':'middle','font-size':12.5,'font-weight':900,fill:'#2b1a00'});
+  const taktTx=TX(svg,968,530,'',{'text-anchor':'end','font-size':15,'font-weight':900,fill:'#1d2d44'});
+  const backNote=S('g',{opacity:0,class:'mv'},svg);
+  S('rect',{x:300,y:432,width:400,height:40,rx:10,fill:'#1b2f4d',stroke:'#4d74a8','stroke-width':2},backNote);
+  TX(backNote,500,458,'Zeitscheibe vorbei → hinten anstellen',{'text-anchor':'middle','font-size':15,'font-weight':900,fill:'#fff'});
+  const doneNote=S('g',{opacity:0,class:'mv'},svg);
+  S('rect',{x:548,y:120,width:250,height:36,rx:10,fill:'#173a2b',stroke:'#2fbf71','stroke-width':2},doneNote);
+  const doneTx=TX(doneNote,673,144,'',{'text-anchor':'middle','font-size':14,'font-weight':900,fill:'#5fe39a'});
+  const pk=P.map(p=>{
+    const g=S('g',{class:'mv'},svg); cube(g,62,p.c);
+    S('rect',{x:-56,y:8,width:112,height:24,rx:12,fill:'#13223a'},g);
+    return {g,t:TX(g,0,25,'',{'text-anchor':'middle','font-size':12,'font-weight':900,fill:'#fff'})};
+  });
+  const slotQ=i=>[522-i*120,346], slotCPU=[833,334], slotDone=i=>[120+i*104,142], wayA=[835,488], wayB=[100,488];
+  const timers=[];
+  function place(k,x,y,instant){ if(instant) jumpTo(pk[k].g,x,y); else setPos(pk[k].g,x,y); }
+  function reset(){ stop(); timers.splice(0).forEach(clearTimeout); left=P.map(p=>p.d); queue=P.map((_,k)=>k); cpu=-1; slice=0; hist=[]; done=[]; ev={}; render(true); }
+  function tick(){
+    if(done.length===P.length) return;
+    timers.splice(0).forEach(clearTimeout);
+    ev={};
+    if(cpu<0 && queue.length){ cpu=queue.shift(); slice=0; ev.pick=cpu; }
+    const k=cpu; left[k]--; slice++; hist.push(k); ev.run=k; ev.slice=slice;
+    if(left[k]===0){ done.push(k); cpu=-1; ev.finish=k; }
+    else if(rr && slice>=q){ queue.push(k); cpu=-1; ev.preempt=k; }
+    render(false);
+  }
+  function render(instant){
+    queue.forEach((k,i)=>{
+      const [x,y]=slotQ(i);
+      if(!instant && ev.preempt===k && !reduced()){ place(k,...wayA); timers.push(setTimeout(()=>place(k,...wayB),480)); timers.push(setTimeout(()=>place(k,x,y),960)); }
+      else place(k,x,y,instant);
+    });
+    if(cpu>=0) place(cpu,...slotCPU,instant);
+    done.forEach((k,i)=>place(k,...slotDone(i),instant));
+    P.forEach((p,k)=>{ pk[k].t.textContent = left[k]===0 ? `${p.n} · fertig` : `${p.n} · noch ${left[k]}`; });
+    sliceG.innerHTML='';
+    const used = ev.run!==undefined ? ev.slice : 0;
+    if(rr){ for(let s=0;s<q;s++) S('rect',{x:833-q*26+s*52,y:368,width:46,height:12,rx:4,fill:s<used?'#13223a':'#c77d05'},sliceG);
+      sliceLab.textContent=`Zeitscheibe: ${used} von ${q} ${q===1?'Takt':'Takten'} benutzt`; }
+    else sliceLab.textContent='rechnet, bis der Prozess fertig ist';
+    lamp.setAttribute('fill', cpu>=0 || ev.run!==undefined ? '#2fbf71' : '#9ca3af');
+    const total=P.reduce((a,p)=>a+p.d,0);
+    taktTx.textContent=`Takt ${hist.length} von ${total}`;
+    backNote.setAttribute('opacity', ev.preempt!==undefined?1:0);
+    if(ev.finish!==undefined){ doneTx.textContent=`${P[ev.finish].n} ist fertig → Lager`; doneNote.setAttribute('opacity',1);} else doneNote.setAttribute('opacity',0);
+    const steps=[['Auswählen','pick'],['1 Takt rechnen','run'],[rr?'Zeitscheibe vorbei → hinten anstellen':'kein Unterbrechen','preempt'],['Fertig → ins Lager','finish']];
+    $('psSteps').innerHTML=steps.map(([t,key],i)=>`<div class="step${ev[key]!==undefined?' on':''}${!rr&&key==='preempt'?' off':''}"><span class="n">${i+1}</span><span>${t}</span></div>`).join('');
+    let title, body;
+    if(hist.length===0){ title=rr?'Round‑Robin‑Verfahren':'Der Reihe nach';
+      body = rr ? `<p>Jeder Prozess bekommt der Reihe nach eine kurze <b>Zeitscheibe</b> von ${q} ${q===1?'Takt':'Takten'}. Ist er dann nicht fertig, wird er unterbrochen und stellt sich hinten an.</p><p>Ein Takt ist hier eine Lerneinheit, keine echte Sekunde. In Wirklichkeit wechselt die CPU tausende Male pro Sekunde.</p>`
+                : `<p>Jeder Prozess rechnet, bis er <b>ganz fertig</b> ist. Erst dann kommt der nächste dran. Wer hinten steht, muss lange warten.</p>`; }
+    else if(done.length===P.length){
+      const first=P.map((_,k)=>hist.indexOf(k)), mx=Math.max(...first), who=P[first.indexOf(mx)].n;
+      title='Alle Prozesse sind fertig';
+      body = rr ? `<p>Insgesamt ${hist.length} Takte. Jeder Prozess war spätestens nach <b>${mx} Takten</b> zum ersten Mal dran. Darum wirkt der Computer flüssig: <b>Multitasking</b>.</p><p>Vergleiche mit „Der Reihe nach“.</p>`
+                : `<p>Insgesamt ${hist.length} Takte, gleich viele wie bei Round Robin. Aber ${who} musste <b>${mx} Takte</b> warten, bis es überhaupt dran war. Am Computer würde ${who} hängen.</p>`;
+    } else {
+      const k=ev.run; title=`Takt ${hist.length}: ${P[k].n} rechnet`;
+      const parts=[];
+      if(ev.pick!==undefined) parts.push(`Der Scheduler nimmt <b>${P[k].n}</b> vorne aus der Warteschlange und gibt ihm die CPU.`);
+      parts.push(`Die CPU rechnet einen Takt. ${P[k].n} braucht danach noch ${left[k]} ${left[k]===1?'Takt':'Takte'}.`);
+      if(ev.finish!==undefined) parts.push(`${P[k].n} ist fertig und kommt ins Fertig‑Lager.`);
+      if(ev.preempt!==undefined) parts.push(`Die Zeitscheibe ist vorbei. ${P[k].n} wird unterbrochen und fährt über das Rückband ans <b>Ende</b> der Warteschlange.`);
+      body=parts.map(x=>`<p>${x}</p>`).join('');
+    }
+    $('psInfoT').textContent=title; $('psInfo').innerHTML=body;
+    const g=$('psGantt');
+    g.style.gridTemplateColumns=`auto repeat(${total},minmax(14px,1fr))`;
+    let h='';
+    P.forEach((p,k)=>{ h+=`<span class="gl" style="color:${shade(p.c,.35)}">${p.n}</span>`; for(let u=0;u<total;u++){ const on=hist[u]===k; h+=`<span class="gc${on&&u===hist.length-1?' now':''}" style="${on?`background:${p.c}`:''}"></span>`; } });
+    h+='<span class="gt">Takt</span>'; for(let u=0;u<total;u++) h+=`<span class="gt">${(u+1)%5===0||u===0?u+1:''}</span>`;
+    g.innerHTML=h;
+    $('psStep').disabled = done.length===P.length;
+  }
+  function stop(){ if(timer){clearInterval(timer); timer=null;} $('psPlay').textContent='▶ Abspielen'; }
+  function setRR(v){ rr=v; $('psRr').setAttribute('aria-pressed',v?'true':'false'); $('psFcfs').setAttribute('aria-pressed',v?'false':'true'); $('psQ').hidden=$('psQLab').hidden=!v; reset(); }
+  $('psRr').addEventListener('click',()=>setRR(true));
+  $('psFcfs').addEventListener('click',()=>setRR(false));
+  $('psQ').addEventListener('change',e=>{q=+e.target.value; reset();});
+  $('psStep').addEventListener('click',()=>{stop(); tick();});
+  $('psReset').addEventListener('click',reset);
+  $('psPlay').addEventListener('click',()=>{
+    if(timer){stop(); return;}
+    if(done.length===P.length) reset();
+    $('psPlay').textContent='❚❚ Anhalten';
+    tick();
+    timer=setInterval(()=>{ if(done.length===P.length){stop(); return;} tick(); if(done.length===P.length) stop(); }, reduced()?600:1500);
+  });
+  $('psLoads').innerHTML='<span class="mini">Rechenzeit in Takten:</span>'+P.map((p,k)=>`<label><span class="dot" style="background:${p.c}"></span>${p.n}<input type="number" min="1" max="9" value="${p.d}" id="psD${k}"></label>`).join('');
+  P.forEach((p,k)=>$('psD'+k).addEventListener('change',e=>{const v=parseInt(e.target.value,10); if(isNaN(v)) return; p.d=Math.max(1,Math.min(9,v)); e.target.value=p.d; reset();}));
+  reset();
+})();
+</script>
+
+<script>
+/* ================= Arbeitsspeicher ================= */
+(function(){
+  const svg=$('rm'); floorPattern(svg);
+  const RAM=16, SWAP=8;
+  const OS={n:'Betriebssystem',s:'BS',size:3,c:'#7b8da5'};
+  const APPS=[{n:'Browser',s:'Web',size:4,c:'#3478f6'},{n:'Spiel',s:'Spiel',size:6,c:'#8b5cf6'},{n:'Textverarbeitung',s:'Text',size:2,c:'#22a35a'},{n:'Musik‑Player',s:'Musik',size:1,c:'#f2a516'},{n:'Videoschnitt',s:'Video',size:5,c:'#e0567a'}];
+  signboard(svg,320,10,360,44,'Arbeitsspeicher (RAM) · 8 GB');
+  const SX=i=>92+(i%8)*104, SYr=r=>r===0?126:214, SY2=446;
+  const shelf=y=>{ S('polygon',{points:`70,${y} 86,${y-10} 930,${y-10} 914,${y}`,fill:'#a6b6c4'},svg); S('rect',{x:70,y,width:844,height:10,fill:'#8396a8'},svg); };
+  [70,914].forEach(x=>S('rect',{x,y:62,width:8,height:162,fill:'#6f8396'},svg));
+  shelf(SYr(0)); shelf(SYr(1));
+  const slotOutline=(x,y)=>S('rect',{x:x-2,y:y-58,width:92,height:56,rx:6,fill:'none',stroke:'#aebccb','stroke-width':1.5,'stroke-dasharray':'5 4'},svg);
+  for(let i=0;i<RAM;i++) slotOutline(SX(i),SYr(i<8?0:1));
+  TX(svg,420,280,'↓ auslagern',{'text-anchor':'middle','font-size':16,'font-weight':900,fill:'#4f6178'});
+  TX(svg,580,280,'↑ zurückholen',{'text-anchor':'middle','font-size':16,'font-weight':900,fill:'#4f6178'});
+  S('rect',{x:60,y:298,width:880,height:192,rx:18,fill:'#cfd9e1',stroke:'#7f93a6','stroke-width':2,'stroke-dasharray':'10 7'},svg);
+  signboard(svg,280,308,440,40,'Außenlager: Auslagerung auf der SSD · 4 GB');
+  shelf(SY2);
+  for(let i=0;i<SWAP;i++) slotOutline(SX(i),SY2);
+  TX(svg,940,512,'1 Fach = 512 MB',{'text-anchor':'end','font-size':13,'font-weight':800,fill:'#4f6178'});
+  const layer=S('g',{},svg);
+  let ram,swap,clock,log,slowFlag=false;
+  const crates=new Map();
+  function mkCrate(owner){
+    const a=owner==='OS'?OS:APPS[owner];
+    const g=S('g',{class:'mv'},layer);
+    box3d(g,0,-50,82,50,10,a.c,{rx:4});
+    TX(g,41,-19,a.s,{'text-anchor':'middle','font-size':15,'font-weight':900,fill:a.c==='#f2a516'?'#2b1a00':'#fff'});
+    return g;
+  }
+  function add(s){ log.unshift(s); if(log.length>40) log.pop(); }
+  const free=a=>a.filter(x=>x===null).length;
+  function put(arr,o){ let c=0; for(let k=0;k<arr.length&&c<APPS[o].size;k++) if(arr[k]===null){arr[k]={o,n:c};c++;} }
+  function take(arr,o){ for(let k=0;k<arr.length;k++) if(arr[k]&&arr[k].o===o) arr[k]=null; }
+  function init(){
+    ram=Array(RAM).fill(null); swap=Array(SWAP).fill(null); clock=0; log=[];
+    crates.forEach(g=>g.remove()); crates.clear();
+    for(let k=0;k<OS.size;k++) ram[k]={o:'OS',n:k};
+    APPS.forEach(a=>{a.st='aus';a.last=0;});
+    add('Das Betriebssystem selbst belegt 3 Fächer (1,5 GB). Diese bleiben immer im RAM.');
+  }
+  function makeRoom(need,except){
+    while(free(ram)<need){
+      const c=APPS.map((a,i)=>({a,i})).filter(o=>o.a.st==='ram'&&o.i!==except).sort((x,y)=>x.a.last-y.a.last);
+      if(!c.length) return false;
+      const {a,i}=c[0];
+      if(free(swap)<a.size){ add(`Kein Platz mehr – auch das Außenlager ist voll. ${APPS[except].n} kann nicht in den RAM.`); return false; }
+      take(ram,i); put(swap,i); a.st='ssd';
+      add(`RAM zu voll: ${a.n} wurde am längsten nicht benutzt und kommt ins Außenlager (SSD).`);
+    }
+    return true;
+  }
+  const act={
+    start(i){ const a=APPS[i]; if(!makeRoom(a.size,i)){render();return;} put(ram,i); a.st='ram'; a.last=++clock; add(`${a.n} startet und bekommt ${a.size} ${a.size===1?'Fach':'Fächer'} im RAM.`); render(); },
+    use(i){ const a=APPS[i];
+      if(a.st==='ram'){ a.last=++clock; add(`Du arbeitest mit ${a.n}. Es liegt im RAM – das geht sofort.`); render(); return; }
+      take(swap,i);
+      if(!makeRoom(a.size,i)){ put(swap,i); render(); return; }
+      put(ram,i); a.st='ram'; a.last=++clock; slowFlag=true;
+      add(`${a.n} wird aus dem Außenlager zurückgeholt. Das dauert spürbar länger.`); render(); },
+    stop(i){ const a=APPS[i]; take(ram,i); take(swap,i); a.st='aus'; add(`${a.n} wird beendet. Seine Fächer sind wieder frei.`); render(); },
+  };
+  function render(){
+    const seen=new Set();
+    const placeAll=(arr,where)=>arr.forEach((cell,k)=>{ if(!cell) return;
+      const key=cell.o+'#'+cell.n; seen.add(key);
+      const x=SX(k), y=where==='ram'?SYr(k<8?0:1):SY2;
+      let g=crates.get(key);
+      if(!g){ g=mkCrate(cell.o); crates.set(key,g); g.style.opacity=0; jumpTo(g,1010,y); }
+      g.style.opacity=1; setPos(g,x,y);
+    });
+    placeAll(ram,'ram'); placeAll(swap,'ssd');
+    crates.forEach((g,key)=>{ if(!seen.has(key)){ g.style.opacity=0; setTimeout(()=>g.remove(),450); crates.delete(key);} });
+    const anySwap=APPS.some(a=>a.st==='ssd');
+    $('rmLamp').className='lamp '+(slowFlag||anySwap?'slow':'ok');
+    $('rmLampT').textContent = slowFlag ? 'Bitte warten … Daten kommen aus dem langsamen Außenlager (SSD).'
+      : anySwap ? `Es wird ausgelagert · RAM ${RAM-free(ram)}/${RAM} Fächer · Außenlager ${SWAP-free(swap)}/${SWAP}`
+      : `Alles passt in den RAM · ${RAM-free(ram)} von ${RAM} Fächern belegt (${(free(ram)/2).toLocaleString('de-AT')} GB frei)`;
+    slowFlag=false;
+    $('rmLast').textContent=log[0]||'';
+    $('rmLog').innerHTML=log.map(s=>`<div>${s}</div>`).join('');
+    const box=$('rmApps'); box.innerHTML='';
+    APPS.forEach((a,i)=>{
+      const d=document.createElement('div'); d.className='appc'; d.style.setProperty('--c',a.c);
+      const where=a.st==='ram'?'im RAM':a.st==='ssd'?'im Außenlager (SSD)':'nicht gestartet';
+      d.innerHTML=`<div class="t"><b>${a.n}</b><span class="mini">${(a.size*0.5).toLocaleString('de-AT')} GB · ${a.size} ${a.size===1?'Fach':'Fächer'}</span></div><span class="mini">${where}</span>
+        <div class="acts">${a.st==='aus'?`<button class="btn go" data-a="start">Starten</button>`:`<button class="btn" data-a="use">${a.st==='ssd'?'Zurückholen':'Benutzen'}</button><button class="btn" data-a="stop">Beenden</button>`}</div>`;
+      d.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>act[b.dataset.a](i)));
+      box.appendChild(d);
+    });
+  }
+  $('rmReset').addEventListener('click',()=>{init(); render();});
+  init(); render(); act.start(2); act.start(3);
+})();
+</script>
+
+<script>
+/* ================= Dateisystem ================= */
+(function(){
+  const F=(n,kids)=>({n,t:'d',kids,open:true}), D=(n,size)=>({n,t:'f',size});
+  const root=F('C:',[
+    F('Benutzer',[
+      F('anna',[F('Dokumente',[D('Referat.docx','24 KB'),D('Notizen.txt','2 KB')]),F('Bilder',[D('Urlaub.jpg','3,2 MB'),D('Klassenfoto.png','1,8 MB')]),F('Musik',[D('Lieblingslied.mp3','4,5 MB')])]),
+      F('ben',[F('Dokumente',[D('Hausübung.docx','31 KB')])]),
+    ]),
+    F('Programme',[F('Browser',[D('browser.exe','120 MB')]),F('Musik‑Player',[D('player.exe','45 MB')])]),
+    F('Windows',[D('explorer.exe','5 MB')]),
+  ]);
+  (function setP(n,p){n.p=p;(n.kids||[]).forEach(k=>setP(k,n));})(root,null);
+  let sel=root;
+  const chain=n=>{const a=[];for(let x=n;x;x=x.p)a.unshift(x);return a;};
+  const pathStr=n=>{const a=chain(n).map(x=>x.n);return a.length===1?'C:\\':a.join('\\');};
+  const EXT={docx:'Textdokument',txt:'Textdatei',jpg:'Bild',png:'Bild',mp3:'Musik',exe:'Programm'};
+  const ext=n=>n.n.includes('.')?n.n.split('.').pop().toLowerCase():'';
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function icon(n){
+    if(n===root) return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="17" cy="12" r="1.2" fill="currentColor"/></svg>';
+    if(n.t==='d') return `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" fill="#f2b84b" stroke="#9a6a14" stroke-width="1.2"/></svg>`;
+    const c={docx:'#3478f6',txt:'#64748b',jpg:'#e0567a',png:'#e0567a',mp3:'#f2a516',exe:'#22a35a'}[ext(n)]||'#64748b';
+    return `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l4.5 4.5v14.5H6z" fill="#fff" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 2.5V7h4.5" fill="none" stroke="${c}" stroke-width="1.8"/><rect x="8" y="12" width="8" height="5" rx="1" fill="${c}"/></svg>`;
+  }
+  function tree(){
+    const ul=$('fsTree'); ul.innerHTML='';
+    const li=(n,par)=>{
+      const l=document.createElement('li'); const b=document.createElement('button'); b.className='node'+(n===sel?' sel':'');
+      b.innerHTML=`${icon(n)}<span>${esc(n.n)}${n===root?' (Laufwerk)':''}</span>${n.t==='f'?`<span class="sz">${n.size}</span>`:''}`;
+      if(n.t==='d') b.setAttribute('aria-expanded',n.open?'true':'false');
+      b.addEventListener('click',()=>{ if(n.t==='d'&&sel===n) n.open=!n.open; else if(n.t==='d') n.open=true; sel=n; all(); check(n); });
+      l.appendChild(b);
+      if(n.t==='d'&&n.open&&n.kids.length){ const s=document.createElement('ul'); n.kids.forEach(k=>li(k,s)); l.appendChild(s); }
+      par.appendChild(l);
+    };
+    li(root,ul);
+  }
+  function info(){
+    const c=chain(sel);
+    $('fsPath').innerHTML = c.length===1 ? 'C:<span class="s">\\</span>' : c.map(x=>esc(x.n)).join('<span class="s">\\</span>');
+    const cr=$('fsCrumbs'); cr.innerHTML='';
+    c.forEach((n,i)=>{ if(i){const a=document.createElement('span'); a.className='ar'; a.textContent='›'; cr.appendChild(a);} const b=document.createElement('button'); b.textContent=n.n; b.addEventListener('click',()=>{sel=n; all();}); cr.appendChild(b); });
+    let rows;
+    if(sel.t==='d'){ const nf=sel.kids.filter(k=>k.t==='f').length, nd=sel.kids.length-nf;
+      rows=[['Art',sel===root?'Laufwerk':'Ordner'],['Inhalt',`${nd} Ordner, ${nf} ${nf===1?'Datei':'Dateien'}`],['Ebene',c.length===1?'ganz oben (Wurzel)':`${c.length-1}. Ebene unter C:`]]; }
+    else { const e=ext(sel); rows=[['Art',`Datei · ${EXT[e]||'unbekannt'}`],['Endung','.'+e],['Größe',sel.size],['Liegt in',sel.p.n]]; }
+    $('fsInfo').innerHTML=rows.map(([k,v])=>`<span>${k}</span><b>${esc(v)}</b>`).join('');
+  }
+  function all(){tree();info();}
+  $('fsNewBtn').addEventListener('click',()=>{
+    const name=$('fsNew').value.trim().replace(/[\\/:*?"<>|]/g,''), m=$('fsNewMsg');
+    if(sel.t!=='d'){m.textContent='Wähle zuerst einen Ordner aus.';return;}
+    if(!name){m.textContent='Gib einen Namen ein. Nicht erlaubt: \\ / : * ? " < > |';return;}
+    if(sel.kids.some(k=>k.n.toLowerCase()===name.toLowerCase())){m.textContent=`In ${sel.n} gibt es „${name}“ schon.`;return;}
+    const n=F(name,[]); n.p=sel; sel.kids.unshift(n); sel.open=true; sel=n; $('fsNew').value=''; m.textContent='Angelegt: '+pathStr(n); all();
+  });
+  const find=p=>{let n=root;for(const part of p.split('\\').slice(1)) n=n.kids.find(k=>k.n===part);return n;};
+  const T=[
+    ['Klicke auf die Datei C:\\Benutzer\\anna\\Bilder\\Urlaub.jpg','C:\\Benutzer\\anna\\Bilder\\Urlaub.jpg'],
+    ['Wo liegt Annas Referat? Klicke die Datei an und lies den Pfad ab.','C:\\Benutzer\\anna\\Dokumente\\Referat.docx'],
+    ['Finde die Programmdatei des Browsers.','C:\\Programme\\Browser\\browser.exe'],
+    ['Klicke auf den Ordner, in dem Lieblingslied.mp3 liegt.','C:\\Benutzer\\anna\\Musik'],
+    ['Auch Ben hat einen Ordner „Dokumente“. Finde Bens Hausübung.','C:\\Benutzer\\ben\\Dokumente\\Hausübung.docx'],
+    ['Klicke auf den Ordner eine Ebene über „Bilder“.','C:\\Benutzer\\anna'],
+  ];
+  let ti=0,score=0,solved=false;
+  function task(){solved=false;$('fsQ').textContent=`Aufgabe ${ti+1}/${T.length}: ${T[ti][0]}`;$('fsFb').textContent='';$('fsFb').className='fb';$('fsScore').textContent=`${score} gelöst`;$('fsSkip').textContent=ti===T.length-1?'Von vorn':'Nächste Aufgabe';}
+  function check(n){ if(solved) return; if(n===find(T[ti][1])){solved=true;score++;$('fsFb').textContent='Richtig! '+pathStr(n);$('fsFb').className='fb ok';$('fsScore').textContent=`${score} gelöst`;} else {$('fsFb').textContent='Noch nicht. Du bist bei '+pathStr(n);$('fsFb').className='fb no';} }
+  $('fsSkip').addEventListener('click',()=>{if(ti===T.length-1){ti=0;score=0;}else ti++;task();});
+  all(); task();
+})();
+</script>
+
+<script>
+/* ================= Benutzer & Rechte ================= */
+(function(){
+  const U=[{k:'anna',n:'Anna',r:'Schülerin',c:'#3478f6'},{k:'ben',n:'Ben',r:'Schüler',c:'#22a35a'},{k:'berger',n:'Frau Berger',r:'Lehrerin',c:'#8b5cf6'},{k:'admin',n:'Admin',r:'Administrator',c:'#e0567a'}];
+  const R=[{k:'ref',n:'Referat.docx',d:'gehört Anna'},{k:'noten',n:'Noten.xlsx',d:'gehört Frau Berger'},{k:'aufg',n:'Ordner „Aufgaben“',d:'für die ganze Klasse'},{k:'sys',n:'Systemeinstellungen',d:'für den ganzen PC'}];
+  const P={ref:{anna:'W',ben:'',berger:'R',admin:'W'},noten:{anna:'',ben:'',berger:'W',admin:'W'},aufg:{anna:'R',ben:'R',berger:'W',admin:'W'},sys:{anna:'R',ben:'R',berger:'R',admin:'W'}};
+  const WHY={'ref.anna':'Anna ist die Besitzerin der Datei.','ref.ben':'Das Referat gehört Anna. Andere Schüler haben keinen Zugriff.','ref.berger':'Anna hat ihrer Lehrerin das Leserecht gegeben, damit sie das Referat beurteilen kann.','ref.admin':'Der Administrator darf alles.',
+    'noten.anna':'Die Noten gehören Frau Berger. Schüler dürfen sie weder lesen noch ändern.','noten.ben':'Die Noten gehören Frau Berger. Schüler dürfen sie weder lesen noch ändern.','noten.berger':'Frau Berger ist die Besitzerin der Datei.','noten.admin':'Der Administrator darf alles.',
+    'aufg.anna':'Alle in der Klasse dürfen die Aufgaben lesen. Ändern darf sie nur die Lehrerin.','aufg.ben':'Alle in der Klasse dürfen die Aufgaben lesen. Ändern darf sie nur die Lehrerin.','aufg.berger':'Frau Berger stellt die Aufgaben bereit und darf sie ändern.','aufg.admin':'Der Administrator darf alles.',
+    'sys.anna':'Ansehen darf jeder. Ändern darf nur der Administrator, damit niemand den Computer für alle kaputt macht.','sys.ben':'Ansehen darf jeder. Ändern darf nur der Administrator, damit niemand den Computer für alle kaputt macht.','sys.berger':'Auch Lehrkräfte dürfen Systemeinstellungen nur ansehen.','sys.admin':'Der Administrator ist für den Computer verantwortlich.'};
+  let u='anna',r='ref',a='W',whyOpen=false;
+  const svg=$('pm'); floorPattern(svg);
+  S('rect',{x:30,y:236,width:940,height:44,rx:10,fill:'#9aa8b6'},svg);
+  S('line',{x1:40,y1:258,x2:960,y2:258,stroke:'#f4f7fa','stroke-width':3,'stroke-dasharray':'22 16'},svg);
+  const head=S('circle',{cx:120,cy:150,r:24,fill:'#3478f6',stroke:'#13223a','stroke-width':2},svg);
+  const body=S('path',{d:'M76 236 Q76 180 120 180 Q164 180 164 236 Z',fill:'#3478f6',stroke:'#13223a','stroke-width':2},svg);
+  const uName=TX(svg,120,310,'',{'text-anchor':'middle','font-size':18,'font-weight':900,fill:'#1d2d44'});
+  const uRole=TX(svg,120,330,'',{'text-anchor':'middle','font-size':13,'font-weight':800,fill:'#4f6178'});
+  box3d(svg,380,120,170,116,22,'#4c6a92');
+  S('rect',{x:398,y:140,width:134,height:52,rx:6,fill:'#cfe3ff',stroke:'#2c4468','stroke-width':2},svg);
+  TX(svg,465,162,'Betriebssystem',{'text-anchor':'middle','font-size':14,'font-weight':900,fill:'#13223a'});
+  TX(svg,465,182,'prüft die Rechte',{'text-anchor':'middle','font-size':12.5,'font-weight':800,fill:'#13223a'});
+  TX(svg,465,222,'Kontrollpunkt',{'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#fff'});
+  S('rect',{x:566,y:120,width:28,height:64,rx:8,fill:'#13223a'},svg);
+  const red=S('circle',{cx:580,cy:138,r:9,fill:'#ef5b4c'},svg);
+  const green=S('circle',{cx:580,cy:166,r:9,fill:'#2fbf71'},svg);
+  S('rect',{x:576,y:184,width:8,height:56,fill:'#13223a'},svg);
+  S('rect',{x:592,y:212,width:26,height:30,rx:4,fill:'#2c4468'},svg);
+  const arm=S('g',{class:'mv',style:'transform-origin:605px 222px'},svg);
+  S('rect',{x:605,y:216,width:190,height:13,rx:6,fill:'#fff',stroke:'#13223a','stroke-width':1.5},arm);
+  for(let k=0;k<5;k++) S('rect',{x:615+k*36,y:216,width:18,height:13,fill:'#ef5b4c'},arm);
+  box3d(svg,800,96,160,140,24,'#64748b');
+  S('rect',{x:856,y:182,width:48,height:54,rx:4,fill:'#2c3b4e'},svg);
+  const rName=TX(svg,880,128,'',{'text-anchor':'middle','font-size':15,'font-weight':900,fill:'#fff'});
+  const rDesc=TX(svg,880,148,'',{'text-anchor':'middle','font-size':12,'font-weight':800,fill:'#e2e8f0'});
+  const pkg=S('g',{class:'mv'},svg); cube(pkg,40,'#ffb02e');
+  S('rect',{x:-38,y:6,width:76,height:22,rx:11,fill:'#13223a'},pkg);
+  const pkgTx=TX(pkg,0,22,'',{'text-anchor':'middle','font-size':12.5,'font-weight':900,fill:'#ffb02e'});
+  const verdictTx=TX(svg,30,52,'',{'text-anchor':'start','font-size':24,'font-weight':900});
+  function seg(id,items,cur,set){ const b=$(id); b.innerHTML=''; items.forEach(it=>{const x=document.createElement('button'); x.textContent=it.l; x.setAttribute('aria-pressed',it.k===cur?'true':'false'); x.addEventListener('click',()=>{set(it.k); draw();}); b.appendChild(x);}); }
+  function draw(){
+    seg('pmU',U.map(x=>({k:x.k,l:x.n})),u,v=>u=v);
+    seg('pmR',R.map(x=>({k:x.k,l:x.n})),r,v=>r=v);
+    seg('pmA',[{k:'R',l:'Lesen'},{k:'W',l:'Ändern'}],a,v=>a=v);
+    const us=U.find(x=>x.k===u), rs=R.find(x=>x.k===r), have=P[r][u], ok=a==='R'?have!=='':have==='W';
+    head.setAttribute('fill',us.c); body.setAttribute('fill',us.c);
+    uName.textContent=us.n; uRole.textContent=us.r; rName.textContent=rs.n.length>18?rs.n.slice(0,17)+'…':rs.n; rDesc.textContent=rs.d;
+    pkgTx.textContent=a==='R'?'lesen':'ändern';
+    red.setAttribute('opacity',ok?.2:1); green.setAttribute('opacity',ok?1:.2);
+    arm.style.transform = ok ? 'rotate(-78deg)' : 'rotate(0deg)';
+    verdictTx.textContent = ok ? 'Zugriff erlaubt – Schranke offen' : 'Zugriff verweigert – Schranke bleibt zu';
+    verdictTx.style.fill = ok ? '#178a4f' : '#c0392b';
+    jumpTo(pkg,190,262);
+    requestAnimationFrame(()=>setPos(pkg, ok?880:556, 262));
+    const obj=r==='aufg'?'diesen Ordner':r==='sys'?'die Systemeinstellungen':'diese Datei';
+    const have2=have==='W'?`${obj} lesen und ändern`:have==='R'?`${obj} nur lesen`:`auf ${obj} gar nicht zugreifen`;
+    const v=$('pmV'); v.className='verdict '+(ok?'ok':'no');
+    v.innerHTML=`<details${whyOpen?' open':''}><summary>${ok?'Erlaubt':'Verweigert'}: ${us.n} will ${rs.n} ${a==='R'?'lesen':'ändern'}.</summary><p>${us.n} darf ${have2}. ${WHY[r+'.'+u]}</p></details>`;
+    v.querySelector('details').addEventListener('toggle',e=>{whyOpen=e.target.open;});
+    const cell=x=>x==='W'?'<span class="rw">L+Ä</span>':x==='R'?'<span class="r">L</span>':'<span class="no">–</span>';
+    let h='<thead><tr><th></th>'+U.map(x=>`<th>${x.n}</th>`).join('')+'</tr></thead><tbody>';
+    R.forEach(x=>{h+=`<tr><td>${x.n}</td>`+U.map(y=>`<td class="${x.k===r&&y.k===u?'hl':''}">${cell(P[x.k][y.k])}</td>`).join('')+'</tr>';});
+    $('pmT').innerHTML=h+'</tbody>';
+  }
+  draw();
+})();
+</script>
+
+</body></html>

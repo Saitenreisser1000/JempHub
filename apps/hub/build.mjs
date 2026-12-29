@@ -23,6 +23,22 @@ const json = async (f) => JSON.parse(await readFile(resolve(hier, 'src/daten', f
 
 const projekte = await json('projekte.json')
 const videos = await json('videos.json')
+// Kleine Projekte: jeder Ordner in src/ablage/<bereich>/ mit index.html wird zu einer Unterseite.
+// Zuerst Projekte mit „reihe“ in karte.json, danach die übrigen nach dem Namen.
+const ablage = {}
+for (const [bereich, farbe] of [['informatik', 'informatik'], ['minispiele', 'spiele']]) {
+  ablage[bereich] = []
+  for (const e of await readdir(resolve(hier, 'src/ablage', bereich), { withFileTypes: true })) {
+    if (!e.isDirectory()) continue
+    const ordner = resolve(hier, 'src/ablage', bereich, e.name), dateien = await readdir(ordner)
+    if (!/^[a-z0-9-]+$/.test(e.name)) throw new Error(`${bereich}/${e.name}: Ordnername nur aus Kleinbuchstaben, Ziffern und Bindestrich`)
+    if (!dateien.includes('index.html')) throw new Error(`${bereich}/${e.name}: index.html fehlt`)
+    const k = dateien.includes('karte.json') ? JSON.parse(await readFile(resolve(ordner, 'karte.json'), 'utf8')) : {}
+    const titel = (await readFile(resolve(ordner, 'index.html'), 'utf8')).match(/<title>([^<]+)/)?.[1].trim()
+    ablage[bereich].push({ name: k.name ?? titel ?? e.name, text: k.text ?? '', reihe: k.reihe ?? 1e3, bild: dateien.includes('bild.webp'), pfad: `/${bereich}/${e.name}/`, bereich, farbe, ordner })
+  }
+  ablage[bereich].sort((a, b) => a.reihe - b.reihe || a.name.localeCompare(b.name, 'de'))
+}
 const vid = await readdir(resolve(hier, 'src/vid'))
 for (const v of videos) for (const f of [`${v.id}.webp`, ...(v.src ? [] : [`${v.id}.mp4`])]) if (!vid.includes(f)) throw new Error(`Video ${v.id}: src/vid/${f} fehlt`)
 for (const [area, liste] of Object.entries(projekte)) for (const p of liste) {
@@ -89,10 +105,42 @@ const zurueck = `<a href="${relativ ? '../index.html' : '/'}" title="Zu JempHub"
 await mkdir(resolve(dist, 'guitarjemp'), { recursive: true })
 await writeFile(resolve(dist, 'guitarjemp/index.html'), lab.replace(stelle, () => zurueck + stelle).replace('</title>', () => `</title>\n<link rel="icon" href="${relativ ? '../' : '/'}img/icon.svg" type="image/svg+xml">`))
 
-const alle = seiten({ projekte, videos, beispiele, cms })
+const alle = seiten({ projekte, ablage, videos, beispiele, cms })
 for (const s of alle) {
   const datei = resolve(dist, `.${s.pfad.endsWith('/') ? `${s.pfad}index.html` : s.pfad}`)
   await mkdir(dirname(datei), { recursive: true })
   await writeFile(datei, html(s))
 }
-console.log(`hub: ${alle.length} Seiten gebaut (${cms ? `Blog von ${new URL(cms).host}` : mitBeispielen ? 'Beispielbeiträge' : 'Blog leer'}) → ${dist}`)
+// Kleine Projekte: Leiste mit Rückweg, darunter das unveränderte Projekt. Google-Schriften kommen vom eigenen Server.
+const eigeneSchriften = async (text, wo) => {
+  let css = ''
+  for (const [, abfrage] of text.matchAll(/fonts\.googleapis\.com\/css2\?([^"']+)/g)) for (const [, familie, achse] of abfrage.matchAll(/family=([^:&]+)(?::wght@([\d;]+))?/g)) {
+    const name = decodeURIComponent(familie.replaceAll('+', ' ')), kurz = name.toLowerCase().replaceAll(' ', '-')
+    for (const w of (achse ?? '400').split(';')) {
+      if (!schriften.includes(`${kurz}-${w}.woff2`)) throw new Error(`${wo}: Schrift src/fonts/ablage/${kurz}-${w}.woff2 fehlt`)
+      css += `@font-face{font-family:"${name}";font-weight:${w};font-display:swap;src:url(../../../fonts/ablage/${kurz}-${w}.woff2) format("woff2")}`
+    }
+  }
+  const ohne = text.replace(/<link\b[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>\s*/g, '')
+  return css ? ohne.replace('</title>', () => `</title>\n<style>${css}</style>`) : ohne
+}
+const schriften = await readdir(resolve(hier, 'src/fonts/ablage'))
+const BEREICHSNAME = { informatik: 'Informatik', minispiele: 'Minispiele' }
+for (const p of Object.values(ablage).flat()) {
+  const ziel = resolve(dist, `.${p.pfad}`)
+  await cp(p.ordner, resolve(ziel, 'app'), { recursive: true, filter: (f) => !/[\\/](karte\.json|bild\.webp)$/.test(f) })
+  if (p.bild) await cp(resolve(p.ordner, 'bild.webp'), resolve(ziel, 'bild.webp'))
+  await writeFile(resolve(ziel, 'app/index.html'), await eigeneSchriften(await readFile(resolve(p.ordner, 'index.html'), 'utf8'), p.pfad))
+  const wurzel = relativ ? '../../' : '/', index = relativ ? 'index.html' : ''
+  await writeFile(resolve(ziel, 'index.html'), `<!doctype html>
+<html lang="de-AT" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(p.name)} – JempHub</title><meta name="description" content="${esc(p.text)}"><meta name="theme-color" content="${themes[p.farbe].dark.bgTop}"><meta property="og:title" content="${esc(p.name)}"><meta property="og:description" content="${esc(p.text)}">
+<script>${thema}</script>
+<link rel="icon" href="${wurzel}img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="${wurzel}css/site.css${relativ ? '' : `?v=${v}`}"></head>
+<body class="projekt" data-area="${p.farbe}">
+<header class="leiste"><a href="${wurzel}${index}">JempHub</a><span aria-hidden="true">/</span><a href="${wurzel}${p.bereich}/${index}">${BEREICHSNAME[p.bereich]}</a><span aria-hidden="true">/</span><h1>${esc(p.name)}</h1></header>
+<iframe src="app/index.html" title="${esc(p.name)}" allow="autoplay; fullscreen; gamepad" onload="this.contentWindow.focus()"></iframe>
+</body></html>
+`)
+}
+console.log(`hub: ${Object.values(ablage).flat().length} kleine Projekte, ${alle.length} Seiten gebaut (${cms ? `Blog von ${new URL(cms).host}` : mitBeispielen ? 'Beispielbeiträge' : 'Blog leer'}) → ${dist}`)

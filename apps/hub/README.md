@@ -12,13 +12,15 @@ Statische Seiten, gebaut mit Node ohne zusätzliche Abhängigkeiten (HTML, CSS, 
 | Datei | Inhalt |
 | --- | --- |
 | `src/daten/projekte.json` | alle Projekte, Status, geprüfte Adressen, Epochen |
-| `src/daten/tokens.json` | Farben der vier Farbwelten, hell und dunkel |
+| `src/daten/tokens.json` | Farben der fünf Farbwelten, hell und dunkel |
 | `src/seiten.mjs`, `src/komponenten.mjs` | Seiten und Bausteine |
 | `src/js/` | Farbschema, Menü, Zeitauswahl, Blog |
 | `src/css/site.css` | Gestaltung |
 | `admin/` | Benutzerverwaltung der Apps, unverändert |
 
 **Neues Projekt:** Eintrag in `projekte.json`, Bild als `src/img/<id>-<breite>.webp`. **Freischalten:** `status` auf `active` oder `beta` setzen und `url` eintragen.
+
+**Kleine Projekte ohne eigene Subdomain:** Ordner in `src/ablage/informatik/` oder `src/ablage/minispiele/` anlegen, `index.html` samt Dateien hinein, fertig. Der Build macht daraus Karte und Unterseite (`/informatik/<ordner>/`) mit Rückweg. Wahlweise `karte.json` (`name`, `text`, `reihe`) und `bild.webp` (960×600). Ohne `karte.json` zählt der `<title>`. Pfade im Projekt relativ halten. Google-Schriften ersetzt der Build durch eigene aus `src/fonts/ablage/` (`<name>-<stärke>.woff2`); fehlt eine, bricht er ab.
 
 **Videos:** Die Startseite zeigt zufällig ausgewählte Videos (PC 3, Tablet 2, Handy 1) mit „Andere zeigen“. Neues Video: `src/vid/<id>.mp4` (H.264, 16:9) und Vorschaubild `src/vid/<id>.webp` ablegen, Eintrag in `src/daten/videos.json`. `"fest": true` = beim Öffnen immer zu sehen. Mit `src` lässt sich eine Datei auf einer eigenen Subdomain nutzen.
 
@@ -39,4 +41,4 @@ Beim Bauen `JEMPHUB_WP_BASE_URL=https://…` setzen (öffentliche WordPress-Adre
 
 ## Lizenzen
 
-Lora und Figtree: SIL Open Font License (`src/fonts/`, `packages/fonts/`). DOMPurify: `src/lib/LICENSE-DOMPurify.txt`.
+Lora und Figtree: SIL Open Font License (`src/fonts/`, `packages/fonts/`). Schriften der kleinen Projekte: ebenso (`src/fonts/ablage/`). DOMPurify: `src/lib/LICENSE-DOMPurify.txt`.
