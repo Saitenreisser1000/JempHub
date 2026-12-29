@@ -87,7 +87,7 @@ function html(s) {
   let h = `<!doctype html>
 <html lang="de-AT" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(s.titel)}</title><meta name="description" content="${s.text}">${s.noindex ? '<meta name="robots" content="noindex">' : ''}
-<meta name="theme-color" content="${themes[s.area].dark.bgTop}"><meta property="og:type" content="website"><meta property="og:site_name" content="JempHub"><meta property="og:locale" content="de_AT"><meta property="og:title" content="${esc(s.titel)}"><meta property="og:description" content="${s.text}">${linkbild}
+<meta name="theme-color" content="${themes[s.area].dark.bgTop}"><meta property="og:type" content="website"><meta property="og:site_name" content="JempHub"><meta property="og:locale" content="de_AT"><meta property="og:title" content="${esc(s.linkTitel ?? s.titel)}"><meta property="og:description" content="${s.text}">${linkbild}
 <script>${start ? weiche.replace("location.replace(z)", relativ ? "location.replace('.'+z+'index.html')" : 'location.replace(z)') : ''}
 ${thema}${start ? vorspann : ''}</script>
 <link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="preload" href="/fonts/lora.woff2" as="font" type="font/woff2" crossorigin>

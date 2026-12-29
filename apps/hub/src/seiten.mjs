@@ -10,7 +10,7 @@ export function seiten({ projekte: P, ablage: A, neu, videos, beispiele, cms }) 
   const vorab = beispiele.length ? magazin(beispiele) : laden
   const probe = beispiele.length ? '<span class="leise">Beispielbeiträge</span>' : ''
   return [
-    { pfad: '/', id: 'start', area: 'graphit', titel: 'JempHub – Stefan Leutgeb', text: 'Musik-Apps, historische 3D-Welten, Spiele und Informatikprojekte von Stefan Leutgeb, Musiker, Lehrer und Entwickler.', blog: 'start',
+    { pfad: '/', id: 'start', area: 'graphit', titel: 'JempHub – Stefan Leutgeb', text: 'Musik-Apps, historische 3D-Welten, Spiele und Informatikprojekte von Stefan Leutgeb, Musiker, Lehrer und Entwickler.', linkTitel: 'JempHub', blog: 'start',
       inhalt: `<div class="willkommen"><h1>Willkommen bei JempHub</h1><p>Der gemeinsame Ort für meine Projekte</p></div>
 <ul class="bereiche">${Object.keys(BEREICHE).map((id) => bereichskarte(id, P[id] ?? [])).join('')}</ul>
 ${aktuell(neu)}
