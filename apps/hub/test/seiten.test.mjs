@@ -85,6 +85,13 @@ test('Kleine Projekte: jeder Ordner hat Karte, Rückweg und keine fremden Server
     }
   }
 })
+test('Startseite: aktuelles Projekt oben, Person unten', () => {
+  const h = lies(prod, 'index.html'), a = JSON.parse(lies(hub, 'src/daten/aktuell.json'))
+  const stelle = ['Willkommen bei JempHub', 'class="aktuell"', 'class="bereiche"', 'class="person"', '<footer'].map((t) => h.indexOf(t))
+  assert.deepEqual(stelle, [...stelle].sort((x, y) => x - y)); assert.ok(stelle[0] > 0 && h.includes(a.name))
+  const p = projekte[a.bereich]?.find((x) => x.id === a.id)
+  assert.ok(h.includes(`href="${p?.url ?? `/${a.bereich}/${a.id}/`}"`))
+})
 test('Videos: Startseite zeigt sie, Dateien vorhanden, nur eigene Server', () => {
   const videos = JSON.parse(lies(hub, 'src/daten/videos.json')), h = lies(prod, 'index.html')
   assert.equal(h.split('<video ').length - 1, videos.length)

@@ -46,6 +46,12 @@ for (const [area, liste] of Object.entries(projekte)) for (const p of liste) {
   if (p.status !== 'soon' && !p.url) throw new Error(`${area}/${p.id}: aktives Projekt ohne geprüfte Adresse`)
   if (p.status === 'soon' && p.url) throw new Error(`${area}/${p.id}: „Bald“ darf keinen Link haben`)
 }
+// Aktuelles Projekt: Adresse kommt immer aus projekte.json oder der Ablage
+const neu = await json('aktuell.json')
+const quelle = projekte[neu.bereich]?.find((p) => p.id === neu.id) ?? ablage[neu.bereich]?.find((p) => p.pfad === `/${neu.bereich}/${neu.id}/`)
+neu.url = quelle?.url ?? quelle?.pfad
+if (!neu.url) throw new Error(`aktuell.json: ${neu.bereich}/${neu.id} gibt es nicht oder ist noch nicht online`)
+neu.farbe = quelle.farbe ?? neu.bereich
 const beispiele = mitBeispielen && !cms ? (await json('blog-beispiele.json')).map((p) => ({ ...p, href: relativ ? `/blog/artikel/#${p.slug}` : `/blog/${p.slug}/` })) : []
 
 // Farbwelten aus den Design-Tokens
@@ -105,7 +111,7 @@ const zurueck = `<a href="${relativ ? '../index.html' : '/'}" title="Zu JempHub"
 await mkdir(resolve(dist, 'guitarjemp'), { recursive: true })
 await writeFile(resolve(dist, 'guitarjemp/index.html'), lab.replace(stelle, () => zurueck + stelle).replace('</title>', () => `</title>\n<link rel="icon" href="${relativ ? '../' : '/'}img/icon.svg" type="image/svg+xml">`))
 
-const alle = seiten({ projekte, ablage, videos, beispiele, cms })
+const alle = seiten({ projekte, ablage, neu, videos, beispiele, cms })
 for (const s of alle) {
   const datei = resolve(dist, `.${s.pfad.endsWith('/') ? `${s.pfad}index.html` : s.pfad}`)
   await mkdir(dirname(datei), { recursive: true })

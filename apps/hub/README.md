@@ -22,6 +22,8 @@ Statische Seiten, gebaut mit Node ohne zusätzliche Abhängigkeiten (HTML, CSS, 
 
 **Kleine Projekte ohne eigene Subdomain:** Ordner in `src/ablage/informatik/` oder `src/ablage/minispiele/` anlegen, `index.html` samt Dateien hinein, fertig. Der Build macht daraus Karte und Unterseite (`/informatik/<ordner>/`) mit Rückweg. Wahlweise `karte.json` (`name`, `text`, `reihe`) und `bild.webp` (960×600). Ohne `karte.json` zählt der `<title>`. Pfade im Projekt relativ halten. Google-Schriften ersetzt der Build durch eigene aus `src/fonts/ablage/` (`<name>-<stärke>.woff2`); fehlt eine, bricht er ab.
 
+**Aktuelles Projekt:** Das große Feld oben auf der Startseite steht in `src/daten/aktuell.json` (`bereich`, `id` aus `projekte.json` oder Ordnername der Ablage, `name`, `text`, `knopf`, `bild`). Die Adresse holt der Build selbst. Bild als `src/img/<name>-640|960|1440.webp`.
+
 **Videos:** Die Startseite zeigt zufällig ausgewählte Videos (PC 3, Tablet 2, Handy 1) mit „Andere zeigen“. Neues Video: `src/vid/<id>.mp4` (H.264, 16:9) und Vorschaubild `src/vid/<id>.webp` ablegen, Eintrag in `src/daten/videos.json`. `"fest": true` = beim Öffnen immer zu sehen. Mit `src` lässt sich eine Datei auf einer eigenen Subdomain nutzen.
 
 **GuitarJemp:** `/guitarjemp/` ist die neue Testversion („GuitarJemp Lab“). Quelle ist `src/apps/guitarjemp/index.html`, eine in sich geschlossene Seite. Gegenüber dem Lab fehlt absichtlich die Eingabeleiste mit Claude; bei einem neuen Stand wieder entfernen (ein Test prüft das). Die bisherige App (`apps/guitar`, guitarjemp.jemphub.com, mit Konten) läuft unverändert weiter, ist auf der Website aber nicht mehr verlinkt.

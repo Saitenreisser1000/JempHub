@@ -62,14 +62,17 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 .marke{background:var(--karte-unten);color:var(--text)}
 
 /* Startseite */
+.willkommen{margin-bottom:22px}.willkommen h1{font-family:var(--schrift);letter-spacing:-.015em;font-size:clamp(1.75rem,3vw,2.9rem)}.willkommen p{margin-top:6px;font-size:clamp(1.0625rem,1.4vw,1.25rem)}
+/* Aktuelles Projekt: großes Bild, Text unten auf dunklem Verlauf */
+.aktuell{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;aspect-ratio:2.25;max-height:620px;width:100%;margin-bottom:clamp(20px,2vw,28px);padding:clamp(18px,2.4vw,34px);border-radius:18px;overflow:hidden;color:#fff;background:#1a1c1b;box-shadow:var(--shadow)}
+.aktuell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.aktuell::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(transparent 38%,rgb(10 12 12/.82))}
+.aktuell .wort,.aktuell .knopf{z-index:2}.aktuell .wort{position:relative}.aktuell .marke{background:var(--accent);color:var(--auf-akzent)}
+.aktuell h2{font:700 clamp(2.2rem,5vw,4.2rem)/1.05 var(--schrift);letter-spacing:-.02em;margin:10px 0 4px}.aktuell .wort p:last-child{font-size:clamp(1.0625rem,1.5vw,1.3rem);line-height:1.35}.aktuell .knopf{flex:none;min-height:50px;padding-inline:1.5rem;font-size:1.0625rem}.aktuell .flaeche:focus-visible::after{outline-color:#fff;outline-offset:-6px}
 /* Persönlicher Teil: helles Blatt über die ganze Breite, das Porträt steht am unteren Rand auf */
-.auftakt{--blatt:#fcfcfb;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:clamp(24px,4vw,56px);margin:-24px 0 clamp(28px,3.4vw,44px);padding-top:30px;background:var(--blatt);box-shadow:0 0 0 100vmax var(--blatt);clip-path:inset(0 -100vmax)}
-[data-theme=dark] .auftakt{--blatt:#0e0f11}body:has(.auftakt) .kopf .mitte{border-color:transparent}
-.auftakt h1{font-family:var(--schrift);letter-spacing:-.015em;font-size:clamp(1.75rem,3vw,2.9rem)}
-.auftakt .ich{grid-column:2;grid-row:1/3;width:clamp(190px,22vw,290px);align-self:end}.auftakt .ich img{display:block;width:100%;height:auto;filter:brightness(1.05);mix-blend-mode:multiply}
-[data-theme=dark] .auftakt .ich{border-radius:18px;overflow:hidden;margin-bottom:26px}[data-theme=dark] .auftakt .ich img{mix-blend-mode:normal}
-.gruss{grid-column:1;margin-top:10px;padding-bottom:30px}.gruss>p:first-child{font-size:clamp(1.0625rem,1.4vw,1.25rem);line-height:1.5;max-width:38em}.gruss .leise{font-size:1rem}
-.unterschrift{font:400 clamp(3rem,4.6vw,3.9rem)/1.15 Unterschrift,var(--titel);-webkit-text-stroke:.5px currentColor;width:max-content;transform:rotate(-3deg);transform-origin:0 100%;margin:26px 0 0 6px;white-space:nowrap}
+.person{--blatt:#fcfcfb;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin:36px 0 -40px;padding-top:28px;background:var(--blatt);box-shadow:0 0 0 100vmax var(--blatt);clip-path:inset(0 -100vmax)}
+.person>div{align-self:center;padding-bottom:28px}.person .knopf{margin-top:16px}.person img{width:clamp(130px,22vw,290px);height:auto;filter:brightness(1.05);mix-blend-mode:multiply}
+[data-theme=dark] .person{--blatt:#0e0f11}[data-theme=dark] .person img{mix-blend-mode:normal;border-radius:18px;margin-bottom:28px}
+.unterschrift{font:400 clamp(3rem,4.6vw,3.9rem)/1.15 Unterschrift,var(--titel);-webkit-text-stroke:.5px currentColor;width:max-content;transform:rotate(-3deg);transform-origin:0 100%;margin:0 0 6px 6px;white-space:nowrap}
 .bereiche{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);padding-bottom:32px}
 .bereiche .karte{flex-direction:row;gap:16px;padding:10px;align-items:stretch}
 .bereiche .rahmen{flex:0 0 clamp(96px,11vw,150px);aspect-ratio:1}
@@ -158,7 +161,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 }
 @media(max-width:599px){
  .videos{grid-template-columns:1fr}.videos li:nth-child(n+2){display:none}
- main{padding-block:18px 32px}.auftakt{margin:-18px 0 24px;padding-top:18px;column-gap:12px;grid-template-rows:auto auto auto}.auftakt h1{font-size:1.5rem;grid-column:1/3}.gruss{display:contents}.gruss>p:first-child{grid-column:1/3;margin-top:8px}.gruss .unterschrift{grid-column:1;grid-row:3;font-size:min(2.7rem,10.5vw);margin-top:22px}.gruss .leise{grid-column:1;grid-row:4;padding-bottom:18px}.auftakt .ich{grid-row:3/5;width:min(132px,33vw);margin-top:10px}[data-theme=dark] .auftakt .ich{margin-bottom:18px}
+ main{padding-block:18px 32px}.willkommen{margin-bottom:16px}.aktuell{aspect-ratio:.98;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:14px}.aktuell .knopf{min-height:46px}.person{margin-bottom:-32px;gap:10px}.person .unterschrift{font-size:min(2.7rem,10.5vw)}
  .raster,.raster.zwei,.bereiche{grid-template-columns:1fr}
  .bereiche .karte{flex-direction:row;gap:14px;align-items:center}.bereiche .rahmen{flex:0 0 clamp(96px,30vw,124px);aspect-ratio:1.25}.bereiche .rund{position:static;margin-right:6px}.bereiche .inhalt{padding:0}.bereiche .klein{margin-top:3px}
  .leit .rahmen{aspect-ratio:1.8}.gross .rahmen{aspect-ratio:1.5}.liebenau .rahmen{aspect-ratio:2}.zeiten{margin-inline:-6px}

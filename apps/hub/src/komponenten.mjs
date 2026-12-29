@@ -47,6 +47,9 @@ export function projektkarte(p, area, { knopf, form }) {
   return `<li><article class="karte" data-area="${area}"><div class="rahmen" style="--form:${form}">${p.image ? bild(p.image, { sizes: area === 'musik' ? '(max-width:599px) 92vw, (max-width:1023px) 46vw, 450px' : '(max-width:599px) 92vw, 46vw' }) : platzhalter}</div><div class="inhalt"><h2>${esc(p.name)}</h2>${p.description ? `<p class="leise">${esc(p.description)}</p>` : ''}<div class="fuss">${status(p.status)}${ziel ? `<a class="knopf flaeche" href="${esc(p.url)}">${knopf}<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a>` : ''}</div></div></article></li>`
 }
 
+// Großes Feld oben auf der Startseite, gesteuert über daten/aktuell.json.
+export const aktuell = (p) => `<section class="aktuell" data-area="${p.farbe}" aria-labelledby="aktuell">${bild(p.bild, { sizes: '(max-width:1500px) 94vw, 1440px', eilig: true })}<div class="wort"><p class="marke">Aktuelles Projekt</p><h2 id="aktuell">${esc(p.name)}</h2><p>${esc(p.text)}</p></div><a class="knopf flaeche" href="${esc(p.url)}">${esc(p.knopf)}<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></section>`
+
 // Kleines Projekt aus src/ablage/<bereich>/<name>/ mit eigenem Bild.
 export const ablagekarte = (p, knopf) => `<li><article class="karte" data-area="${p.farbe}"><div class="rahmen" style="--form:1.6">${p.bild ? `<img src="${p.pfad}bild.webp" width="960" height="600" alt="" loading="lazy" decoding="async">` : platzhalter}</div><div class="inhalt"><h2>${esc(p.name)}</h2>${p.text ? `<p class="leise">${esc(p.text)}</p>` : ''}<div class="fuss"><a class="knopf flaeche" href="${p.pfad}">${knopf}<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></div></div></article></li>`
 

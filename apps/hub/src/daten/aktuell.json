@@ -1,0 +1,20 @@
+{
+  "bereich": "maps",
+  "id": "wien",
+  "name": "Wien",
+  "text": "Die Stadt bis zum Gürtel, 1857 und 1910",
+  "knopf": "Welt öffnen",
+  "bild": {
+    "name": "aktuell-wien",
+    "widths": [
+      640,
+      960,
+      1440
+    ],
+    "ratio": [
+      14.4,
+      7.9
+    ],
+    "alt": "Wien 1857: Blick über die Dächer zum Stephansdom"
+  }
+}
