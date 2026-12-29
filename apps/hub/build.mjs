@@ -46,12 +46,13 @@ for (const [area, liste] of Object.entries(projekte)) for (const p of liste) {
   if (p.status !== 'soon' && !p.url) throw new Error(`${area}/${p.id}: aktives Projekt ohne geprüfte Adresse`)
   if (p.status === 'soon' && p.url) throw new Error(`${area}/${p.id}: „Bald“ darf keinen Link haben`)
 }
-// Aktuelles Projekt: Adresse kommt immer aus projekte.json oder der Ablage
-const neu = await json('aktuell.json')
-const quelle = projekte[neu.bereich]?.find((p) => p.id === neu.id) ?? ablage[neu.bereich]?.find((p) => p.pfad === `/${neu.bereich}/${neu.id}/`)
-neu.url = quelle?.url ?? quelle?.pfad
-if (!neu.url) throw new Error(`aktuell.json: ${neu.bereich}/${neu.id} gibt es nicht oder ist noch nicht online`)
-neu.farbe = quelle.farbe ?? neu.bereich
+// Startseite „Aus dem Studio“: Adressen kommen immer aus projekte.json oder der Ablage
+const neu = (await json('aktuell.json')).map((n) => {
+  const q = projekte[n.bereich]?.find((p) => p.id === n.id) ?? ablage[n.bereich]?.find((p) => p.pfad === `/${n.bereich}/${n.id}/`)
+  const url = q?.url ?? q?.pfad
+  if (!url) throw new Error(`aktuell.json: ${n.bereich}/${n.id} gibt es nicht oder ist noch nicht online`)
+  return { ...n, url, farbe: q.farbe ?? n.bereich }
+})
 const beispiele = mitBeispielen && !cms ? (await json('blog-beispiele.json')).map((p) => ({ ...p, href: relativ ? `/blog/artikel/#${p.slug}` : `/blog/${p.slug}/` })) : []
 
 // Farbwelten aus den Design-Tokens

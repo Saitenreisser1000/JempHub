@@ -47,7 +47,7 @@ test('Alle internen Verweise und Bilder existieren', () => {
 test('Veröffentlichung enthält keine Beispielbeiträge', () => {
   assert.ok(!existsSync(join(prod, 'daten')))
   for (const s of seiten(prod)) assert.doesNotMatch(lies(prod, s), /Beispiel(beitr|art|text)|"beispiele":true|zeitreise/i, s)
-  assert.match(lies(prod, 'index.html'), /Noch keine Beiträge/)
+  assert.match(lies(prod, 'blog/index.html'), /Noch keine Beiträge/)
   assert.match(lies(dev, 'index.html'), /Beispielbeiträge/)
 })
 test('Alte Verweise der Apps führen zu den Rechtstexten', () => {
@@ -85,12 +85,14 @@ test('Kleine Projekte: jeder Ordner hat Karte, Rückweg und keine fremden Server
     }
   }
 })
-test('Startseite: aktuelles Projekt oben, Person unten', () => {
-  const h = lies(prod, 'index.html'), a = JSON.parse(lies(hub, 'src/daten/aktuell.json'))
-  const stelle = ['Willkommen bei JempHub', 'class="aktuell"', 'class="bereiche"', 'class="person"', '<footer'].map((t) => h.indexOf(t))
-  assert.deepEqual(stelle, [...stelle].sort((x, y) => x - y)); assert.ok(stelle[0] > 0 && h.includes(a.name))
-  const p = projekte[a.bereich]?.find((x) => x.id === a.id)
-  assert.ok(h.includes(`href="${p?.url ?? `/${a.bereich}/${a.id}/`}"`))
+test('Startseite: Bereiche, aktuelle Projekte, Person unten', () => {
+  const h = lies(prod, 'index.html')
+  const stelle = ['Willkommen bei JempHub', 'class="bereiche"', 'Aktuelles Projekt', 'class="person"', '<footer'].map((t) => h.indexOf(t))
+  assert.ok(stelle[0] > 0); assert.deepEqual(stelle, [...stelle].sort((x, y) => x - y))
+  for (const a of JSON.parse(lies(hub, 'src/daten/aktuell.json'))) {
+    const p = projekte[a.bereich]?.find((x) => x.id === a.id)
+    assert.ok(h.includes(`<h3><a href="${p?.url ?? `/${a.bereich}/${a.id}/`}">${a.name}</a></h3>`), a.id)
+  }
 })
 test('Videos: Startseite zeigt sie, Dateien vorhanden, nur eigene Server', () => {
   const videos = JSON.parse(lies(hub, 'src/daten/videos.json')), h = lies(prod, 'index.html')
