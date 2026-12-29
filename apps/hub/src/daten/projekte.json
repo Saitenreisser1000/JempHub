@@ -267,7 +267,7 @@
     {
       "id": "wien",
       "name": "Wien",
-      "description": "200, 1683, 1857, 1910",
+      "description": "200, 1547, 1683, 1857, 1910",
       "status": "active",
       "url": "https://wien.jemphub.com/",
       "defaultEra": "1857",
@@ -286,6 +286,23 @@
               2
             ],
             "alt": "Wien 200: Blick von oben auf das Legionslager Vindobona"
+          },
+          "url": null
+        },
+        {
+          "id": "1547",
+          "label": "1547",
+          "image": {
+            "name": "wien-1547",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Wien 1547: Blick über den Stadtgraben auf Burgbastei und Stadt"
           },
           "url": null
         },
