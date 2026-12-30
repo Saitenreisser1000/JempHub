@@ -54,15 +54,13 @@ export const aktuell = ([erstes, ...rest]) => `<section class="studio linie" ari
 // Kleines Projekt aus src/ablage/<bereich>/<name>/ mit eigenem Bild.
 export const ablagekarte = (p, knopf) => `<li><article class="karte" data-area="${p.farbe}"><div class="rahmen" style="--form:1.6">${p.bild ? `<img src="${p.pfad}bild.webp" width="960" height="600" alt="" loading="lazy" decoding="async">` : platzhalter}</div><div class="inhalt"><h2>${esc(p.name)}</h2>${p.text ? `<p class="leise">${esc(p.text)}</p>` : ''}<div class="fuss"><a class="knopf flaeche" href="${p.pfad}">${knopf}<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></div></div></article></li>`
 
-// Ort mit Zeitauswahl. Hat eine Epoche kein eigenes geprüftes Ziel, führt der Knopf zum Modell
-// und der Hinweis sagt, dass die Zeit dort gewählt wird.
+// Ort mit seinen Zeiten. Sie laufen von selbst durch (js/site.js) und sind nur Anzeige; die Zeit wählt man im Modell.
 export function ort(p, { klasse, sizes, eilig }) {
   const std = p.eras.find((e) => e.id === p.defaultEra)
-  const satz = (e) => `${e.label} ausgewählt${!e.url && e !== std ? ' · Zeit im Modell einstellen' : ''}`
   const src = (e, w) => `/img/${e.image.name}-${w}.webp`
   return `<article class="karte ${klasse}" data-ort="${p.id}"><div class="rahmen">${bild(std.image, { sizes, eilig })}</div>
-<div class="ortszeile"><div><h2>${esc(p.name)}</h2><p class="leise gewaehlt" aria-live="polite">${satz(std)}</p></div><a class="knopf" href="${esc(std.url ?? p.url)}">Welt öffnen<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></div>
-<fieldset class="zeiten"><legend class="nur-vorlesen">Zeit für ${esc(p.name)}</legend>${p.eras.map((e) => `<label><input type="radio" name="${p.id}" value="${e.id}"${e === std ? ' checked' : ''} data-src="${src(e, e.image.widths[1])}" data-srcset="${e.image.widths.map((w) => `${src(e, w)} ${w}w`).join(', ')}" data-alt="${esc(e.image.alt)}" data-text="${esc(satz(e))}" data-ziel="${esc(e.url ?? p.url)}"><i></i><span>${esc(e.label)}</span></label>`).join('')}</fieldset></article>`
+<div class="ortszeile"><h2>${esc(p.name)}</h2><a class="knopf" href="${esc(p.url)}">Welt öffnen<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></div>
+<ol class="zeiten" aria-label="Zeiten in ${esc(p.name)}">${p.eras.map((e) => `<li${e === std ? ' class="an"' : ''} data-src="${src(e, e.image.widths[1])}" data-srcset="${e.image.widths.map((w) => `${src(e, w)} ${w}w`).join(', ')}" data-alt="${esc(e.image.alt)}"><i></i><span>${esc(e.label)}</span></li>`).join('')}</ol></article>`
 }
 // Video: eigenes Bild und eigene Datei in src/vid/, lädt erst beim Abspielen.
 export const videokarte = (v) => `<li${v.fest ? ' data-fest' : ''}><article class="karte" data-area="${v.area}"><div class="rahmen"><video controls playsinline preload="none" width="1280" height="720" poster="/vid/${v.id}.webp" src="${esc(v.src ?? `/vid/${v.id}.mp4`)}" aria-label="${esc(v.titel)}"></video></div><h3>${esc(v.titel)}</h3><p class="leise">${BEREICHE[v.area]} · ${v.dauer}</p></article></li>`
