@@ -362,10 +362,61 @@
     {
       "id": "linz",
       "name": "Linz",
-      "description": "1626, 1835, 1910, 1950",
+      "description": "150, 1240, 1492, 1626, 1835, 1910, 1950",
       "status": "active",
       "url": "https://linz.jemphub.com/",
       "eras": [
+        {
+          "id": "150",
+          "label": "150",
+          "image": {
+            "name": "linz-150",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 150: Römisches Kastell und Siedlung Lentia von oben"
+          },
+          "url": null
+        },
+        {
+          "id": "1240",
+          "label": "1240",
+          "image": {
+            "name": "linz-1240",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 1240: Junge Stadt mit Burg und Mauer von oben"
+          },
+          "url": null
+        },
+        {
+          "id": "1492",
+          "label": "1492",
+          "image": {
+            "name": "linz-1492",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 1492: Stadt mit Mauer und Schloss von oben"
+          },
+          "url": null
+        },
         {
           "id": "1626",
           "label": "1626",
