@@ -276,7 +276,7 @@
           "id": "200",
           "label": "200",
           "image": {
-            "name": "wien-200",
+            "name": "wien-oben-200",
             "widths": [
               480,
               780
@@ -285,7 +285,7 @@
               3,
               2
             ],
-            "alt": "Wien 200: Blick von oben auf das Legionslager Vindobona"
+            "alt": "Wien 200: Legionslager Vindobona und Lagervorstadt von oben"
           },
           "url": null
         },
@@ -293,7 +293,7 @@
           "id": "1547",
           "label": "1547",
           "image": {
-            "name": "wien-1547",
+            "name": "wien-oben-1547",
             "widths": [
               480,
               780
@@ -302,7 +302,7 @@
               3,
               2
             ],
-            "alt": "Wien 1547: Blick über den Stadtgraben auf Burgbastei und Stadt"
+            "alt": "Wien 1547: Stadt mit Stephansdom und Hofburg von oben"
           },
           "url": null
         },
@@ -310,7 +310,7 @@
           "id": "1683",
           "label": "1683",
           "image": {
-            "name": "wien-1683",
+            "name": "wien-oben-1683",
             "widths": [
               480,
               780
@@ -319,7 +319,7 @@
               3,
               2
             ],
-            "alt": "Wien 1683: Blick über das osmanische Zeltlager zur Stadt"
+            "alt": "Wien 1683: Stadt im Sommer der Belagerung von oben"
           },
           "url": null
         },
@@ -327,7 +327,7 @@
           "id": "1857",
           "label": "1857",
           "image": {
-            "name": "wien-1857",
+            "name": "wien-oben-1857",
             "widths": [
               480,
               780
@@ -336,7 +336,7 @@
               3,
               2
             ],
-            "alt": "Wien 1857: Blick von oben auf das 3D-Modell"
+            "alt": "Wien 1857: Innere Stadt mit Stephansdom und Hofburg von oben"
           },
           "url": null
         },
@@ -344,7 +344,7 @@
           "id": "1910",
           "label": "1910",
           "image": {
-            "name": "wien-1910",
+            "name": "wien-oben-1910",
             "widths": [
               480,
               780
@@ -353,7 +353,7 @@
               3,
               2
             ],
-            "alt": "Wien 1910: Blick von oben auf das 3D-Modell"
+            "alt": "Wien 1910: Innere Stadt mit neuer Hofburg von oben"
           },
           "url": null
         }
