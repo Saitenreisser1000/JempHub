@@ -85,6 +85,11 @@ test('Kleine Projekte: jeder Ordner hat Karte, Rückweg und keine fremden Server
     }
   }
 })
+test('Maps: Zeiten sind nur Anzeige', () => {
+  const h = lies(prod, 'maps/index.html')
+  assert.doesNotMatch(h, /type="radio"|ausgewählt|Zeit im Modell/)
+  assert.equal(h.split('<li class="an" data-src=').length - 1, projekte.maps.length)
+})
 test('Startseite: Bereiche, aktuelle Projekte, Person unten', () => {
   const h = lies(prod, 'index.html')
   const stelle = ['Willkommen bei JempHub', 'class="bereiche"', 'Aktuelles Projekt', 'class="person"', '<footer'].map((t) => h.indexOf(t))

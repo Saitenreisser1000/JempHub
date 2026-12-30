@@ -29,20 +29,25 @@ addEventListener('jemp-thema', thema)
 for (const b of $$('[data-thema]')) b.addEventListener('click', () => window.jempThema.setzen(b.dataset.thema))
 thema()
 
-// Zeitauswahl: Bild, Beschriftung und Ziel der gewählten Epoche
-for (const ort of $$('[data-ort]')) {
-  const bild = $('img', ort), link = $('a.knopf', ort), text = $('.gewaehlt', ort)
-  let lauf = 0
-  async function waehlen(r) {
-    const n = ++lauf, neu = new Image()
-    text.textContent = r.dataset.text
-    link.href = r.dataset.ziel
-    neu.sizes = bild.sizes; neu.srcset = r.dataset.srcset; neu.src = r.dataset.src
-    try { await neu.decode() } catch { /* altes Bild bleibt, bis das neue ladbar ist */ }
-    if (n !== lauf) return
-    bild.srcset = r.dataset.srcset; bild.src = r.dataset.src; bild.alt = r.dataset.alt
+// Maps: Die Zeiten laufen von selbst durch, Ort für Ort leicht versetzt.
+// Pause außerhalb des Bildschirms, unter der Maus und bei Tastaturfokus; bei „Bewegung reduzieren“ bleibt das Startbild.
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)'), maus = matchMedia('(hover: hover)')
+const sichtbar = new Set(), blick = new IntersectionObserver((e) => { for (const x of e) sichtbar[x.isIntersecting ? 'add' : 'delete'](x.target) }, { threshold: .35 })
+$$('[data-ort]').forEach((ort, nr) => {
+  const rahmen = $('.rahmen', ort), zeiten = $$('.zeiten li', ort)
+  if (zeiten.length < 2) return
+  let jetzt = zeiten.findIndex((z) => z.classList.contains('an'))
+  async function weiter() {
+    if (ruhig.matches || document.hidden || !sichtbar.has(ort) || (maus.matches && ort.matches(':hover')) || $(':focus-visible', ort)) return
+    const n = (jetzt + 1) % zeiten.length, z = zeiten[n], alt = $('img', rahmen), neu = alt.cloneNode()
+    neu.loading = 'eager'; neu.className = 'blende'; neu.srcset = z.dataset.srcset; neu.src = z.dataset.src; neu.alt = z.dataset.alt
+    try { await neu.decode() } catch { return } // nicht ladbar: später noch einmal
+    rahmen.append(neu)
+    zeiten[jetzt].classList.remove('an'); z.classList.add('an'); jetzt = n
+    await neu.animate({ opacity: [0, 1] }, { duration: 700, easing: 'ease' }).finished.catch(() => {})
+    alt.remove(); neu.className = ''
   }
-  ort.addEventListener('change', (e) => waehlen(e.target))
-  const r = $('input:checked', ort) // vom Browser wiederhergestellte Auswahl
-  if (r && !r.defaultChecked) waehlen(r)
-}
+  blick.observe(ort)
+  const runde = () => weiter().finally(() => setTimeout(runde, 3000))
+  setTimeout(runde, 2500 + nr * 600)
+})
