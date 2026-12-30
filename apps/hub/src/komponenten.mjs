@@ -58,7 +58,7 @@ export const ablagekarte = (p, knopf) => `<li><article class="karte" data-area="
 // und der Hinweis sagt, dass die Zeit dort gewählt wird.
 export function ort(p, { klasse, sizes, eilig }) {
   const std = p.eras.find((e) => e.id === p.defaultEra)
-  const satz = (e) => `${e.label} ausgewählt${!e.url && e !== std ? ' · Zeit im Modell einstellen' : ''}`
+  const satz = (e) => `${e.label} ausgewählt`
   const src = (e, w) => `/img/${e.image.name}-${w}.webp`
   return `<article class="karte ${klasse}" data-ort="${p.id}"><div class="rahmen">${bild(std.image, { sizes, eilig })}</div>
 <div class="ortszeile"><div><h2>${esc(p.name)}</h2><p class="leise gewaehlt" aria-live="polite">${satz(std)}</p></div><a class="knopf" href="${esc(std.url ?? p.url)}">Welt öffnen<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></div>
