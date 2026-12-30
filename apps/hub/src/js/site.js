@@ -29,25 +29,28 @@ addEventListener('jemp-thema', thema)
 for (const b of $$('[data-thema]')) b.addEventListener('click', () => window.jempThema.setzen(b.dataset.thema))
 thema()
 
-// Maps: Die Zeiten laufen von selbst durch, Ort für Ort leicht versetzt.
+// Maps: Die Zeiten laufen von selbst durch, Ort für Ort leicht versetzt. Den Wechsel zeichnet morph.js, ohne WebGL blendet das Bild über.
 // Pause außerhalb des Bildschirms, unter der Maus und bei Tastaturfokus; bei „Bewegung reduzieren“ bleibt das Startbild.
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)'), maus = matchMedia('(hover: hover)')
 const sichtbar = new Set(), blick = new IntersectionObserver((e) => { for (const x of e) sichtbar[x.isIntersecting ? 'add' : 'delete'](x.target) }, { threshold: .35 })
 $$('[data-ort]').forEach((ort, nr) => {
   const rahmen = $('.rahmen', ort), zeiten = $$('.zeiten li', ort)
   if (zeiten.length < 2) return
-  let jetzt = zeiten.findIndex((z) => z.classList.contains('an'))
+  let morph, jetzt = zeiten.findIndex((z) => z.classList.contains('an'))
   async function weiter() {
     if (ruhig.matches || document.hidden || !sichtbar.has(ort) || (maus.matches && ort.matches(':hover')) || $(':focus-visible', ort)) return
     const n = (jetzt + 1) % zeiten.length, z = zeiten[n], alt = $('img', rahmen), neu = alt.cloneNode()
     neu.loading = 'eager'; neu.className = 'blende'; neu.srcset = z.dataset.srcset; neu.src = z.dataset.src; neu.alt = z.dataset.alt
     try { await neu.decode() } catch { return } // nicht ladbar: später noch einmal
+    morph ??= await import('./morph.js').then((m) => m.morpher()).catch(() => null) ?? false
+    const vorher = zeiten[jetzt]; jetzt = n
+    setTimeout(() => { vorher.classList.remove('an'); z.classList.add('an') }, 500)
+    if (morph && await morph(rahmen, alt, neu, 2400, () => { neu.className = ''; alt.replaceWith(neu) })) return
     rahmen.append(neu)
-    zeiten[jetzt].classList.remove('an'); z.classList.add('an'); jetzt = n
     await neu.animate({ opacity: [0, 1] }, { duration: 700, easing: 'ease' }).finished.catch(() => {})
     alt.remove(); neu.className = ''
   }
   blick.observe(ort)
-  const runde = () => weiter().finally(() => setTimeout(runde, 3000))
+  const runde = () => weiter().finally(() => setTimeout(runde, 2600))
   setTimeout(runde, 2500 + nr * 600)
 })
