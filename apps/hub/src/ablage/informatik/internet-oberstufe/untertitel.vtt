@@ -1,0 +1,139 @@
+WEBVTT
+
+00:06.800 --> 00:10.080
+Eine Adresse, ein Enter, eine Webseite.
+
+00:10.160 --> 00:16.170
+Dazwischen arbeitet ein ganzer Stapel von Protokollen zusammen, vom Funkchip bis zum Webserver.
+
+00:16.250 --> 00:20.370
+Dieses Video folgt einer einzigen Anfrage durch alle Schichten.
+
+00:21.450 --> 00:27.770
+Netzwerke sind in Schichten aufgebaut. Jede löst eine Aufgabe und nutzt dafür die Schicht darunter.
+
+00:27.850 --> 00:39.360
+Das OSI-Modell kennt sieben Schichten. In der Praxis genügen meist die vier des TCP/IP-Modells: Netzzugang, Internet, Transport und Anwendung.
+
+00:39.440 --> 00:44.629
+Beim Senden setzt jede Schicht ihren eigenen Kopf davor. Das heißt Kapselung.
+
+00:44.710 --> 00:51.360
+Aus den Daten wird ein TCP-Segment, daraus ein IP-Paket, und daraus ein Ethernet-Frame.
+
+00:51.440 --> 00:54.849
+Der Empfänger packt in umgekehrter Reihenfolge wieder aus.
+
+00:55.930 --> 01:02.000
+Im lokalen Netz zählt die MAC-Adresse. Sie hat 48 Bit und gehört zur Netzwerkkarte.
+
+01:02.080 --> 01:09.420
+Der Switch merkt sich, welche MAC-Adresse an welchem Anschluss hängt. So schickt er jeden Frame nur dorthin, wo er hingehört.
+
+01:09.500 --> 01:14.170
+Aber woher kennt ein Gerät die MAC-Adresse, wenn es nur die IP-Adresse hat?
+
+01:14.250 --> 01:21.070
+Es fragt alle im Netz: Wem gehört diese IP-Adresse? Nur der Besitzer antwortet. Das ist ARP.
+
+01:22.150 --> 01:29.890
+Eine IPv4-Adresse besteht aus 32 Bit. Die Subnetzmaske teilt sie in Netzanteil und Hostanteil.
+
+01:29.970 --> 01:39.720
+Bei /24 gehören die ersten 24 Bit zum Netz. Acht Bit bleiben für Geräte. Das ergibt 254 nutzbare Adressen.
+
+01:39.800 --> 01:45.840
+Vor jedem Senden prüft das Gerät: Liegt das Ziel im eigenen Netz? Dann geht es direkt dorthin.
+
+01:45.920 --> 01:50.250
+Wenn nicht, geht das Paket an das Standardgateway, also an den Router.
+
+01:50.330 --> 01:58.100
+IPv6 verwendet 128 Bit, denn die gut vier Milliarden IPv4-Adressen reichen längst nicht mehr.
+
+01:59.180 --> 02:06.500
+Private Adressen werden im Internet nicht weitergeleitet. Der Router ersetzt deshalb den Absender durch seine öffentliche Adresse.
+
+02:06.580 --> 02:12.320
+Damit er die Antwort zuordnen kann, merkt er sich die Portnummern in einer Tabelle. Das ist NAT.
+
+02:12.400 --> 02:19.170
+Ports unterscheiden Verbindungen und Dienste. Port 443 steht zum Beispiel für HTTPS.
+
+02:20.250 --> 02:27.380
+Für den Namen fragt dein Gerät einen DNS-Resolver. Kennt der die Antwort nicht, sucht er sie von oben nach unten.
+
+02:27.460 --> 02:36.480
+Der Root-Server verweist auf den Server für com. Der verweist auf den zuständigen Server für example.com. Und der kennt die IP-Adresse.
+
+02:36.560 --> 02:42.610
+Die Antwort bleibt eine Zeit lang im Zwischenspeicher. Wie lange, legt ihre TTL fest.
+
+02:43.690 --> 02:48.530
+Jetzt verlässt das Paket das Heimnetz und erreicht über den Provider das Internet.
+
+02:48.610 --> 02:55.830
+Dieses besteht aus zehntausenden autonomen Systemen: Netzen von Providern, Konzernen oder Universitäten.
+
+02:55.910 --> 03:01.260
+Über das Protokoll BGP teilen sie einander mit, welche Adressbereiche sie erreichen.
+
+03:01.340 --> 03:08.780
+Jeder Router vergleicht das Ziel mit seiner Routingtabelle. Passen mehrere Einträge, gewinnt der mit dem längsten Präfix.
+
+03:08.860 --> 03:17.440
+Bei jedem Sprung sinkt ein Zähler, die TTL, um eins. Bei null wird das Paket verworfen. So kreist nichts endlos.
+
+03:17.520 --> 03:22.730
+Traceroute nutzt genau das, um den Weg Station für Station sichtbar zu machen.
+
+03:23.810 --> 03:31.180
+IP garantiert nichts. Pakete können verloren gehen oder einander überholen. Darum kümmert sich TCP.
+
+03:31.260 --> 03:36.820
+Am Anfang steht der Handshake in drei Schritten: SYN, SYN-ACK, ACK.
+
+03:36.900 --> 03:43.360
+Danach ist jedes Byte nummeriert. Der Empfänger bestätigt, bis wohin alles lückenlos angekommen ist.
+
+03:43.440 --> 03:48.190
+Fehlt ein Segment, bleibt die Bestätigung stehen, und der Sender schickt es noch einmal.
+
+03:48.270 --> 03:57.070
+UDP verzichtet auf all das. Das spart Zeit, bietet aber keine Garantie. Gut für Videotelefonie, Spiele und DNS.
+
+03:58.150 --> 04:04.550
+Bis hierher könnte unterwegs jeder mitlesen. Für HTTPS kommt deshalb TLS dazu.
+
+04:04.630 --> 04:12.490
+Zuerst einigen sich beide Seiten auf einen gemeinsamen Schlüssel, ohne ihn je zu übertragen. Das Verfahren heißt Diffie-Hellman.
+
+04:12.570 --> 04:23.390
+Im Farbmodell: Beide mischen ihre geheime Farbe in eine öffentliche und tauschen die Mischungen aus. Dann gibt jeder seine geheime Farbe noch einmal dazu. Beide haben denselben Ton.
+
+04:23.470 --> 04:29.060
+Mit Zertifikat und Signatur beweist der Server, dass er wirklich example.com ist.
+
+04:29.140 --> 04:33.659
+Ab jetzt wird alles symmetrisch verschlüsselt, zum Beispiel mit AES.
+
+04:34.740 --> 04:36.750
+Und wie lange dauert das alles?
+
+04:37.830 --> 04:45.870
+Licht schafft in der Glasfaser rund 200.000 Kilometer pro Sekunde. Bis New York und zurück sind das etwa 70 Millisekunden.
+
+04:46.950 --> 04:53.940
+TCP, TLS und die eigentliche Anfrage brauchen je eine solche Runde. Dazu kommt DNS.
+
+04:54.020 --> 04:58.150
+Das erste Byte ist also frühestens nach rund einer Viertelsekunde da.
+
+04:58.230 --> 05:04.540
+Darum liegen Kopien vieler Webseiten in Rechenzentren ganz in deiner Nähe. Das nennt man CDN.
+
+05:05.620 --> 05:07.840
+So greift alles ineinander.
+
+05:07.920 --> 05:17.930
+DNS findet die Adresse. IP findet den Weg. TCP sichert die Übertragung. TLS schützt den Inhalt. Und HTTP holt die Seite.
