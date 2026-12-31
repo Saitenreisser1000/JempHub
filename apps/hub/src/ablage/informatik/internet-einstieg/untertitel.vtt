@@ -1,0 +1,118 @@
+WEBVTT
+
+00:06.800 --> 00:11.290
+Du tippst eine Adresse ein, und einen Augenblick später ist die Webseite da.
+
+00:11.370 --> 00:17.600
+Dazwischen ist deine Anfrage durchs Haus gereist, unter der Straße, und vielleicht sogar durch einen Ozean.
+
+00:17.680 --> 00:20.350
+Schauen wir uns diesen Weg Schritt für Schritt an.
+
+00:21.430 --> 00:25.820
+Alles beginnt zu Hause, im lokalen Netzwerk, kurz LAN.
+
+00:25.900 --> 00:30.439
+Geräte hängen entweder am Netzwerkkabel, oder sie funken über WLAN.
+
+00:30.520 --> 00:34.769
+In der Mitte steht eine kleine Box, die gleich drei Aufgaben erledigt.
+
+00:34.850 --> 00:38.030
+Der Switch verbindet die Geräte, die am Kabel hängen.
+
+00:38.110 --> 00:40.850
+Der Access Point macht dasselbe per Funk.
+
+00:40.930 --> 00:44.370
+Und der Router verbindet dein Heimnetz mit der Außenwelt.
+
+00:45.450 --> 00:50.600
+Damit Daten ankommen, braucht jedes Gerät eine Adresse: die IP-Adresse.
+
+00:50.680 --> 00:56.640
+Der Router verteilt sie automatisch, sobald sich ein Gerät anmeldet. Das nennt man DHCP.
+
+00:56.720 --> 01:00.699
+Diese Adressen gelten nur im eigenen Haus, wie Zimmernummern.
+
+01:00.780 --> 01:05.850
+Nach außen tritt meist das ganze Haus mit einer einzigen öffentlichen Adresse auf.
+
+01:06.930 --> 01:12.640
+Jetzt willst du eine Webseite öffnen. Du kennst ihren Namen, aber Router kennen nur Nummern.
+
+01:12.720 --> 01:18.690
+Darum fragt dein Gerät zuerst einen DNS-Server. Er ist das Telefonbuch des Internets.
+
+01:18.770 --> 01:22.020
+Welche Adresse gehört zu example.com?
+
+01:22.100 --> 01:26.449
+Die Antwort ist eine IP-Adresse, und damit steht das Ziel fest.
+
+01:27.530 --> 01:33.040
+Daten reisen nicht am Stück. Ein Bild zum Beispiel wird in viele kleine Pakete zerlegt.
+
+01:33.120 --> 01:37.060
+Jedes Paket fasst meist höchstens 1500 Byte.
+
+01:37.140 --> 01:41.210
+Vorne drauf stehen Absender, Ziel und eine laufende Nummer.
+
+01:42.290 --> 01:46.590
+Nun geht es hinaus, über deinen Provider, ins Netz der Netze.
+
+01:46.670 --> 01:52.060
+Denn das Internet besteht aus zehntausenden einzelnen Netzen, die miteinander verbunden sind.
+
+01:52.140 --> 01:58.170
+An jedem Knoten steht ein Router. Er liest die Zieladresse und gibt das Paket an den nächsten weiter.
+
+01:58.250 --> 02:02.400
+Keiner kennt den ganzen Weg. Jeder kennt nur die nächste Abzweigung.
+
+02:02.480 --> 02:06.320
+Fällt eine Leitung aus, nehmen die Pakete einfach einen anderen Weg.
+
+02:07.400 --> 02:12.520
+Zwischen Städten und Kontinenten reisen die Daten als Lichtblitze durch Glasfasern.
+
+02:12.600 --> 02:17.450
+Vereinfacht gesagt: Licht an ist eine Eins, Licht aus ist eine Null.
+
+02:17.530 --> 02:23.580
+Fast der gesamte Verkehr zwischen den Kontinenten läuft durch Kabel am Meeresgrund, nicht über Satelliten.
+
+02:24.660 --> 02:29.450
+Am Ziel kommen die Pakete manchmal durcheinander an, und manchmal fehlt eines.
+
+02:29.530 --> 02:36.100
+Dafür gibt es TCP. Es sortiert die Pakete nach ihrer Nummer und fordert fehlende noch einmal an.
+
+02:36.180 --> 02:39.030
+So wird das Bild am Ende wieder vollständig.
+
+02:40.110 --> 02:45.800
+Unterwegs könnte an jedem Knoten jemand mitlesen. Deshalb werden die Daten verschlüsselt.
+
+02:45.880 --> 02:49.460
+Das erkennst du am S in HTTPS.
+
+02:49.540 --> 02:54.970
+Dann sieht man unterwegs zwar noch, wohin ein Paket geht, aber nicht mehr, was drinsteckt.
+
+02:56.050 --> 02:58.040
+Und jetzt alles zusammen.
+
+02:58.120 --> 03:04.530
+Den Namen per DNS auflösen. Die Anfrage verschlüsseln, verpacken und losschicken.
+
+03:04.610 --> 03:08.660
+Von Router zu Router, durch die Glasfaser, bis zum Server.
+
+03:08.740 --> 03:13.690
+Der schickt die Webseite in Paketen zurück, und dein Gerät setzt sie wieder zusammen.
+
+03:13.770 --> 03:17.290
+Und das alles meist in weniger als einer Sekunde.
