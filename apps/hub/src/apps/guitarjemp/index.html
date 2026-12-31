@@ -2429,6 +2429,30 @@ body:has(.pop.open) .cs-hint,body:has(.pop.open) .pt-tip{visibility:hidden}   /*
   .xp-pop{max-height:calc(100dvh - 12px)}
 }
 @media (max-height:520px) and (pointer:coarse){.xp-dot{width:34px}}
+
+/* ---------- Phone: ruhige Oberfläche (eine Ebene, keine Kästen um Gruppen – UX-Konzept „Borders only on interactive controls") ---------- */
+@media (max-width:599px){
+  #app::before{display:none}                                              /* kein Blatt auf dem Hintergrund: eine einzige Fläche */
+  body{background:var(--e1)}
+  .sysgroup{background:none;border:0;box-shadow:none}                     /* ? und ⚙ ohne eigenen Kasten */
+  #modeSeg{box-shadow:none}
+  /* Satz oben: flache Auswahlfelder, nur die Abspieltaste ist Akzent */
+  .xp-tok,.xp-tok:hover{background:var(--e2);border-color:transparent;box-shadow:none;height:40px;font-weight:700}
+  .xp-tok.on{background:var(--e3);border-color:transparent;box-shadow:none}
+  .xp-tok:active{box-shadow:none}
+  .xp-listen{box-shadow:none;width:42px;height:42px;min-width:42px}
+  /* Griffbrett ohne Rahmen und ohne leeren Raum darüber und darunter */
+  .xp-boardwrap,.xp-boardwrap.nav{height:min(calc(100vw * .82),44dvh)}
+  #explore .xp-board{background:transparent;border-radius:0}
+  #explore .xp-board::after{box-shadow:none}                              /* keine Fensterkante */
+  /* Pfeile ruhig: ohne Füllung, Rand und Schatten */
+  .xp-nav,.xp-nav:hover{background:none;border:0;box-shadow:none;color:var(--muted)}
+  .xp-nav:active{background:var(--e2)}
+  /* Klappbereiche als ruhige Liste mit Trennlinien statt einzelner Kästen */
+  .xp-drawers{gap:0}
+  .xp-dr-h,.xp-dr-h:hover{background:none;border:0;border-top:1px solid var(--line-2);border-radius:0;box-shadow:none;min-height:52px;padding-left:4px;padding-right:4px}
+  .xp-dr-c{background:none;border:0;box-shadow:none;padding:4px 4px 12px}
+}
 </style>
 </head>
 <body class="home">
@@ -6215,9 +6239,9 @@ body:has(.pop.open) .cs-hint,body:has(.pop.open) .pt-tip{visibility:hidden}   /*
   var TECH_HINT = { bend: 'b', slide: 'sl', hammer: 'H', pull: 'P', vibrato: '~', palmMute: 'PM', harmonic: '◇', mute: 'x', tap: 'T' };
   // --- Page theme (dark default / light): only the surroundings change – the neck itself stays a real guitar neck ---
   var THEMES = {
-    dark: { bg: ['#2a303c', '#1b1f29', '#0f1218'], glow: 'rgba(120,140,180,0.16)', vign: 'rgba(0,0,0,0.45)', band: '8,10,14', bandA: [0.72, 0.86],
+    dark: { bg: ['#2b2723', '#201d1a', '#151311'], glow: 'rgba(255,236,214,0.07)', vign: 'rgba(0,0,0,0.4)', band: '12,10,9', bandA: [0.72, 0.86],
       fretNum: ['rgba(255,255,255,0.74)', 'rgba(255,255,255,0.5)'], nameCol: '10,12,16', nameOn: '#ffffff', nameOff: 'rgba(255,255,255,0.66)', nameStroke: 'rgba(0,0,0,0.75)', nameStrokeW: 3,
-      quiet: '13,11,10', tagBg: 'rgba(14,17,23,0.9)', tagInk: 0, shadow: 'rgba(0,0,0,0.62)' },
+      quiet: '13,11,10', tagBg: 'rgba(24,21,18,0.9)', tagInk: 0, shadow: 'rgba(0,0,0,0.62)' },
     light: { bg: ['#ece5da', '#e3dacd', '#d8cebf'], glow: 'rgba(255,253,248,0.55)', vign: 'rgba(120,96,70,0.16)', band: '236,229,218', bandA: [0.7, 0.92],
       fretNum: ['rgba(38,30,23,0.92)', 'rgba(38,30,23,0.72)'], nameCol: '236,229,218', nameOn: '#1f1812', nameOff: 'rgba(38,30,23,0.78)', nameStroke: 'rgba(250,246,239,0.85)', nameStrokeW: 1.8,
       quiet: '226,218,206', tagBg: 'rgba(253,250,245,0.95)', tagInk: 0.45, shadow: 'rgba(70,48,25,0.42)' }
