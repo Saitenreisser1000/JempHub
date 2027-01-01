@@ -746,7 +746,6 @@
       "description": "1829",
       "status": "active",
       "url": "https://salzburg.jemphub.com/",
-      "nurBackend": true,
       "defaultEra": "1829",
       "eras": [
         {
