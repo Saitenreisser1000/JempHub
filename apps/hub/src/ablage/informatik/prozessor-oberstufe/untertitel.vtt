@@ -1,0 +1,247 @@
+WEBVTT
+
+00:09.880 --> 00:14.180
+Eine einzige Zeile Code: c gleich a plus b.
+
+00:14.890 --> 00:18.099
+Bis daraus ein Ergebnis wird, arbeiten Transistoren,
+
+00:18.119 --> 00:20.900
+Gatter, Register und Caches zusammen.
+
+00:21.280 --> 00:25.480
+Dieses Video folgt dieser einen Zeile durch den ganzen Prozessor.
+
+00:27.046 --> 00:29.226
+Ganz unten steht der Transistor.
+
+00:29.246 --> 00:34.026
+Eine Spannung am Gate entscheidet, ob zwischen Source und Drain Strom fließt.
+
+00:34.446 --> 00:39.146
+In der CMOS-Technik arbeiten immer zwei Typen als Gegenspieler.
+
+00:39.166 --> 00:42.136
+Der eine leitet bei Eins, der andere bei Null.
+
+00:42.526 --> 00:46.306
+Das einfachste Beispiel ist der Inverter: Aus Eins wird Null,
+
+00:46.326 --> 00:48.076
+und aus Null wird Eins.
+
+00:48.286 --> 00:50.826
+In Ruhe fließt dabei fast kein Strom.
+
+00:50.846 --> 00:53.466
+Energie kostet vor allem das Umschalten.
+
+00:55.046 --> 00:57.826
+Vier Transistoren ergeben ein Nand-Gatter.
+
+00:57.846 --> 01:00.946
+Allein daraus lässt sich jede andere Logik bauen.
+
+01:01.386 --> 01:03.746
+Zum Rechnen braucht es den Volladdierer.
+
+01:03.766 --> 01:06.786
+Er addiert zwei Bits und einen Übertrag.
+
+01:07.046 --> 01:11.506
+Heraus kommen eine Summe und ein neuer Übertrag für die nächste Stelle.
+
+01:11.526 --> 01:14.946
+Hängt man mehrere aneinander, addieren sie ganze Zahlen.
+
+01:14.966 --> 01:18.026
+Bei fünf plus drei wandert der Übertrag nach links,
+
+01:18.046 --> 01:20.626
+und am Ende steht da: acht.
+
+01:22.213 --> 01:24.353
+Subtrahieren kann dieselbe Schaltung.
+
+01:24.373 --> 01:28.353
+Man dreht alle Bits der zweiten Zahl um und zählt eins dazu.
+
+01:28.373 --> 01:30.833
+Das ist das Zweierkomplement.
+
+01:30.973 --> 01:34.833
+Addierer, Logik und Vergleiche bilden zusammen das Rechenwerk,
+
+01:34.853 --> 01:35.873
+die ALU.
+
+01:36.313 --> 01:40.433
+Nebenbei setzt sie Flags. Das Zero-Flag meldet zum Beispiel:
+
+01:40.453 --> 01:42.673
+Das Ergebnis ist null.
+
+01:44.246 --> 01:46.066
+Rechnen allein genügt nicht.
+
+01:46.086 --> 01:48.386
+Der Prozessor muss sich Werte auch merken.
+
+01:48.406 --> 01:50.626
+Das erledigen Flipflops.
+
+01:50.646 --> 01:53.786
+Ein Flipflop übernimmt seinen Eingang nur in dem Moment,
+
+01:53.806 --> 01:58.026
+in dem der Takt ansteigt. Dazwischen hält es den Wert fest.
+
+01:58.146 --> 02:03.186
+Vierundsechzig Flipflops nebeneinander ergeben ein 64-Bit-Register.
+
+02:04.780 --> 02:09.400
+Nun zu unserer Zeile. Der Compiler übersetzt sie in Maschinenbefehle.
+
+02:09.660 --> 02:14.520
+Lade a. Lade b. Addiere. Speichere c.
+
+02:14.700 --> 02:17.640
+Jeder Befehl ist selbst nur ein Bitmuster.
+
+02:17.660 --> 02:19.960
+Der Opcode sagt, was zu tun ist.
+
+02:19.980 --> 02:22.600
+Der Rest nennt vor allem die Register.
+
+02:22.300 --> 02:26.079
+Welche Befehle es gibt, legt die Befehlssatzarchitektur fest,
+
+02:26.100 --> 02:29.880
+zum Beispiel x86, ARM oder RISC-V.
+
+02:31.446 --> 02:34.986
+Der Befehlszähler enthält die Adresse des nächsten Befehls.
+
+02:35.006 --> 02:38.066
+Dieser wird geholt, und der Zähler rückt weiter.
+
+02:38.096 --> 02:42.106
+Das Steuerwerk dekodiert das Bitmuster und stellt die Datenwege ein,
+
+02:42.126 --> 02:43.546
+wie Weichen.
+
+02:43.246 --> 02:46.866
+Die Register liefern a und b, das Rechenwerk addiert,
+
+02:46.886 --> 02:49.066
+und das Ergebnis wird zurückgeschrieben.
+
+02:50.646 --> 02:54.346
+Würde jeder Befehl warten, bis der vorige ganz fertig ist,
+
+02:54.366 --> 02:56.586
+stünden die meisten Schaltungen still.
+
+02:56.876 --> 02:59.626
+Darum arbeitet der Prozessor wie ein Fließband.
+
+02:59.646 --> 03:03.786
+Während ein Befehl rechnet, wird der nächste schon dekodiert und der übernächste
+
+03:03.806 --> 03:04.826
+geholt.
+
+03:04.766 --> 03:08.266
+Manchmal braucht ein Befehl ein Ergebnis, das noch unterwegs ist.
+
+03:08.286 --> 03:10.346
+Dann wird es direkt weitergereicht.
+
+03:10.366 --> 03:12.506
+Das heißt Forwarding.
+
+03:14.079 --> 03:16.399
+Schwierig wird es bei einer Verzweigung.
+
+03:16.420 --> 03:19.069
+Wie geht es weiter, links oder rechts?
+
+03:19.369 --> 03:21.839
+Der Prozessor wartet nicht, er rät.
+
+03:21.859 --> 03:26.760
+Die Sprungvorhersage liegt meist in weit über neunzig Prozent der Fälle richtig.
+
+03:26.660 --> 03:29.600
+War es falsch, wird die angefangene Arbeit verworfen.
+
+03:29.620 --> 03:32.879
+Das kostet etwa fünfzehn bis zwanzig Takte.
+
+03:34.446 --> 03:39.626
+Große Kerne haben mehrere Rechenwerke und starten mehrere Befehle pro Takt.
+
+03:39.546 --> 03:43.706
+Muss einer auf Daten warten, ziehen sie unabhängige Befehle einfach vor.
+
+03:43.726 --> 03:46.666
+Am Ende stimmt die Reihenfolge trotzdem wieder.
+
+03:48.246 --> 03:50.326
+Der größte Bremser ist der Speicher.
+
+03:50.346 --> 03:54.966
+Ein Zugriff auf den Arbeitsspeicher dauert leicht zweihundert Takte und mehr.
+
+03:54.906 --> 03:59.286
+Dazwischen liegen Caches. L1 antwortet nach etwa vier Takten,
+
+03:59.306 --> 04:03.326
+L2 nach rund fünfzehn, L3 nach etwa fünfzig.
+
+04:03.336 --> 04:07.526
+Geladen wird nie ein einzelnes Byte, sondern eine ganze Cachezeile,
+
+04:07.546 --> 04:09.766
+meist 64 Byte.
+
+04:09.466 --> 04:13.886
+Wer Daten der Reihe nach liest, findet deshalb fast alles schon im Cache.
+
+04:15.480 --> 04:17.900
+Warum erhöht man nicht einfach den Takt?
+
+04:17.870 --> 04:21.540
+Die Leistung wächst mit dem Takt und mit dem Quadrat der Spannung.
+
+04:21.560 --> 04:23.380
+Der Chip würde zu heiß.
+
+04:23.320 --> 04:27.060
+Seit etwa 2005 steigt der Takt deshalb nur noch langsam.
+
+04:27.080 --> 04:29.380
+Stattdessen gibt es mehr Kerne.
+
+04:29.080 --> 04:31.570
+Aber nicht jede Aufgabe lässt sich aufteilen.
+
+04:31.590 --> 04:35.780
+Bleiben zehn Prozent übrig, wird sie nie mehr als zehnmal so schnell.
+
+04:37.346 --> 04:39.436
+So greift alles ineinander.
+
+04:39.666 --> 04:42.606
+Transistoren schalten. Gatter entscheiden.
+
+04:42.626 --> 04:45.806
+Das Rechenwerk rechnet. Das Steuerwerk lenkt.
+
+04:45.826 --> 04:48.046
+Und der Cache hält die Daten nah.
+
+04:48.146 --> 04:51.326
+Und aus a plus b ist c geworden.
