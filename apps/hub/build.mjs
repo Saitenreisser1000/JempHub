@@ -22,6 +22,8 @@ if (cms && new URL(cms).username) throw new Error('JEMPHUB_WP_BASE_URL darf kein
 const json = async (f) => JSON.parse(await readFile(resolve(hier, 'src/daten', f), 'utf8'))
 
 const projekte = await json('projekte.json')
+// „nurBackend“: steht im Backend, aber noch nicht auf der Website
+const sichtbar = Object.fromEntries(Object.entries(projekte).map(([b, l]) => [b, l.filter((p) => !p.nurBackend)]))
 const videos = await json('videos.json')
 // Kleine Projekte: jeder Ordner in src/ablage/<bereich>/ mit index.html wird zu einer Unterseite.
 // Zuerst Projekte mit „reihe“ in karte.json, danach die übrigen nach dem Namen.
@@ -48,7 +50,7 @@ for (const [area, liste] of Object.entries(projekte)) for (const p of liste) {
 }
 // Startseite „Aus dem Studio“: Adressen kommen immer aus projekte.json oder der Ablage
 const neu = (await json('aktuell.json')).map((n) => {
-  const q = projekte[n.bereich]?.find((p) => p.id === n.id) ?? ablage[n.bereich]?.find((p) => p.pfad === `/${n.bereich}/${n.id}/`)
+  const q = sichtbar[n.bereich]?.find((p) => p.id === n.id) ?? ablage[n.bereich]?.find((p) => p.pfad === `/${n.bereich}/${n.id}/`)
   const url = q?.url ?? q?.pfad
   if (!url) throw new Error(`aktuell.json: ${n.bereich}/${n.id} gibt es nicht oder ist noch nicht online`)
   return { ...n, url, farbe: q.farbe ?? n.bereich }
@@ -66,7 +68,7 @@ await mkdir(resolve(dist, 'css'), { recursive: true })
 for (const d of ['img', 'vid', 'fonts', 'js', 'lib']) await cp(resolve(hier, 'src', d), resolve(dist, d), { recursive: true })
 for (const d of ['admin', 'vendor']) await cp(resolve(hier, d), resolve(dist, d), { recursive: true })
 await writeFile(resolve(dist, 'css/site.css'), css)
-// Backend, Reiter „Projekte“: dieselben Bereiche und Projekte wie auf der Website
+// Backend, Reiter „Projekte“: dieselben Bereiche und Projekte wie auf der Website, dazu die mit „nurBackend“
 const klein = (p) => { const i = p.image ?? p.eras?.find((e) => e.id === p.defaultEra)?.image; return i ? `/img/${i.name}-${i.widths[0]}.webp` : null }
 const kurz = (p) => ({ id: p.id, name: p.name, text: p.description, status: p.status, url: p.url, bild: klein(p) })
 const abgelegt = (b) => ablage[b].map((p) => ({ id: p.pfad.split('/')[2], name: p.name, text: p.text, status: 'active', url: p.pfad, bild: p.bild ? `${p.pfad}bild.webp` : null }))
@@ -119,7 +121,7 @@ const zurueck = `<a href="${relativ ? '../index.html' : '/'}" title="Zu JempHub"
 await mkdir(resolve(dist, 'guitarjemp'), { recursive: true })
 await writeFile(resolve(dist, 'guitarjemp/index.html'), lab.replace(stelle, () => zurueck + stelle).replace('</title>', () => `</title>\n<link rel="icon" href="${relativ ? '../' : '/'}img/icon.svg" type="image/svg+xml">`))
 
-const alle = seiten({ projekte, ablage, neu, videos, beispiele, cms })
+const alle = seiten({ projekte: sichtbar, ablage, neu, videos, beispiele, cms })
 for (const s of alle) {
   const datei = resolve(dist, `.${s.pfad.endsWith('/') ? `${s.pfad}index.html` : s.pfad}`)
   await mkdir(dirname(datei), { recursive: true })

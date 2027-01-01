@@ -18,7 +18,7 @@ Statische Seiten, gebaut mit Node ohne zusätzliche Abhängigkeiten (HTML, CSS, 
 | `src/css/site.css` | Gestaltung |
 | `admin/` | Backend: Projekte und Benutzerverwaltung der Apps |
 
-**Neues Projekt:** Eintrag in `projekte.json`, Bild als `src/img/<id>-<breite>.webp`. **Freischalten:** `status` auf `active` oder `beta` setzen und `url` eintragen.
+**Neues Projekt:** Eintrag in `projekte.json`, Bild als `src/img/<id>-<breite>.webp`. **Freischalten:** `status` auf `active` oder `beta` setzen und `url` eintragen. Mit `"nurBackend": true` steht es im Backend, aber nicht auf der Website.
 
 **Kleine Projekte ohne eigene Subdomain:** Ordner in `src/ablage/informatik/` oder `src/ablage/minispiele/` anlegen, `index.html` samt Dateien hinein, fertig. Der Build macht daraus Karte und Unterseite (`/informatik/<ordner>/`) mit Rückweg. Wahlweise `karte.json` (`name`, `text`, `reihe`) und `bild.webp` (960×600). Ohne `karte.json` zählt der `<title>`. Pfade im Projekt relativ halten. Google-Schriften ersetzt der Build durch eigene aus `src/fonts/ablage/` (`<name>-<stärke>.woff2`); fehlt eine, bricht er ab.
 
