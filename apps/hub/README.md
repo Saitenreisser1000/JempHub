@@ -16,7 +16,7 @@ Statische Seiten, gebaut mit Node ohne zusätzliche Abhängigkeiten (HTML, CSS, 
 | `src/seiten.mjs`, `src/komponenten.mjs` | Seiten und Bausteine |
 | `src/js/` | Farbschema, Menü, Zeitauswahl, Blog |
 | `src/css/site.css` | Gestaltung |
-| `admin/` | Benutzerverwaltung der Apps, unverändert |
+| `admin/` | Backend: Projekte und Benutzerverwaltung der Apps |
 
 **Neues Projekt:** Eintrag in `projekte.json`, Bild als `src/img/<id>-<breite>.webp`. **Freischalten:** `status` auf `active` oder `beta` setzen und `url` eintragen.
 
@@ -31,6 +31,8 @@ Statische Seiten, gebaut mit Node ohne zusätzliche Abhängigkeiten (HTML, CSS, 
 **GuitarJemp:** `/guitarjemp/` ist die neue Testversion („GuitarJemp Lab“). Quelle ist `src/apps/guitarjemp/index.html`, eine in sich geschlossene Seite. Gegenüber dem Lab fehlt absichtlich die Eingabeleiste mit Claude; bei einem neuen Stand wieder entfernen (ein Test prüft das). Die bisherige App (`apps/guitar`, guitarjemp.jemphub.com, mit Konten) läuft unverändert weiter, ist auf der Website aber nicht mehr verlinkt.
 
 **Epochen:** Die Modelle Freistadt und Liebenau kennen noch keine Direktlinks auf eine Zeit. Deshalb ist `url` je Epoche `null`, der Knopf führt zum Modell und ein Hinweis sagt, dass die Zeit dort eingestellt wird. Gibt es Direktlinks, einfach eintragen.
+
+**Backend, Reiter „Projekte“** (`/admin/#projekte`): Bereiche wie auf der Website, bei den Maps die Liste, welche Map welche Funktion hat. `admin/projekte.json` schreibt der Build. `admin/maps/<id>.json` schreibt jede Map bei ihrer Veröffentlichung auf den Server (`deploy/funktionen.mjs` in den Map-Repos, Quelle Freistadt). Diese Dateien sind nicht im Git, der Deploy des Hubs darf sie nicht löschen. Die Listen selbst liegen offen auf dem Server, nur die Ansicht verlangt die Anmeldung.
 
 **Farbschema:** nutzt denselben Speicher wie `packages/theme`, die Wahl gilt also auch in den Musik-Apps.
 

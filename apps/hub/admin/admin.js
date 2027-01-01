@@ -1,6 +1,8 @@
-// JempHub Admin: Benutzer, Rollen, Verbindungen, Freigaben, Einstellungen.
+// JempHub Admin: Projekte (projekte.js), Benutzer, Rollen, Verbindungen, Freigaben, Einstellungen.
 // Alle Rechte prüft die Datenbank (Funktionen gj_admin_*); diese Seite zeigt nur an.
 // Braucht config.js neben dieser Datei (nur öffentlicher anon-Key, nicht im Git).
+
+import * as projekte from './projekte.js'
 
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm'
 const $ = (s) => document.querySelector(s)
@@ -10,7 +12,8 @@ const date = (d) => (d ? new Date(d).toLocaleDateString('de-AT', { day: '2-digit
 
 let sb = null
 let me = null
-let tab = 'users'
+const REITER = { projekte: 'projects', benutzer: 'users', verbindungen: 'links', freigaben: 'shares', einstellungen: 'settings' }
+let tab = REITER[location.hash.slice(1)] || 'users'
 let filter = 'all'
 let q = ''
 let data = { users: [], links: [], shares: [], settings: null }
@@ -93,12 +96,12 @@ async function loadAll() {
 const nameOf = (u) => u.display_name || u.email
 function render() {
   const req = data.users.filter((u) => u.teacher_requested).length
-  const tabs = [['users', 'Benutzer', data.users.length], ['links', 'Verbindungen', data.links.length], ['shares', 'Freigaben', data.shares.length], ['settings', 'Einstellungen']]
+  const tabs = [['projects', 'Projekte'], ['users', 'Benutzer', data.users.length], ['links', 'Verbindungen', data.links.length], ['shares', 'Freigaben', data.shares.length], ['settings', 'Einstellungen']]
   $('#main').innerHTML =
     '<nav class="tabs" role="tablist">' +
     tabs.map(([k, l, n]) => `<button role="tab" aria-selected="${tab === k}" data-tab="${k}">${l}${n != null ? '<span class="n">' + n + '</span>' : ''}${k === 'users' && req ? '<span class="n alert" title="Lehrer-Anträge">' + req + '</span>' : ''}</button>`).join('') +
     '</nav><section id="pane"></section>'
-  ;({ users: renderUsers, links: renderLinks, shares: renderShares, settings: renderSettings })[tab]()
+  ;({ projects: () => projekte.zeige($('#pane')), users: renderUsers, links: renderLinks, shares: renderShares, settings: renderSettings })[tab]()
 }
 
 function renderUsers() {
@@ -191,7 +194,12 @@ async function act(fn, ok) {
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button')
   if (!b || !me) return
-  if (b.dataset.tab) { tab = b.dataset.tab; return render() }
+  if (b.dataset.tab) {
+    tab = b.dataset.tab
+    history.replaceState(null, '', '#' + Object.keys(REITER).find((k) => REITER[k] === tab))
+    return render()
+  }
+  if (tab === 'projects' && projekte.klick(b, $('#pane'))) return
   if (b.dataset.filter) { filter = b.dataset.filter; return renderUsers() }
   if (b.dataset.role) return act(() => rpc('gj_admin_set_role', { p_user: b.dataset.id, p_role: b.dataset.role }), 'Rolle geändert')
   if (b.dataset.ban) return act(() => rpc('gj_admin_set_banned', { p_user: b.dataset.ban, p_banned: b.dataset.on === '1' }), b.dataset.on === '1' ? 'Gesperrt' : 'Entsperrt')
@@ -212,6 +220,12 @@ document.addEventListener('click', async (e) => {
 document.addEventListener('change', (e) => {
   const s = e.target.closest('[data-setrole]')
   if (s) act(() => rpc('gj_admin_set_role', { p_user: s.dataset.setrole, p_role: s.value }), 'Rolle geändert')
+})
+// Zurück im Tab: Liste der Projekte neu holen, falls inzwischen etwas veröffentlicht wurde
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !me || tab !== 'projects') return
+  await projekte.lade()
+  if (tab === 'projects' && $('#pane')) projekte.zeige($('#pane'))
 })
 
 init()

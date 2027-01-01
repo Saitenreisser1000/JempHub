@@ -72,3 +72,65 @@ input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--brass); }
   .row .ctl { justify-content: flex-start; }
   .row .mid { display: none; }
 }
+
+/* Projekte: Bereiche wie auf der Website, Maps mit Funktionsliste */
+.chip small { font: 600 11px var(--font-mono); opacity: .7; margin-left: 2px; }
+.kacheln { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.kachel { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; padding-bottom: 12px; }
+a.kachel:hover { border-color: var(--brass); }
+.kachel img, .kachel .ohne { grid-column: 1 / -1; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--raise); display: block; }
+.kachel span { padding-left: 12px; min-width: 0; }
+.kachel small { display: block; color: var(--muted); font-size: 13px; }
+.st { font: 600 11px var(--font-mono); border: 1px solid var(--line2); border-radius: 99px; padding: 3px 8px; margin-right: 12px; color: var(--muted); }
+.st.active { color: var(--ok); border-color: currentColor; }
+.st.beta { color: var(--brass); border-color: currentColor; }
+
+.rolle { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+@media (min-width: 761px) { .rolle { overflow: visible; } .matrix thead > tr > * { position: sticky; top: 65px; z-index: 2; } }
+.matrix { border-collapse: separate; border-spacing: 0; width: 100%; table-layout: fixed; }
+.matrix th, .matrix td { font-weight: 400; text-align: center; padding: 0; border-bottom: 1px solid var(--line); background: var(--surface); }
+.matrix tbody tr:last-child > * { border-bottom: 0; }
+.matrix tr > :first-child { width: 32%; }
+.matrix thead > tr > :first-child { border-top-left-radius: 16px; }
+.matrix thead > tr > :last-child { border-top-right-radius: 16px; }
+.matrix tbody tr:last-child > :first-child { border-bottom-left-radius: 16px; }
+.matrix tbody tr:last-child > :last-child { border-bottom-right-radius: 16px; }
+.matrix thead th { padding: 10px 6px; vertical-align: top; }
+.matrix thead a { color: inherit; text-decoration: none; display: block; }
+.matrix thead img { width: 100%; max-width: 118px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 9px; display: block; margin: 0 auto 6px; }
+.matrix thead small { color: var(--muted); font-size: 11.5px; }
+.mz { display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 14px var(--font-mono); margin: 3px 0; }
+.ring { width: 20px; height: 20px; transform: rotate(-90deg); flex: none; }
+.ring circle { fill: none; stroke: var(--line2); stroke-width: 5; }
+.ring .w { stroke: var(--ok); }
+.matrix .gr th { text-align: left; background: var(--bg); padding: 16px 14px 7px; font: 700 15px var(--font-display); }
+.matrix th[scope=row] { text-align: left; }
+.matrix th button { background: none; border: 0; text-align: left; width: 100%; min-height: 40px; padding: 8px 14px; cursor: pointer; font-size: 14px; line-height: 1.25; }
+.matrix tr:hover > th[scope=row], .matrix tr:hover > td { background: var(--raise); }
+.z { position: relative; display: inline-grid; place-items: center; min-width: 34px; height: 24px; padding: 0 7px; border-radius: 99px; font: 600 12px var(--font-mono); vertical-align: middle; }
+.z.ja { background: color-mix(in srgb, var(--ok) 20%, transparent); color: color-mix(in srgb, var(--ok) 72%, var(--fg)); }
+.z.teil { background: color-mix(in srgb, var(--brass) 20%, transparent); color: color-mix(in srgb, var(--brass) 72%, var(--fg)); }
+.z.weg { background: color-mix(in srgb, var(--bad) 18%, transparent); color: var(--bad); }
+.z.unbekannt { color: var(--faint); }
+.z.nein::before { content: ""; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line2); }
+.z svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.neu { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; border-radius: 50%; background: var(--brass); border: 2px solid var(--surface); }
+.vor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.matrix .mehr td { text-align: left; background: var(--bg); padding: 10px 14px 14px; }
+.mehr dl { margin: 0; display: grid; gap: 6px; position: sticky; left: 14px; max-width: min(100%, calc(100vw - 62px)); }
+.mehr dl div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; font-size: 13.5px; }
+.mehr dt { font-weight: 600; } .mehr dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.hinweis { margin: 14px 2px 0; font-size: 13.5px; color: var(--muted); }
+.nh { margin: 28px 0 10px; }
+.neues { list-style: none; margin: 0; padding: 0; }
+.neues li { display: grid; grid-template-columns: 62px 118px 1fr; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.neues time { color: var(--faint); font: 500 12px/20px var(--font-mono); }
+.neues small { display: block; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 760px) {
+  .matrix { width: 590px; }
+  .matrix tr > :first-child { width: 150px; position: sticky; left: 0; z-index: 1; }
+  .matrix .gr th span { position: sticky; left: 14px; }
+  .matrix th button { padding: 8px 8px 8px 12px; font-size: 13px; }
+  .matrix .mehr td { position: static; width: auto; }
+  .neues li { grid-template-columns: 54px 1fr; } .neues li > span { grid-column: 2; }
+}
