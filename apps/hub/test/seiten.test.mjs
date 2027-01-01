@@ -113,3 +113,9 @@ test('Videos: Mischen behält jedes Video genau einmal', async () => {
   const l = [1, 2, 3, 4, 5, 6, 7]
   for (let i = 0; i < 50; i++) assert.deepEqual(mischen(l).sort(), l)
 })
+test('Backend: gleiche Bereiche wie auf der Website, Bilder vorhanden', () => {
+  const b = JSON.parse(lies(prod, 'admin/projekte.json'))
+  assert.deepEqual(b.map((x) => x.id), ['musik', 'maps', 'spiele', 'informatik'])
+  assert.deepEqual(b[1].projekte.map((p) => p.id), projekte.maps.map((p) => p.id))
+  for (const p of b.flatMap((x) => x.projekte)) if (p.bild) assert.ok(existsSync(join(prod, p.bild)), p.bild)
+})
