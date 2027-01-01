@@ -123,14 +123,14 @@
     {
       "id": "freistadt",
       "name": "Freistadt",
-      "description": "um 1000 bis 1955",
+      "description": "um 1000 bis 1990",
       "status": "active",
       "url": "https://freistadt.jemphub.com/",
       "defaultEra": "1649",
       "eras": [
         {
           "id": "1000",
-          "label": "um 1000",
+          "label": "1000",
           "image": {
             "name": "freistadt-1000",
             "widths": [
@@ -143,6 +143,42 @@
               5
             ],
             "alt": "Freistadt um 1000: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1280",
+          "label": "1280",
+          "image": {
+            "name": "freistadt-1280",
+            "widths": [
+              640,
+              960,
+              1440
+            ],
+            "ratio": [
+              8,
+              5
+            ],
+            "alt": "Freistadt 1280: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1507",
+          "label": "1507",
+          "image": {
+            "name": "freistadt-1507",
+            "widths": [
+              640,
+              960,
+              1440
+            ],
+            "ratio": [
+              8,
+              5
+            ],
+            "alt": "Freistadt 1507: Blick von oben auf das 3D-Modell"
           },
           "url": null
         },
@@ -215,6 +251,42 @@
               5
             ],
             "alt": "Freistadt 1955: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1975",
+          "label": "1975",
+          "image": {
+            "name": "freistadt-1975",
+            "widths": [
+              640,
+              960,
+              1440
+            ],
+            "ratio": [
+              8,
+              5
+            ],
+            "alt": "Freistadt 1975: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1990",
+          "label": "1990",
+          "image": {
+            "name": "freistadt-1990",
+            "widths": [
+              640,
+              960,
+              1440
+            ],
+            "ratio": [
+              8,
+              5
+            ],
+            "alt": "Freistadt 1990: Blick von oben auf das 3D-Modell"
           },
           "url": null
         }
@@ -396,10 +468,61 @@
     {
       "id": "linz",
       "name": "Linz",
-      "description": "1626, 1835, 1910, 1950",
+      "description": "150, 1240, 1492, 1626, 1835, 1910, 1950",
       "status": "active",
       "url": "https://linz.jemphub.com/",
       "eras": [
+        {
+          "id": "150",
+          "label": "150",
+          "image": {
+            "name": "linz-150",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 150: Römisches Kastell und Siedlung Lentia von oben"
+          },
+          "url": null
+        },
+        {
+          "id": "1240",
+          "label": "1240",
+          "image": {
+            "name": "linz-1240",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 1240: Junge Stadt mit Burg und Mauer von oben"
+          },
+          "url": null
+        },
+        {
+          "id": "1492",
+          "label": "1492",
+          "image": {
+            "name": "linz-1492",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Linz 1492: Stadt mit Mauer und Schloss von oben"
+          },
+          "url": null
+        },
         {
           "id": "1626",
           "label": "1626",

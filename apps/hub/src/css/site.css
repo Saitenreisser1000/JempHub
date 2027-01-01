@@ -165,5 +165,6 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
  .raster .inhalt:not(:has(.marke)){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:center;min-height:76px;padding-top:10px}.raster .inhalt:not(:has(.marke)) .fuss{grid-column:2;grid-row:1/3;margin:0;padding:0;min-height:0;width:auto;align-self:center;justify-content:flex-end}
  .raster .inhalt:not(:has(.marke)) .status{position:absolute;top:20px;right:20px}.raster .status[data-status=soon]{background:var(--surface);border-color:var(--karte-rand)}
 }
+@media(max-width:480px){.zeiten:has(li:nth-child(8)) li{font-size:clamp(.72rem,3.6vw,1rem)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:0s!important}.karte:hover{transform:none!important}}
 @media(forced-colors:active){.zeiten i{forced-color-adjust:none}}
