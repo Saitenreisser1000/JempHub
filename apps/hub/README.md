@@ -24,7 +24,7 @@ Statische Seiten, gebaut mit Node ohne zusätzliche Abhängigkeiten (HTML, CSS, 
 
 **Aktuelle Projekte:** „Aus dem Studio“ auf der Startseite steht in `src/daten/aktuell.json`: das erste groß links, zwei weitere rechts (`bereich`, `id` aus `projekte.json` oder Ordnername der Ablage, `name`, `text`, `bild`). Die Adresse holt der Build selbst. Bild groß 640/960/1440, klein 320/480 (5:4). Der Blog erscheint auf der Startseite erst, wenn es Beiträge gibt.
 
-**Maps:** Die Zeiten eines Ortes gehen ineinander über (`src/js/morph.js`). Dafür müssen alle Bilder eines Ortes vom selben Standpunkt sein. Wien: Kamera (−640, 450, 260), Blick auf (−90, 180, −190), Öffnung 46°, 9:12 Uhr, 3:2. Liebenau: Standort (22, 150), 52 m über dem Boden, Blick nach (30, 0), Neigung −0,36, 9:12 Uhr, 1170×780, daraus der Ausschnitt 1050×700 oben, 60 px vom linken Rand.
+**Maps:** Die Zeiten eines Ortes gehen ineinander über (`src/js/morph.js`). Dafür müssen alle Bilder eines Ortes vom selben Standpunkt sein. Wien: Kamera (−640, 450, 260), Blick auf (−90, 180, −190), Öffnung 46°, 9:12 Uhr, 3:2. Liebenau: Standort (22, 150), 52 m über dem Boden, Blick nach (30, 0), Neigung −0,36, 9:12 Uhr, 1170×780, daraus der Ausschnitt 1050×700 oben, 60 px vom linken Rand. Freistadt: die Startbilder des Modells (`site/tex/start<Jahr>_q.webp` im Repo Freistadt), 1440×900.
 
 **Videos:** Die Startseite zeigt zufällig ausgewählte Videos (PC 3, Tablet 2, Handy 1) mit „Andere zeigen“. Neues Video: `src/vid/<id>.mp4` (H.264, 16:9) und Vorschaubild `src/vid/<id>.webp` ablegen, Eintrag in `src/daten/videos.json`. `"fest": true` = beim Öffnen immer zu sehen. Mit `src` lässt sich eine Datei auf einer eigenen Subdomain nutzen.
 
