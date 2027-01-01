@@ -16,10 +16,10 @@ const seiten = (d) => readdirSync(d, { recursive: true }).filter((f) => f.endsWi
 const alleProjekte = JSON.parse(lies(hub, 'src/daten/projekte.json'))
 const projekte = Object.fromEntries(Object.entries(alleProjekte).map(([b, l]) => [b, l.filter((p) => !p.nurBackend)]))
 
-test('Datensatz: 6 Musik, 4 Maps, 4 Spiele mit richtigem Status', () => {
+test('Datensatz: 6 Musik, 6 Maps, 4 Spiele mit richtigem Status', () => {
   const st = (a) => projekte[a].map((p) => p.status).sort().join()
   assert.equal(st('musik'), 'active,active,beta,beta,beta,soon')
-  assert.equal(st('maps'), 'active,active,active,active,active')
+  assert.equal(st('maps'), 'active,active,active,active,active,active')
   assert.equal(st('spiele'), 'active,active,active,soon')
 })
 test('Jedes aktive Projekt hat genau einen Link, „Bald“ keinen', () => {

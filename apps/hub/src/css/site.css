@@ -104,9 +104,9 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 .leiste a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}.leiste a:hover{color:var(--text);text-decoration:underline;text-underline-offset:4px}.leiste h1{font:600 .9375rem/1.3 var(--schrift);color:var(--text);overflow:hidden;text-overflow:ellipsis}
 
 /* Maps */
-/* Freistadt groß, zwei Orte daneben, alle weiteren je zur Hälfte */
-.orte{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(16px,1.6vw,22px);align-items:stretch}
-.orte .karte{padding:12px;height:auto}.orte>*{grid-column:span 4}.orte .gross{grid-column:span 6;grid-row:1/3}.orte>:nth-child(n+4){grid-column:span 5}
+/* Freistadt groß, zwei Orte daneben, darunter drei je Reihe (unter 1200 px zwei, ein einzelner letzter über die ganze Breite) */
+.orte{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:clamp(16px,1.6vw,22px);align-items:stretch}
+.orte .karte{padding:12px;height:auto}.orte>*{grid-column:span 12}.orte .gross{grid-column:span 18;grid-row:1/3}.orte>:nth-child(n+4){grid-column:span 10}
 .orte h2{font:700 clamp(1.4rem,2vw,1.85rem)/1.2 var(--schrift)}.gross h2{font-size:clamp(1.7rem,2.7vw,2.4rem)}
 .gross .rahmen{aspect-ratio:1.95;flex:1 1 auto}.liebenau .rahmen{aspect-ratio:2.5}
 .ortszeile{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;padding:16px 8px 6px}
@@ -136,7 +136,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:
 .vorspann #vorspann{position:fixed;inset:0;z-index:20;display:grid;place-items:center;border:0;background:#17130f;animation:weg .7s ease-in forwards}#vorspann .pv{font-size:clamp(8px,min(2.8vw,3.3vh),14px)}
 @keyframes weg{0%,62%{opacity:1}99%{opacity:0;visibility:visible}100%{opacity:0;visibility:hidden}}
 
-@media(max-width:1199px){.bereiche{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1199px){.bereiche{grid-template-columns:repeat(2,minmax(0,1fr))}.orte>:nth-child(n+4){grid-column:span 15}.orte>:nth-child(2n+4):last-child{grid-column:1/-1}}
 @media(max-width:1023px){
  .videos{grid-template-columns:repeat(2,minmax(0,1fr))}.videos li:nth-child(n+3){display:none}
  .raster{grid-template-columns:repeat(2,minmax(0,1fr))}
