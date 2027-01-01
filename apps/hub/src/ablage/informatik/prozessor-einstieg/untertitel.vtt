@@ -1,0 +1,172 @@
+WEBVTT
+
+00:09.880 --> 00:13.330
+Du tippst auf ein Symbol, und sofort geht die App auf.
+
+00:13.680 --> 00:18.580
+In diesem Augenblick hat ein winziger Chip Milliarden kleine Schritte erledigt:
+
+00:18.600 --> 00:19.810
+der Prozessor.
+
+00:20.160 --> 00:22.770
+Schauen wir hinein, Schritt für Schritt.
+
+00:24.346 --> 00:26.646
+Ein Prozessor besteht aus Schaltern.
+
+00:26.666 --> 00:28.806
+Sie heißen Transistoren.
+
+00:28.826 --> 00:33.806
+Jeder kann nur zwei Dinge: Strom sperren oder Strom durchlassen.
+
+00:33.786 --> 00:38.766
+Vereinfacht gesagt: Gesperrt ist eine Null, offen ist eine Eins.
+
+00:38.796 --> 00:41.766
+Auf einem Chip, kaum größer als ein Daumennagel,
+
+00:41.786 --> 00:44.086
+sitzen Milliarden davon.
+
+00:45.680 --> 00:47.929
+Mit Null und Eins kann man zählen.
+
+00:47.949 --> 00:51.689
+Jede Stelle ist doppelt so viel wert wie die Stelle rechts daneben.
+
+00:51.790 --> 00:55.089
+Eins, zwei, vier, acht.
+
+00:55.059 --> 00:58.410
+Die Fünf ist also eine Vier und eine Eins.
+
+00:58.349 --> 01:00.649
+Eine einzelne Stelle heißt Bit.
+
+01:00.669 --> 01:02.730
+Acht Bit sind ein Byte.
+
+01:04.313 --> 01:07.983
+Schaltet man einige Transistoren zusammen, entsteht ein Gatter.
+
+01:08.003 --> 01:10.503
+Es trifft eine winzige Entscheidung.
+
+01:10.593 --> 01:13.313
+Das Und-Gatter gibt nur dann eine Eins weiter,
+
+01:13.333 --> 01:15.863
+wenn beide Eingänge eine Eins haben.
+
+01:15.953 --> 01:19.063
+Dem Oder-Gatter genügt eine einzige Eins.
+
+01:19.093 --> 01:21.823
+Und aus vielen solchen Gattern entsteht eine Schaltung,
+
+01:21.843 --> 01:23.183
+die addieren kann.
+
+01:24.780 --> 01:28.080
+Im Prozessor arbeiten drei Teile zusammen.
+
+01:27.830 --> 01:30.720
+Das Rechenwerk rechnet und vergleicht.
+
+01:30.720 --> 01:35.520
+Die Register sind winzige Ablagen für Zahlen, die gerade gebraucht werden.
+
+01:35.220 --> 01:38.480
+Und das Steuerwerk sagt allen, was zu tun ist.
+
+01:38.720 --> 01:42.400
+Programm und Daten liegen daneben, im Arbeitsspeicher.
+
+01:43.979 --> 01:47.170
+Ein Programm ist eine Liste sehr einfacher Befehle.
+
+01:47.270 --> 01:50.690
+Zum Beispiel: Lade fünf. Addiere drei.
+
+01:50.710 --> 01:52.690
+Speichere das Ergebnis.
+
+01:52.759 --> 01:56.530
+Der Prozessor arbeitet sie immer im gleichen Kreislauf ab.
+
+01:56.530 --> 02:00.170
+Holen: Der nächste Befehl kommt aus dem Speicher.
+
+02:00.139 --> 02:04.130
+Dekodieren: Das Steuerwerk erkennt, was gemeint ist.
+
+02:04.250 --> 02:08.570
+Ausführen: Das Rechenwerk macht aus fünf und drei eine Acht.
+
+02:08.519 --> 02:11.369
+Und schon ist der nächste Befehl an der Reihe.
+
+02:12.946 --> 02:15.756
+Damit alle im Gleichschritt bleiben, gibt es einen Takt,
+
+02:15.776 --> 02:17.676
+wie bei einem Metronom.
+
+02:17.456 --> 02:22.156
+Vier Gigahertz bedeuten vier Milliarden Schläge in jeder Sekunde.
+
+02:21.856 --> 02:26.316
+In der Zeit eines einzigen Schlags kommt sogar das Licht nur siebeneinhalb Zentimeter
+
+02:26.336 --> 02:26.986
+weit.
+
+02:28.579 --> 02:32.480
+Für dieses Tempo ist der Arbeitsspeicher viel zu langsam.
+
+02:32.179 --> 02:36.399
+Darum liegt ein kleiner, schneller Zwischenspeicher direkt im Prozessor:
+
+02:36.420 --> 02:37.359
+der Cache.
+
+02:37.510 --> 02:39.920
+Das ist wie beim Kochen. Was du ständig brauchst,
+
+02:39.940 --> 02:41.399
+liegt auf der Arbeitsplatte.
+
+02:41.420 --> 02:43.559
+Der Rest bleibt im Keller.
+
+02:45.146 --> 02:47.656
+Moderne Prozessoren haben mehrere Kerne.
+
+02:47.676 --> 02:51.036
+Jeder Kern kann für sich allein Befehle abarbeiten.
+
+02:51.916 --> 02:55.416
+So laufen mehrere Programme wirklich gleichzeitig.
+
+02:56.980 --> 02:58.959
+Und jetzt alles zusammen.
+
+02:59.579 --> 03:01.519
+Schalter werden zu Gattern.
+
+03:01.540 --> 03:03.790
+Gatter werden zu einem Rechenwerk.
+
+03:04.459 --> 03:08.839
+Der Takt gibt das Tempo vor, und Befehl für Befehl wird geholt,
+
+03:08.859 --> 03:10.989
+dekodiert und ausgeführt.
+
+03:11.700 --> 03:14.320
+Jeder einzelne Schritt ist kinderleicht.
+
+03:14.340 --> 03:17.679
+Aber es sind Milliarden, in jeder Sekunde.
