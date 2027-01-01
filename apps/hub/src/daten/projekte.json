@@ -223,11 +223,45 @@
     {
       "id": "liebenau",
       "name": "Liebenau",
-      "description": "1827, 1958",
+      "description": "1683, 1770, 1827, 1958",
       "status": "active",
       "url": "https://liebenau.jemphub.com/",
       "defaultEra": "1827",
       "eras": [
+        {
+          "id": "1683",
+          "label": "1683",
+          "image": {
+            "name": "liebenau-1683",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Liebenau 1683: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
+        {
+          "id": "1770",
+          "label": "1770",
+          "image": {
+            "name": "liebenau-1770",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Liebenau 1770: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        },
         {
           "id": "1827",
           "label": "1827",
