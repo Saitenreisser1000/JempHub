@@ -739,6 +739,34 @@
           "url": null
         }
       ]
+    },
+    {
+      "id": "salzburg",
+      "name": "Salzburg",
+      "description": "1829",
+      "status": "active",
+      "url": "https://salzburg.jemphub.com/",
+      "nurBackend": true,
+      "defaultEra": "1829",
+      "eras": [
+        {
+          "id": "1829",
+          "label": "1829",
+          "image": {
+            "name": "salzburg-1829",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Salzburg 1829: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        }
+      ]
     }
   ],
   "spiele": [

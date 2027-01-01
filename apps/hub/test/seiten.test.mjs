@@ -13,7 +13,8 @@ const bauen = (name, args = [], env = {}) => { execFileSync('node', ['build.mjs'
 const prod = bauen('prod'), dev = bauen('dev', ['--beispiele']), rel = bauen('rel', ['--beispiele', '--relativ'])
 const lies = (d, f) => readFileSync(join(d, f), 'utf8')
 const seiten = (d) => readdirSync(d, { recursive: true }).filter((f) => f.endsWith('.html') && !f.startsWith('admin') && !f.startsWith('vendor') && !f.startsWith('guitarjemp') && !/^(informatik|minispiele)[\\/]./.test(f.replace(/^(informatik|minispiele)[\\/]index\.html$/, '')))
-const projekte = JSON.parse(lies(hub, 'src/daten/projekte.json'))
+const alleProjekte = JSON.parse(lies(hub, 'src/daten/projekte.json'))
+const projekte = Object.fromEntries(Object.entries(alleProjekte).map(([b, l]) => [b, l.filter((p) => !p.nurBackend)]))
 
 test('Datensatz: 6 Musik, 4 Maps, 4 Spiele mit richtigem Status', () => {
   const st = (a) => projekte[a].map((p) => p.status).sort().join()
@@ -116,6 +117,8 @@ test('Videos: Mischen behält jedes Video genau einmal', async () => {
 test('Backend: gleiche Bereiche wie auf der Website, Bilder vorhanden', () => {
   const b = JSON.parse(lies(prod, 'admin/projekte.json'))
   assert.deepEqual(b.map((x) => x.id), ['musik', 'maps', 'spiele', 'informatik'])
-  assert.deepEqual(b[1].projekte.map((p) => p.id), projekte.maps.map((p) => p.id))
+  assert.deepEqual(b[1].projekte.map((p) => p.id), alleProjekte.maps.map((p) => p.id))
+  const h = lies(prod, 'maps/index.html')
+  for (const p of alleProjekte.maps) assert.equal(h.includes(p.url), !p.nurBackend, p.id)
   for (const p of b.flatMap((x) => x.projekte)) if (p.bild) assert.ok(existsSync(join(prod, p.bild)), p.bild)
 })
