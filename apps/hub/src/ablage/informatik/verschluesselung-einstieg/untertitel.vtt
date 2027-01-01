@@ -1,0 +1,199 @@
+WEBVTT
+
+00:00:09.880 --> 00:00:11.540
+Du schickst eine Nachricht.
+
+00:00:11.560 --> 00:00:15.020
+Unterwegs kommt sie an vielen fremden Geräten vorbei.
+
+00:00:15.000 --> 00:00:17.060
+Jedes davon könnte mitlesen.
+
+00:00:17.240 --> 00:00:19.460
+Außer, du machst sie unlesbar.
+
+00:00:19.480 --> 00:00:21.860
+Genau das passiert heute fast immer.
+
+00:00:21.880 --> 00:00:23.730
+Man nennt es Verschlüsselung.
+
+00:00:25.313 --> 00:00:31.093
+Die Idee ist uralt. Schon Julius Cäsar verschob jeden Buchstaben um drei Stellen.
+
+00:00:31.113 --> 00:00:34.533
+Aus A wird D, aus B wird E.
+
+00:00:34.623 --> 00:00:39.373
+Aus Hallo wird so: K, D, O, O, R.
+
+00:00:39.443 --> 00:00:42.413
+Wer die Zahl Drei kennt, schiebt alles wieder zurück.
+
+00:00:42.433 --> 00:00:44.773
+Diese Zahl ist der Schlüssel.
+
+00:00:46.346 --> 00:00:49.456
+Aber das Alphabet hat nur 26 Buchstaben.
+
+00:00:49.476 --> 00:00:52.656
+Also gibt es nur 25 mögliche Schlüssel.
+
+00:00:52.666 --> 00:00:54.656
+Die probiert man einfach alle durch.
+
+00:00:54.676 --> 00:00:58.016
+Und irgendwann steht da ein Wort, das Sinn ergibt.
+
+00:00:58.086 --> 00:01:01.106
+Ein guter Schlüssel braucht deshalb so viele Möglichkeiten,
+
+00:01:01.126 --> 00:01:04.056
+dass Durchprobieren aussichtslos ist.
+
+00:01:05.646 --> 00:01:11.356
+Moderne Verfahren nehmen Schlüssel aus 128 oder 256 Bit,
+
+00:01:11.376 --> 00:01:13.836
+also aus Nullen und Einsen.
+
+00:01:13.536 --> 00:01:18.636
+Schon bei 128 Bit gibt es weit mehr Schlüssel als Sandkörner auf der ganzen
+
+00:01:18.656 --> 00:01:23.756
+Erde. Selbst die schnellsten Computer würden Milliarden Jahre suchen.
+
+00:01:23.576 --> 00:01:27.196
+Ein Haken bleibt: Beide Seiten brauchen denselben Schlüssel.
+
+00:01:27.216 --> 00:01:30.516
+Wie schickt man ihn, ohne dass ihn jemand abfängt?
+
+00:01:32.080 --> 00:01:36.320
+Die Lösung ist ein Trick. Stell dir offene Vorhängeschlösser vor.
+
+00:01:36.340 --> 00:01:38.080
+Anna verteilt sie an alle.
+
+00:01:38.500 --> 00:01:42.800
+Ben legt seine Nachricht in eine Kiste und lässt Annas Schloss zuschnappen.
+
+00:01:42.820 --> 00:01:46.080
+Jetzt kommt niemand mehr hinein, nicht einmal Ben.
+
+00:01:46.090 --> 00:01:48.160
+Nur Anna hat den passenden Schlüssel.
+
+00:01:48.180 --> 00:01:51.040
+Und der hat ihr Zimmer nie verlassen.
+
+00:01:52.613 --> 00:01:54.693
+All das erledigt dein Gerät für dich.
+
+00:01:54.713 --> 00:01:58.853
+Im Browser erkennst du es am S in HTTPS.
+
+00:01:58.873 --> 00:02:01.953
+Viele Messenger verschlüsseln sogar von Ende zu Ende.
+
+00:02:01.973 --> 00:02:04.773
+Dann kann nicht einmal der Anbieter mitlesen.
+
+00:02:04.783 --> 00:02:08.013
+Aber Vorsicht: Verschlüsselt heißt nicht ehrlich.
+
+00:02:08.033 --> 00:02:11.533
+Auch eine Betrugsseite kann HTTPS haben.
+
+00:02:13.113 --> 00:02:16.793
+Die beste Tür nützt nichts, wenn der Schlüssel unter der Matte liegt.
+
+00:02:16.813 --> 00:02:19.833
+Und dieser Schlüssel ist oft dein Passwort.
+
+00:02:20.123 --> 00:02:21.873
+Angreifer tippen nicht selbst.
+
+00:02:21.893 --> 00:02:25.873
+Ihre Programme probieren zuerst lange Listen mit beliebten Passwörtern:
+
+00:02:25.893 --> 00:02:29.193
+Zahlenreihen, Namen, Geburtstage.
+
+00:02:28.893 --> 00:02:33.713
+Danach probieren sie alles durch, Milliarden Versuche pro Sekunde.
+
+00:02:35.280 --> 00:02:40.329
+Was hilft, ist Länge. Jeder weitere Kleinbuchstabe macht die Suche sechsundzwanzigmal
+
+00:02:40.350 --> 00:02:41.770
+so lang.
+
+00:02:41.460 --> 00:02:44.570
+Nimm zum Beispiel vier oder mehr zufällige Wörter.
+
+00:02:44.590 --> 00:02:47.770
+Kaktus, Trompete, Nebel, Fahrrad.
+
+00:02:47.790 --> 00:02:51.370
+Das kannst du dir merken, und ein Programm errät es kaum.
+
+00:02:51.230 --> 00:02:53.769
+Nur bitte nicht genau diese vier.
+
+00:02:55.346 --> 00:02:58.206
+Nimm nie dasselbe Passwort für zwei Dienste.
+
+00:02:58.226 --> 00:03:01.886
+Sonst öffnet ein einziges Datenleck alle deine Türen.
+
+00:03:02.546 --> 00:03:05.006
+Ein Passwortmanager merkt sie sich für dich.
+
+00:03:05.026 --> 00:03:07.886
+Du brauchst nur noch ein starkes Hauptpasswort.
+
+00:03:08.546 --> 00:03:11.486
+Dazu kommt die Anmeldung in zwei Schritten: etwas,
+
+00:03:11.506 --> 00:03:14.126
+das du weißt, und etwas, das du hast.
+
+00:03:14.146 --> 00:03:17.246
+Ein gestohlenes Passwort allein reicht dann nicht mehr.
+
+00:03:17.266 --> 00:03:19.916
+Und den Code gibst du niemals weiter.
+
+00:03:21.480 --> 00:03:25.980
+Immer öfter geht es auch ganz ohne Passwort, mit einem Passkey.
+
+00:03:26.100 --> 00:03:28.820
+Dein Handy bewahrt einen geheimen Schlüssel auf.
+
+00:03:28.840 --> 00:03:32.179
+Du gibst ihn frei, mit Finger, Gesicht oder PIN.
+
+00:03:32.730 --> 00:03:34.420
+Es gibt nichts zum Abtippen.
+
+00:03:34.440 --> 00:03:37.619
+Also kann dir eine falsche Seite auch nichts ablocken.
+
+00:03:39.213 --> 00:03:41.863
+Verschlüsselung ist also nichts für Geheimagenten.
+
+00:03:41.883 --> 00:03:45.623
+Sie schützt deine Nachrichten, deine Konten, deine Fotos.
+
+00:03:46.113 --> 00:03:48.023
+Die Mathematik dahinter hält.
+
+00:03:48.043 --> 00:03:50.583
+Die schwächste Stelle sitzt meist davor.
+
+00:03:51.203 --> 00:03:54.423
+Ein langes Passwort. Für jeden Dienst ein anderes.
+
+00:03:54.443 --> 00:03:59.383
+Und ein zweiter Schritt. Damit bist du den meisten Angreifern weit voraus.
