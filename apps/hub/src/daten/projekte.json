@@ -778,7 +778,7 @@
     {
       "id": "salzburg",
       "name": "Salzburg",
-      "description": "1829",
+      "description": "1553, 1780, 1829, 1910, 1948",
       "status": "active",
       "url": "https://salzburg.jemphub.com/",
       "defaultEra": "1829",
@@ -790,6 +790,40 @@
         "r": 72
       },
       "eras": [
+        {
+          "id": "1553",
+          "label": "1553",
+          "image": {
+            "name": "salzburg-1553",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Salzburg 1553: Romanischer Dom und mittelalterliche Stadt von oben"
+          },
+          "url": null
+        },
+        {
+          "id": "1780",
+          "label": "1780",
+          "image": {
+            "name": "salzburg-1780",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Salzburg 1780: Residenzstadt der Erzbischöfe mit barockem Dom von oben"
+          },
+          "url": null
+        },
         {
           "id": "1829",
           "label": "1829",
@@ -803,7 +837,41 @@
               3,
               2
             ],
-            "alt": "Salzburg 1829: Blick von oben auf das 3D-Modell"
+            "alt": "Salzburg 1829: Altstadt, Salzach und Festung von oben"
+          },
+          "url": null
+        },
+        {
+          "id": "1910",
+          "label": "1910",
+          "image": {
+            "name": "salzburg-1910",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Salzburg 1910: Salzach mit Kais und neuen Brücken von oben"
+          },
+          "url": null
+        },
+        {
+          "id": "1948",
+          "label": "1948",
+          "image": {
+            "name": "salzburg-1948",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Salzburg 1948: Nachkriegszeit, neue Staatsbrücke im Bau, von oben"
           },
           "url": null
         }
