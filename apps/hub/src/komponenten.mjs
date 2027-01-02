@@ -54,11 +54,14 @@ export const aktuell = ([erstes, ...rest]) => `<section class="studio linie" ari
 // Kleines Projekt aus src/ablage/<bereich>/<name>/ mit eigenem Bild.
 export const ablagekarte = (p, knopf) => `<li><article class="karte" data-area="${p.farbe}"><div class="rahmen" style="--form:1.6">${p.bild ? `<img src="${p.pfad}bild.webp" width="960" height="600" alt="" loading="lazy" decoding="async">` : platzhalter}</div><div class="inhalt"><h2>${esc(p.name)}</h2>${p.text ? `<p class="leise">${esc(p.text)}</p>` : ''}<div class="fuss"><a class="knopf flaeche" href="${p.pfad}">${knopf}<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></div></div></article></li>`
 
-// Ort mit seinen Zeiten. Sie laufen von selbst durch (js/site.js) und sind nur Anzeige; die Zeit wählt man im Modell.
+// Landkarte am PC: Punkt, Strich und rundes Bild je Ort. Lage in Kartenpunkten (1440 × 810) aus „karte“ in projekte.json.
+export const landkarte = (orte) => `<div class="pins" hidden><svg viewBox="0 0 1440 810" aria-hidden="true"><path d="${orte.map(({ karte: k }) => `M${k.x} ${k.y}L${k.bx} ${k.by}`).join('')}"/>${orte.map(({ karte: k }) => `<circle cx="${k.x}" cy="${k.y}" r="7"/>`).join('')}<text x="1008" y="352">Donau</text><text x="250" y="700" transform="rotate(74 250 700)">Salzach</text></svg>${orte.map((p, i) => `<button type="button" class="pin" data-pin="${p.id}" aria-pressed="${!i}" style="--x:${p.karte.bx};--y:${p.karte.by};--r:${p.karte.r}"><span>${bild({ ...p.eras.find((e) => e.id === p.defaultEra).image, alt: '' }, { sizes: '170px' })}</span><b>${esc(p.name)}</b></button>`).join('')}</div>`
+
+// Ort mit seinen Zeiten. Sie laufen von selbst durch (js/site.js). In der Liste sind sie nur Anzeige, auf der Landkarte kann man sie anklicken.
 export function ort(p, { klasse, sizes, eilig }) {
   const std = p.eras.find((e) => e.id === p.defaultEra)
   const src = (e, w) => `/img/${e.image.name}-${w}.webp`
-  return `<article class="karte ${klasse}" data-ort="${p.id}"><div class="rahmen">${bild(std.image, { sizes, eilig })}</div>
+  return `<article class="karte ${klasse}${eilig ? ' gewaehlt' : ''}" data-ort="${p.id}"><div class="rahmen">${bild(std.image, { sizes, eilig })}</div>
 <div class="ortszeile"><h2>${esc(p.name)}</h2><a class="knopf" href="${esc(p.url)}">Welt öffnen<span class="nur-vorlesen">: ${esc(p.name)}</span>${PFEIL}</a></div>
 <ol class="zeiten" aria-label="Zeiten in ${esc(p.name)}">${p.eras.map((e) => `<li${e === std ? ' class="an"' : ''} data-src="${src(e, e.image.widths[1])}" data-srcset="${e.image.widths.map((w) => `${src(e, w)} ${w}w`).join(', ')}" data-alt="${esc(e.image.alt)}"><i></i><span>${esc(e.label)}</span></li>`).join('')}</ol></article>`
 }
