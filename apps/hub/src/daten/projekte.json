@@ -812,7 +812,7 @@
     {
       "id": "steyr",
       "name": "Steyr",
-      "description": "1884",
+      "description": "1620, 1830, 1884, 1945",
       "status": "active",
       "url": "https://steyr.jemphub.com/",
       "defaultEra": "1884",
@@ -824,6 +824,40 @@
         "r": 66
       },
       "eras": [
+        {
+          "id": "1620",
+          "label": "1620",
+          "image": {
+            "name": "steyr-1620",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Steyr 1620: Stadt mit Mauern und Toren zwischen Enns und Steyr von oben"
+          },
+          "url": null
+        },
+        {
+          "id": "1830",
+          "label": "1830",
+          "image": {
+            "name": "steyr-1830",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Steyr 1830: Biedermeierstadt zwischen Enns und Steyr von oben"
+          },
+          "url": null
+        },
         {
           "id": "1884",
           "label": "1884",
@@ -838,6 +872,23 @@
               2
             ],
             "alt": "Steyr 1884: Zusammenfluss von Enns und Steyr von oben"
+          },
+          "url": null
+        },
+        {
+          "id": "1945",
+          "label": "1945",
+          "image": {
+            "name": "steyr-1945",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Steyr 1945: die Ennsbrücke an der Zonengrenze von oben"
           },
           "url": null
         }
