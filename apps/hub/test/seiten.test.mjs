@@ -91,6 +91,14 @@ test('Maps: Zeiten sind nur Anzeige', () => {
   assert.doesNotMatch(h, /type="radio"|ausgewählt|Zeit im Modell/)
   assert.equal(h.split('<li class="an" data-src=').length - 1, projekte.maps.length)
 })
+test('Landkarte: jeder Ort hat einen Platz und gehört zu einer Karte', () => {
+  const h = lies(prod, 'maps/index.html'), da = projekte.maps.filter((p) => p.status !== 'soon')
+  for (const { id, karte: k } of da) {
+    assert.ok(k && k.x > 0 && k.x < 1440 && k.y > 0 && k.y < 810 && k.bx >= k.r && k.by >= k.r && k.bx <= 1440 - k.r && k.by <= 810 - k.r, id)
+    assert.ok(h.includes(`data-pin="${id}"`) && h.includes(`data-ort="${id}"`), id)
+  }
+  assert.equal(h.split('gewaehlt"').length - 1, 1)
+})
 test('Startseite: Bereiche, aktuelle Projekte, Person unten', () => {
   const h = lies(prod, 'index.html')
   const stelle = ['Willkommen bei JempHub', 'class="bereiche"', 'Aktuelles Projekt', 'class="person"', '<footer'].map((t) => h.indexOf(t))

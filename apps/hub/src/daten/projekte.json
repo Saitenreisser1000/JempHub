@@ -127,6 +127,13 @@
       "status": "active",
       "url": "https://freistadt.jemphub.com/",
       "defaultEra": "1649",
+      "karte": {
+        "x": 661.5,
+        "y": 265,
+        "bx": 655,
+        "by": 118,
+        "r": 84
+      },
       "eras": [
         {
           "id": "1000",
@@ -299,6 +306,13 @@
       "status": "active",
       "url": "https://liebenau.jemphub.com/",
       "defaultEra": "1827",
+      "karte": {
+        "x": 751.5,
+        "y": 255,
+        "bx": 862,
+        "by": 126,
+        "r": 68
+      },
       "eras": [
         {
           "id": "1683",
@@ -377,6 +391,13 @@
       "status": "active",
       "url": "https://wien.jemphub.com/",
       "defaultEra": "1857",
+      "karte": {
+        "x": 1222,
+        "y": 401,
+        "bx": 1222,
+        "by": 196,
+        "r": 84
+      },
       "eras": [
         {
           "id": "200",
@@ -471,6 +492,14 @@
       "description": "150, 1240, 1492, 1626, 1835, 1910, 1950",
       "status": "active",
       "url": "https://linz.jemphub.com/",
+      "defaultEra": "1835",
+      "karte": {
+        "x": 596,
+        "y": 357,
+        "bx": 512,
+        "by": 520,
+        "r": 78
+      },
       "eras": [
         {
           "id": "150",
@@ -591,8 +620,7 @@
           },
           "url": null
         }
-      ],
-      "defaultEra": "1835"
+      ]
     },
     {
       "id": "leonfelden",
@@ -601,6 +629,13 @@
       "status": "active",
       "url": "https://leonfelden.jemphub.com/",
       "defaultEra": "1828",
+      "karte": {
+        "x": 598,
+        "y": 261,
+        "bx": 446,
+        "by": 118,
+        "r": 68
+      },
       "eras": [
         {
           "id": "1000",
@@ -747,6 +782,13 @@
       "status": "active",
       "url": "https://salzburg.jemphub.com/",
       "defaultEra": "1829",
+      "karte": {
+        "x": 224,
+        "y": 585,
+        "bx": 140,
+        "by": 446,
+        "r": 72
+      },
       "eras": [
         {
           "id": "1829",

@@ -1,6 +1,6 @@
 // Alle Seiten der Website: Pfad, Titel, Farbwelt und Inhalt.
 import { BEREICHE, esc, leer, magazin } from './js/ansicht.js'
-import { ablagekarte, aktuell, bereichklein, bereichskarte, geplant, kopfzeile, krumen, ort, projektkarte, videokarte } from './komponenten.mjs'
+import { ablagekarte, aktuell, bereichklein, bereichskarte, geplant, kopfzeile, krumen, landkarte, ort, projektkarte, videokarte } from './komponenten.mjs'
 
 const START = ['Startseite', '/']
 const mail = '<a href="mailto:office@jemphub.com">office@jemphub.com</a>'
@@ -20,8 +20,7 @@ ${beispiele.length || cms ? `<section class="studio linie" aria-labelledby="blog
     { pfad: '/musik/', id: 'musik', area: 'musik', titel: 'Musik – JempHub', text: 'Lern-Apps für Gitarre, Notenlesen, Gehörbildung, Dirigieren und Rhythmus.',
       inhalt: krumen(START, ['Musik']) + kopfzeile('Musik', 'Lern-Apps für Musik und Unterricht') + `<ul class="raster">${P.musik.map((p) => projektkarte(p, 'musik', { knopf: 'App öffnen', form: 2.177 })).join('')}</ul>` },
     { pfad: '/maps/', id: 'maps', area: 'maps', titel: 'Maps – JempHub', text: 'Freistadt, Liebenau und weitere Orte in früheren Zeiten als begehbare 3D-Welten.',
-      inhalt: krumen(START, ['Maps']) + kopfzeile('Maps', 'Historische Orte als begehbare 3D-Welten')
-        + `<div class="orte">${P.maps.map((p) => (p.status === 'soon' ? geplant(p) : ort(p, p.id === 'freistadt' ? { klasse: 'gross', sizes: '(max-width:1023px) 94vw, 850px', eilig: true } : { klasse: 'liebenau', sizes: '(max-width:1023px) 94vw, 560px' }))).join('')}</div>` },
+      inhalt: krumen(START, ['Maps']) + `<div class="landkarte">${kopfzeile('Maps', 'Historische Orte als begehbare 3D-Welten')}${landkarte(P.maps.filter((p) => p.status !== 'soon'))}<div class="orte">${P.maps.map((p) => (p.status === 'soon' ? geplant(p) : ort(p, p.id === 'freistadt' ? { klasse: 'gross', sizes: '(max-width:1023px) 94vw, 850px', eilig: true } : { klasse: 'liebenau', sizes: '(max-width:1023px) 94vw, 560px' }))).join('')}</div></div>` },
     { pfad: '/spiele/', id: 'spiele', area: 'spiele', titel: 'Spiele – JempHub', text: 'Supersam, Gottfrieds 19er-Rufen, Maxis Bierkiste und Tiefschnee.',
       inhalt: krumen(START, ['Spiele']) + kopfzeile('Spiele', 'Eigene Spiele entdecken') + `<ul class="raster zwei">${P.spiele.map((p) => projektkarte(p, 'spiele', { knopf: 'Öffnen', form: 2.5 })).join('')}</ul>
 <section class="mehr linie" aria-labelledby="mini"><div class="zeile"><h2 id="mini">Minispiele</h2><a href="/minispiele/">Alle Minispiele</a></div><ul class="raster">${A.minispiele.slice(0, 3).map((p) => ablagekarte(p, 'Spielen')).join('')}</ul></section>` },
