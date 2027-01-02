@@ -496,7 +496,7 @@
       "karte": {
         "x": 596,
         "y": 357,
-        "bx": 512,
+        "bx": 478,
         "by": 520,
         "r": 78
       },
@@ -804,6 +804,40 @@
               2
             ],
             "alt": "Salzburg 1829: Blick von oben auf das 3D-Modell"
+          },
+          "url": null
+        }
+      ]
+    },
+    {
+      "id": "steyr",
+      "name": "Steyr",
+      "description": "1884",
+      "status": "active",
+      "url": "https://steyr.jemphub.com/",
+      "defaultEra": "1884",
+      "karte": {
+        "x": 636,
+        "y": 477,
+        "bx": 640,
+        "by": 622,
+        "r": 66
+      },
+      "eras": [
+        {
+          "id": "1884",
+          "label": "1884",
+          "image": {
+            "name": "steyr-1884",
+            "widths": [
+              480,
+              780
+            ],
+            "ratio": [
+              3,
+              2
+            ],
+            "alt": "Steyr 1884: Zusammenfluss von Enns und Steyr von oben"
           },
           "url": null
         }
